@@ -879,6 +879,7 @@
     #townOverlay { top: 102px; }
     #townQuickBar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px; }
     #townQuickBar .wood-btn { padding: 6px 2px; font-size: 11px; min-height: 40px; text-align: center; }
+    .fleet-roster { grid-template-columns: 1fr; }
   }
 
   /* ==================== 9. 开局 4 主角选择界面 ==================== */
@@ -2024,11 +2025,41 @@
   };
 
   const SHIPS = [
-    { id: 0, name: '轻型卡拉维尔帆船', cost: 0,     cargo: 45,  maxHp: 100, speed: 1.00, guns: 12, desc: '轻盈敏捷的葡萄牙探索帆船，迎风性能优异。' },
-    { id: 1, name: '汉萨武装商船',     cost: 2800,  cargo: 85,  maxHp: 155, speed: 1.18, guns: 24, desc: '宽阔橡木船腹与双桅白帆，适合跨海远洋贸易。' },
-    { id: 2, name: '威尼斯大帆船',     cost: 7200,  cargo: 135, maxHp: 220, speed: 1.32, guns: 38, desc: '地中海最华美的商战巨舰，扬帆如云。' },
-    { id: 3, name: '黄金盖伦旗舰',     cost: 15500, cargo: 210, maxHp: 320, speed: 1.50, guns: 58, desc: '大航海时代的海上皇冠，纵横全球七海无所畏惧。' },
+    // 通用基础帆船（全球港口可造）
+    { id: 0,  name: '轻型卡拉维尔帆船',   region: 'all',       regionLabel: '通用',       cost: 0,     cargo: 45,  maxHp: 100, speed: 1.05, guns: 12, art: 'ship_player',    minFame: 0,    trait: '轻盈迎风 · 新手标配',     desc: '轻盈敏捷的探索帆船，迎风性能优异，全球港口均可修造。' },
+    { id: 1,  name: '汉萨武装商船',       region: 'all',       regionLabel: '通用',       cost: 2600,  cargo: 88,  maxHp: 150, speed: 1.14, guns: 22, art: 'ship_merchant',  minFame: 0,    trait: '宽腹稳健 · 跨海商船',     desc: '宽阔橡木船腹与双桅白帆，兼具载货与自卫火力。' },
+    // 伊比利亚与北海大西洋船厂（里斯本 / 塞维利亚 / 伦敦 / 阿姆斯特丹 / 里约 / 好望角 / 悉尼）
+    { id: 2,  name: '葡萄牙卡拉克远洋舰', region: 'iberia',    regionLabel: '大西洋限定', cost: 5800,  cargo: 132, maxHp: 215, speed: 1.26, guns: 34, art: 'ship_carrack',   minFame: 180,  trait: '高艏抗浪 · 远洋探索',     desc: '里斯本皇家船厂名作，高耸船楼无惧好望角惊涛骇浪。' },
+    { id: 3,  name: '西班牙黄金盖伦旗舰', region: 'iberia',    regionLabel: '大西洋限定', cost: 15800, cargo: 215, maxHp: 340, speed: 1.42, guns: 64, art: 'ship_carrack',   minFame: 900,  reqNation: '西班牙', reqRep: 35, trait: '海上堡垒 · 炮击威慑', desc: '塞维利亚皇家造船厂镇海巨舰，满载新大陆金银与重炮。' },
+    { id: 4,  name: '英格兰皇家战列舰',   region: 'iberia',    regionLabel: '北海限定',   cost: 17400, cargo: 165, maxHp: 375, speed: 1.38, guns: 78, art: 'ship_player',    minFame: 1200, reqNation: '英格兰', reqRep: 35, trait: '三层重炮 · 齐射之王', desc: '泰晤士河口皇家海军王牌，七海最恐怖的侧舷火炮齐射。' },
+    // 地中海威尼斯船厂（威尼斯 / 热那亚 / 马赛 / 那不勒斯 / 雅典）
+    { id: 5,  name: '威尼斯武装桨帆船',   region: 'venice',    regionLabel: '地中海限定', cost: 4200,  cargo: 72,  maxHp: 170, speed: 1.48, guns: 30, art: 'ship_player',    minFame: 120,  trait: '顺逆皆快 · 接舷利器',     desc: '威尼斯军械库特制战船，无风亦可划桨突袭，极擅接舷白刃。' },
+    { id: 6,  name: '威尼斯黄金大商船',   region: 'venice',    regionLabel: '地中海限定', cost: 9600,  cargo: 198, maxHp: 245, speed: 1.28, guns: 36, art: 'ship_merchant',  minFame: 450,  reqNation: '威尼斯', reqRep: 20, trait: '巨腹商王 · 贸易专精', desc: '亚得里亚海最华美的商船，拥有惊人的货舱容量与优雅红帆。' },
+    // 奥斯曼与印度洋船厂（伊斯坦布尔 / 亚历山大 / 阿尔及尔 / 雅法 / 卡利卡特 / 马六甲）
+    { id: 7,  name: '阿拉伯三角帆快船',   region: 'oriental',  regionLabel: '东方限定',   cost: 3600,  cargo: 94,  maxHp: 145, speed: 1.52, guns: 20, art: 'ship_merchant',  minFame: 100,  trait: '季风飞翼 · 极速商贸',     desc: '乘印度洋季风如离弦之箭，是香料航路上最灵巧的黄金飞帆。' },
+    { id: 8,  name: '奥斯曼新月重型战舰', region: 'oriental',  regionLabel: '奥斯曼限定', cost: 12800, cargo: 142, maxHp: 315, speed: 1.36, guns: 60, art: 'ship_pirate',    minFame: 700,  reqNation: '奥斯曼', reqRep: 30, trait: '铁甲撞角 · 猛攻重舰', desc: '君士坦丁堡金角湾铸造的弯刀铁甲巨舰，纵横东地中海与红海。' },
+    // 东亚大明船厂（泉州 / 杭州 / 长崎）
+    { id: 9,  name: '大明泉州福船',       region: 'ming',      regionLabel: '大明限定',   cost: 7400,  cargo: 158, maxHp: 260, speed: 1.34, guns: 38, art: 'ship_ming_junk', minFame: 300,  trait: '水密隔舱 · 抗沉耐打',     desc: '刺桐港千年造船绝技，硬帆抗风且具备水密隔舱，极难沉没。' },
+    { id: 10, name: '郑和九桅大宝船',     region: 'ming',      regionLabel: '大明镇海',   cost: 19800, cargo: 285, maxHp: 430, speed: 1.44, guns: 68, art: 'ship_ming_junk', minFame: 1400, reqNation: '大明',   reqRep: 40, trait: '万国朝宗 · 七海巨无霸', desc: '大明宝船厂巅峰神作！九桅十二帆蔽日遮天，载货与耐久冠绝全球。' },
+    // 加勒比新大陆船厂（哈瓦那 / 韦拉克鲁斯 / 加那利）
+    { id: 11, name: '加勒比黑帆掠夺舰',   region: 'caribbean', regionLabel: '加勒比限定', cost: 8800,  cargo: 116, maxHp: 238, speed: 1.58, guns: 54, art: 'ship_pirate',    minFame: 400,  trait: '海盗幽灵 · 全海最速',     desc: '哈瓦那秘密船坞打造的修长双桅快舰，全游戏最高航速，来去如风！' },
   ];
+
+  const SHIPYARD_THEMES = {
+    iberia:    { title: '🇪🇸🇵🇹 大西洋皇家船厂',   craft: '独门工艺：卡拉克远洋舰、黄金盖伦与皇家战列舰' },
+    venice:    { title: '🦁 地中海威尼斯军械船厂', craft: '独门工艺：武装桨帆突击船与巨腹黄金大商船' },
+    oriental:  { title: '🌙 奥斯曼与印度洋船坞',   craft: '独门工艺：阿拉伯季风三角帆与新月重型战舰' },
+    ming:      { title: '🐉 大明官办刺桐宝船厂',   craft: '独门工艺：水密隔舱福船与九桅郑和大宝船' },
+    caribbean: { title: '🏴‍☠️ 加勒比新大陆秘密船坞', craft: '独门工艺：全海最速黑帆双桅掠夺舰' },
+  };
+  function getPortShipyardRegion(port) {
+    if (!port) return 'iberia';
+    if (['quanzhou','hangzhou','nagasaki'].includes(port.id)) return 'ming';
+    if (['venice','genoa','marseille','naples','athens'].includes(port.id)) return 'venice';
+    if (['istanbul','alexandria','algiers','jaffa','calicut','malacca'].includes(port.id)) return 'oriental';
+    if (['havana','veracruz','canary'].includes(port.id)) return 'caribbean';
+    return 'iberia';
+  }
 
   const PORTS = [
     // 欧洲 & 地中海
@@ -2108,9 +2139,36 @@
   CHARACTERS.barbossa.startPort = 'seville'; CHARACTERS.barbossa.startGold = 1500;
   CHARACTERS.barbossa.introLine = '哈哈哈！老子巴博萨又回到大海上了！塞维利亚的火炮装满，哪个海盗敢挡道就轰沉他！';
 
-  // 6大强权国家定义与爵位体系
+  // 6大强权国家定义、专属国策、外交宿敌与7级声望爵位体系
   const MAJOR_NATIONS = ['葡萄牙', '西班牙', '威尼斯', '奥斯曼', '大明', '英格兰'];
   const NATION_FLAGS = { '葡萄牙':'🇵🇹', '西班牙':'🇪🇸', '威尼斯':'🦁', '奥斯曼':'🌙', '大明':'🐉', '英格兰':'🇬🇧' };
+  const NATION_PROFILES = {
+    '葡萄牙': { title:'航海探索先驱', rival:'奥斯曼', perk:'友好≥40 舰队航速+6%', shipyard:'iberia',  capital:'里斯本港' },
+    '西班牙': { title:'无敌舰队帝国', rival:'英格兰', perk:'友好≥40 造船优惠+5%', shipyard:'iberia',  capital:'塞维利亚港' },
+    '威尼斯': { title:'地中海商业女王', rival:'奥斯曼', perk:'友好≥40 交易关税-4%', shipyard:'venice',  capital:'威尼斯港' },
+    '奥斯曼': { title:'香料与弯刀霸主', rival:'威尼斯', perk:'友好≥40 东方香料库存+30%', shipyard:'oriental', capital:'伊斯坦布尔港' },
+    '大明':   { title:'天朝宝船盛世', rival:'无',     perk:'友好≥40 解锁郑和宝船', shipyard:'ming',    capital:'泉州刺桐港' },
+    '英格兰': { title:'北海海上马车夫', rival:'西班牙', perk:'友好≥40 炮击伤害+8%', shipyard:'iberia',  capital:'伦敦港' },
+  };
+  const FAME_RANKS = [
+    { idx: 0, min: 0,    name: '⛵ 见习船长',   maxFleet: 3, tradeDisc: 0.00, shipDisc: 0.00, stipend: 0,   stockBonus: 0,  dmgBonus: 0.00 },
+    { idx: 1, min: 180,  name: '🧭 远洋航海士', maxFleet: 4, tradeDisc: 0.01, shipDisc: 0.03, stipend: 35,  stockBonus: 6,  dmgBonus: 0.00 },
+    { idx: 2, min: 450,  name: '⚔️ 航海勋爵',   maxFleet: 5, tradeDisc: 0.02, shipDisc: 0.06, stipend: 80,  stockBonus: 12, dmgBonus: 0.03 },
+    { idx: 3, min: 900,  name: '🎖️ 王国子爵',   maxFleet: 6, tradeDisc: 0.03, shipDisc: 0.09, stipend: 150, stockBonus: 18, dmgBonus: 0.05 },
+    { idx: 4, min: 1600, name: '🏅 帝国伯爵',   maxFleet: 7, tradeDisc: 0.04, shipDisc: 0.12, stipend: 260, stockBonus: 26, dmgBonus: 0.07 },
+    { idx: 5, min: 2600, name: '👑 帝国公爵',   maxFleet: 8, tradeDisc: 0.06, shipDisc: 0.16, stipend: 420, stockBonus: 36, dmgBonus: 0.10 },
+    { idx: 6, min: 4200, name: '🌟 七海霸主',   maxFleet: 8, tradeDisc: 0.08, shipDisc: 0.20, stipend: 680, stockBonus: 48, dmgBonus: 0.14 },
+  ];
+  function getRankInfo(fame = 0) {
+    const f = Math.max(0, Math.floor(fame || 0));
+    let cur = FAME_RANKS[0];
+    for (let i = 0; i < FAME_RANKS.length; i++) {
+      if (f >= FAME_RANKS[i].min) cur = FAME_RANKS[i];
+    }
+    const next = FAME_RANKS[cur.idx + 1] || null;
+    const progress = next ? Math.min(100, Math.round(((f - cur.min) / Math.max(1, next.min - cur.min)) * 100)) : 100;
+    return { ...cur, next, progress };
+  }
   function getPortNationKey(port) {
     if (MAJOR_NATIONS.includes(port.nation)) return port.nation;
     if (['热那亚','那不勒斯','爱琴海','法兰西'].includes(port.nation)) return '威尼斯';
@@ -2121,18 +2179,21 @@
     return '英格兰';
   }
   function getTitleRank(fame) {
-    if (fame >= 1500) return '👑 帝国公爵';
-    if (fame >= 900)  return '🏅 帝国伯爵';
-    if (fame >= 500)  return '🎖️ 王国子爵';
-    if (fame >= 200)  return '⚔️ 航海勋爵';
-    return '⛵ 见习船长';
+    return getRankInfo(fame).name;
+  }
+  function getNationTariff(rep = 0) {
+    if (rep >= 75)  return { tier:'盟友', txt:'👑 皇家特许盟友', col:'#8ff5be', taxDelta:-0.06, shipDelta:-0.10, allowShip:true,  label:'关税-6% · 造船-10%' };
+    if (rep >= 40)  return { tier:'友好', txt:'🤝 亲密友好',     col:'#95e8ec', taxDelta:-0.03, shipDelta:-0.05, allowShip:true,  label:'关税-3% · 造船-5%' };
+    if (rep >= 10)  return { tier:'中立', txt:'⚓ 正常邦交',     col:'#e6d6b5', taxDelta: 0.00, shipDelta: 0.00, allowShip:true,  label:'标准关税 0%' };
+    if (rep >= -25) return { tier:'冷淡', txt:'🤨 冷淡警惕',     col:'#ffb978', taxDelta: 0.10, shipDelta: 0.12, allowShip:true,  label:'加税+10% · 造船+12%' };
+    return                 { tier:'敌对', txt:'🏴‍☠️ 通缉仇敌',   col:'#ff8573', taxDelta: 0.24, shipDelta: 0.30, allowShip:false, label:'重税+24% · 禁造船' };
   }
   function getRepLabel(rep) {
-    if (rep >= 60)  return { txt: '亲密盟友 (免税)', col: '#8ff5be' };
-    if (rep >= 20)  return { txt: '友好往来', col: '#95e8ec' };
-    if (rep >= -15) return { txt: '中立', col: '#e6d6b5' };
-    if (rep >= -50) return { txt: '冷淡警惕', col: '#ffb978' };
-    return { txt: '通缉仇敌 (+25%重税)', col: '#ff8573' };
+    const t = getNationTariff(rep);
+    return { txt: `${t.txt} (${t.label})`, col: t.col };
+  }
+  function getNationRep(natKey) {
+    return (state && state.nations && state.nations[natKey]) ? (state.nations[natKey].rep || 0) : 0;
   }
 
   // 4 位主角电影级 7 章史诗长篇剧本（共 28 章！跌宕起伏、笑中带泪、全章配 32-bit 剧情 CG 与互动分支抉择！）
@@ -2949,6 +3010,23 @@
   let sailSpeedMult = 1;
   const cam = { x: 200, y: 400, zoom: 2.6, follow: true, dragging: false, dragMoved: false, lx: 0, ly: 0 };
 
+  const EXOTIC_ONLY_ORIGIN = ['porcelain', 'tea', 'clove', 'silver', 'goldDust'];
+  function getPortMaxStock(port, gid, useState = true) {
+    if (!port) return 10;
+    const invLv = (useState && state && state.portInvest && state.portInvest[port.id]) ? state.portInvest[port.id] : 1;
+    const rank = (useState && state) ? getRankInfo(state.fame) : FAME_RANKS[0];
+    if (port.specialty.includes(gid)) {
+      let cap = 36 + (invLv - 1) * 14 + (rank.stockBonus || 0);
+      if (useState && state && getNationRep('奥斯曼') >= 40 && ['spice', 'clove', 'carpet'].includes(gid)) {
+        cap = Math.round(cap * 1.3);
+      }
+      return cap;
+    }
+    if (port.demand.includes(gid)) return 0;
+    if (EXOTIC_ONLY_ORIGIN.includes(gid)) return 0;
+    return 10 + (invLv - 1) * 4 + Math.floor((rank.stockBonus || 0) / 3);
+  }
+
   function createInitialState(protagonistId = 'alfonso') {
     const hero = CHARACTERS[protagonistId] || CHARACTERS.alfonso;
     const startP = PORTS.find(p => p.id === hero.startPort) || PORTS[0];
@@ -2958,9 +3036,10 @@
       market[p.id] = {};
       Object.keys(GOODS).forEach(gid => {
         const mult = p.specialty.includes(gid) ? (0.60 + Math.random() * 0.14) : (p.demand.includes(gid) ? (1.42 + Math.random() * 0.28) : (0.90 + Math.random() * 0.24));
+        const maxSt = getPortMaxStock(p, gid, false);
         market[p.id][gid] = {
           price: Math.round(GOODS[gid].base * mult),
-          stock: p.specialty.includes(gid) ? 32 + Math.floor(Math.random() * 18) : 6 + Math.floor(Math.random() * 10)
+          stock: maxSt > 0 ? Math.max(4, Math.round(maxSt * (0.78 + Math.random() * 0.22))) : 0
         };
       });
     });
@@ -3016,6 +3095,11 @@
     try { const r = localStorage.getItem(SAVE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
   }
   const MAX_FLEET = 8;
+  function getMaxFleet() {
+    const fl = (state && Array.isArray(state.fleet)) ? state.fleet : [0];
+    const rankCap = getRankInfo(state ? state.fame : 0).maxFleet;
+    return Math.min(MAX_FLEET, Math.max(rankCap, fl.length));
+  }
   function getFleet() {
     if (!state) return [0];
     if (!Array.isArray(state.fleet) || state.fleet.length === 0) state.fleet = [state.shipId || 0];
@@ -3031,6 +3115,7 @@
     });
     const hasNorth = state && state.proofs && state.proofs.includes('north');
     const fhSpd = (typeof getActiveFigurehead === 'function' && state) ? getActiveFigurehead().speedBonus : 0;
+    const ptSpeedPerk = (state && getNationRep('葡萄牙') >= 40) ? 0.06 : 0;
     if (hasNorth) maxHp = Math.round(maxHp * 1.15);
     return {
       id: fl[0],
@@ -3039,7 +3124,7 @@
       flagName: flag.name,
       count: fl.length,
       cargo, maxHp, guns,
-      speed: Math.max(0.85, (spdSum / fl.length) * (1 + fhSpd))
+      speed: Math.max(0.85, (spdSum / fl.length) * (1 + fhSpd + ptSpeedPerk))
     };
   }
   function getCargoCount() { return Object.values(state.cargo).reduce((s, c) => s + c.qty, 0); }
@@ -3922,6 +4007,7 @@
   function switchPortTab(tab) {
     document.querySelectorAll('#portModal .port-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     const body = document.getElementById('portBody');
+    body.scrollTop = 0;
     if (tab === 'market') renderMarketTab(body);
     else if (tab === 'tavern') renderTavernTab(body);
     else if (tab === 'shipyard') renderShipyardTab(body);
@@ -3940,21 +4026,24 @@
     const isBoom = state.boom && state.boom.portId === portId && state.boom.goodId === gid;
     const mid = isBoom ? Math.round(baseMid * 1.48) : baseMid;
 
-    // 真实交易所存在 6% 买卖点差（买入略高于中间价，卖出略低于中间价，杜绝原地刷钱）
+    // 真实交易所存在买卖点差 + 国家外交关税 + 声望爵位折扣 + 港口繁荣度加成
     const hasLin = (state.crew && state.crew.includes('lin')) || state.protagonist === 'lin';
     const portObj = PORTS.find(p => p.id === portId);
     const natKey = portObj ? getPortNationKey(portObj) : '葡萄牙';
-    const natRep = (state.nations && state.nations[natKey]) ? state.nations[natKey].rep : 0;
+    const natRep = getNationRep(natKey);
+    const tariff = getNationTariff(natRep);
+    const rank = getRankInfo(state.fame);
     const invLv = (state.portInvest && state.portInvest[portId]) ? state.portInvest[portId] : 1;
     const invBonus = Math.min(0.12, Math.max(0, (invLv - 1) * 0.025));
     const fhTrade = (typeof getActiveFigurehead === 'function') ? getActiveFigurehead().tradeBonus : 0;
     const medProof = (state.proofs && state.proofs.includes('med')) ? 0.08 : 0;
-    const taxPenalty = natRep <= -50 ? 0.16 : (natRep >= 60 ? -0.02 : 0);
-    const buySpread  = Math.max(0.84, (hasLin ? 1.01 : 1.04) + taxPenalty - invBonus);
-    const sellSpread = Math.max(0.75, (hasLin ? 0.99 : 0.95) - taxPenalty * 0.6 + invBonus + fhTrade * 0.5 + medProof * 0.5);
+    const venicePerk = (natKey === '威尼斯' && natRep >= 40) ? 0.04 : 0;
+    const mingPerk = (natKey === '大明' && natRep >= 40 && (gid === 'porcelain' || gid === 'tea')) ? 0.05 : 0;
+    const buySpread  = Math.max(0.78, (hasLin ? 1.01 : 1.04) + tariff.taxDelta - invBonus - rank.tradeDisc - venicePerk - mingPerk);
+    const sellSpread = Math.max(0.72, (hasLin ? 0.99 : 0.95) - Math.max(0, tariff.taxDelta) * 0.65 + invBonus + fhTrade * 0.5 + medProof * 0.5 + (tariff.taxDelta < 0 ? Math.abs(tariff.taxDelta) * 0.45 : 0));
     const buyPrice  = Math.max(12, Math.round(mid * buySpread));
     const sellPrice = Math.max(10, Math.min(buyPrice - 1, Math.round(mid * sellSpread)));
-    return { mid, buyPrice, sellPrice, isBoom };
+    return { mid, buyPrice, sellPrice, isBoom, tariffPct: Math.round(tariff.taxDelta * 100) };
   }
 
   function getCargoValuation() {
@@ -3980,20 +4069,27 @@
     const netWorth = state.gold + cv.val;
     const boomPort = state.boom ? PORTS.find(p => p.id === state.boom.portId) : null;
     const boomGood = state.boom ? GOODS[state.boom.goodId] : null;
+    const natKey = getPortNationKey(currentPort);
+    const tariff = getNationTariff(getNationRep(natKey));
+    const rank = getRankInfo(state.fame);
+    const invLv = (state.portInvest && state.portInvest[currentPort.id]) ? state.portInvest[currentPort.id] : 1;
 
     let html = `
       <div style="background:#291d14; border:1px solid #8a6439; border-radius:5px; padding:10px 12px; margin-bottom:10px; font-size:12px; display:flex; flex-direction:column; gap:6px;">
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 8px;">
           <span>💰 现金 <b style="color:#ffe082;">${state.gold.toLocaleString()}</b></span>
           <span>📦 货舱估值 <b style="color:#96e3f2;">${cv.val.toLocaleString()}</b></span>
           <span>📈 持仓盈亏 <b style="color:${totalPnlColor};">${totalPnlSign}${cv.pnl.toLocaleString()}</b></span>
           <span>🏦 净资产 <b style="color:#ffedc0;">${netWorth.toLocaleString()}</b></span>
         </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11px; color:#d6be92; border-top:1px dashed #5c4024; padding-top:5px;">
+          <span>${NATION_FLAGS[natKey]} ${natKey} <b style="color:${tariff.col};">${tariff.label}</b> · 繁荣 <b>Lv.${invLv}</b> · ${rank.name} · 买<b>-${Math.round(rank.tradeDisc*100)}%</b></span>
+        </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span style="color:#d6be92;">剩余舱位 <b style="color:#8fe3e8;">${free}</b>/${spec.cargo} · 累计贸易盈利 <b style="color:${(state.totalProfit||0)>=0?'#8ff5be':'#ff9682'};">${(state.totalProfit||0)>=0?'+':''}${(state.totalProfit||0).toLocaleString()}</b></span>
+          <span style="color:#d6be92;">剩余舱位 <b style="color:#8fe3e8;">${free}</b>/${spec.cargo} · 累计盈利 <b style="color:${(state.totalProfit||0)>=0?'#8ff5be':'#ff9682'};">${(state.totalProfit||0)>=0?'+':''}${(state.totalProfit||0).toLocaleString()}</b></span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="wood-btn sea" id="btnProfitRoutes">📊 暴利航线</button>
-            <button class="wood-btn gold" id="btnSellAll" ${getCargoCount() < 1 ? 'disabled' : ''}>💰 一键卖出 (${totalPnlSign}${cv.pnl})</button>
+            <button class="wood-btn gold" id="btnSellAll" ${getCargoCount() < 1 ? 'disabled' : ''}>💰 一键清仓 (${totalPnlSign}${cv.pnl})</button>
           </div>
         </div>
         ${boomPort && boomGood ? `<div style="color:#ffd878; font-size:11.5px; border-top:1px dashed #634627; padding-top:5px;">🔥 全球商情快报：【${boomPort.name}】正在高价抢购 ${boomGood.icon}${boomGood.name}（+48% 暴涨！）</div>` : ''}
@@ -4002,12 +4098,12 @@
       <div class="trade-grid">
     `;
 
-    // 排序：优先把玩家持有货物和本港特产/流行暴涨排在最前面，买卖一目了然！
+    // 排序：玩家持仓 > 本港特产 > 本港紧缺高价收购 > 本地常规有货商品 > 异域收购品
     const sortedGids = Object.keys(GOODS).sort((a, b) => {
-      const oa = (state.cargo[a] && state.cargo[a].qty > 0) ? 3 : 0;
-      const ob = (state.cargo[b] && state.cargo[b].qty > 0) ? 3 : 0;
-      const sa = currentPort.specialty.includes(a) ? 2 : (currentPort.demand.includes(a) ? 1 : 0);
-      const sb = currentPort.specialty.includes(b) ? 2 : (currentPort.demand.includes(b) ? 1 : 0);
+      const oa = (state.cargo[a] && state.cargo[a].qty > 0) ? 10 : 0;
+      const ob = (state.cargo[b] && state.cargo[b].qty > 0) ? 10 : 0;
+      const sa = currentPort.specialty.includes(a) ? 6 : (currentPort.demand.includes(a) ? 4 : ((pMarket[a]?.stock || 0) > 0 ? 2 : 0));
+      const sb = currentPort.specialty.includes(b) ? 6 : (currentPort.demand.includes(b) ? 4 : ((pMarket[b]?.stock || 0) > 0 ? 2 : 0));
       return (ob + sb) - (oa + sa);
     });
 
@@ -4017,14 +4113,15 @@
       const owned = state.cargo[gid] ? state.cargo[gid].qty : 0;
       const avg = state.cargo[gid] ? Math.round(state.cargo[gid].avgCost) : 0;
       const isSpec = currentPort.specialty.includes(gid), isDem = currentPort.demand.includes(gid);
+      const maxSt = getPortMaxStock(currentPort, gid, true);
+      const maxCanBuy = Math.max(0, Math.min(m.stock, free, Math.floor(state.gold / q.buyPrice)));
 
-      // 计算买入时的相对基准折扣（帮助判断值不值得买！）
+      // 计算买入时的相对基准折扣
       const vsBasePct = Math.round(((q.buyPrice - g.base) / g.base) * 100);
       const buyEval = vsBasePct <= -18
         ? `<span style="color:#8ff5be;">低估${vsBasePct}%</span>`
         : (vsBasePct >= 25 ? `<span style="color:#ffa08e;">偏贵+${vsBasePct}%</span>` : `<span style="color:#cbb58d;">基准${vsBasePct>=0?'+':''}${vsBasePct}%</span>`);
 
-      // 计算持有时的单件 & 总预估盈亏（精确到每一杜卡特与收益率%）
       let pnlBadge = '';
       if (owned > 0) {
         const unitPnl = q.sellPrice - avg;
@@ -4040,21 +4137,35 @@
 
       const tag = q.isBoom
         ? `<span class="pill high" style="border-color:#ffd766; color:#fff2a8;">🔥 暴涨+48%</span>`
-        : (isSpec ? `<span class="pill cheap">特产低价</span>` : (isDem ? `<span class="pill high">热销高价</span>` : `<span class="pill">平价</span>`));
+        : (isSpec ? `<span class="pill cheap">特产低价</span>` : (isDem ? `<span class="pill high">紧缺高价收</span>` : (maxSt === 0 ? `<span class="pill">异域收购</span>` : `<span class="pill">本地常规</span>`)));
+
+      const stockLine = maxSt > 0
+        ? `<span>库存 <b style="color:${m.stock > 0 ? '#8fe3e8' : '#ff9682'};">${m.stock}/${maxSt}</b> · ${buyEval}</span>`
+        : `<span style="color:#ffd878;">${m.stock > 0 ? `转售库存 ${m.stock}` : '仅高价收购 · 产地进货'}</span>`;
+
+      const sellHalf = Math.max(1, Math.floor(owned / 2));
 
       html += `
         <div class="good-card" style="${owned > 0 ? 'border-color:#d8b268;' : ''}">
           <div class="good-top"><span class="good-name">${g.icon} ${g.name}</span>${tag}</div>
           <div class="good-meta">
             <span>买 <b style="color:#ffe296;">${q.buyPrice}</b> · 卖 <b style="color:#95f2c6;">${q.sellPrice}</b></span>
-            <span>库存 ${m.stock} · ${buyEval}</span>
+            ${stockLine}
           </div>
           ${pnlBadge}
-          <div class="good-actions">
-            <button class="wood-btn" data-buy="${gid}" data-qty="1" ${m.stock < 1 || free < 1 || state.gold < q.buyPrice ? 'disabled' : ''}>买1</button>
-            <button class="wood-btn" data-buy="${gid}" data-qty="10" ${m.stock < 1 || free < 1 || state.gold < q.buyPrice ? 'disabled' : ''}>买10</button>
-            <button class="wood-btn sea" data-sell="${gid}" ${owned < 1 ? 'disabled' : ''}>${owned > 0 ? '全卖' : '无持仓'}</button>
-          </div>
+          ${m.stock > 0 ? `
+          <div class="good-actions" style="grid-template-columns:repeat(4,1fr); display:grid; gap:4px;">
+            <button class="wood-btn" style="padding:5px 2px; font-size:11px;" data-buy="${gid}" data-qty="1" ${maxCanBuy < 1 ? 'disabled' : ''}>买1</button>
+            <button class="wood-btn" style="padding:5px 2px; font-size:11px;" data-buy="${gid}" data-qty="5" ${maxCanBuy < 1 ? 'disabled' : ''}>买5</button>
+            <button class="wood-btn" style="padding:5px 2px; font-size:11px;" data-buy="${gid}" data-qty="20" ${maxCanBuy < 1 ? 'disabled' : ''}>买20</button>
+            <button class="wood-btn gold" style="padding:5px 2px; font-size:11px;" data-buy="${gid}" data-qty="${maxCanBuy}" ${maxCanBuy < 1 ? 'disabled' : ''}>满(${maxCanBuy})</button>
+          </div>` : ''}
+          ${owned > 0 ? `
+          <div class="good-actions" style="grid-template-columns:repeat(3,1fr); display:grid; gap:4px; margin-top:4px;">
+            <button class="wood-btn sea" style="padding:5px 2px; font-size:11px;" data-sell="${gid}" data-sell-qty="1">卖1</button>
+            <button class="wood-btn sea" style="padding:5px 2px; font-size:11px;" data-sell="${gid}" data-sell-qty="${sellHalf}">卖半(${sellHalf})</button>
+            <button class="wood-btn gold" style="padding:5px 2px; font-size:11px;" data-sell="${gid}" data-sell-qty="${owned}">全卖(${owned})</button>
+          </div>` : (m.stock <= 0 ? `<div style="font-size:11px; color:#a9936d; text-align:center; padding:3px 0;">📦 船舱无此货 · 从产地运来可卖 <b style="color:#95f2c6;">${q.sellPrice}金/件</b></div>` : '')}
         </div>
       `;
     });
@@ -4111,8 +4222,10 @@
         const profit = Math.round(totalRev - totalCost);
         state.gold += totalRev;
         state.totalProfit = (state.totalProfit || 0) + profit;
+        const tradeFame = profit > 0 ? Math.min(45, Math.floor(profit / 150)) : 0;
+        if (tradeFame > 0) state.fame += tradeFame;
         MusicEngine.sfxCoin();
-        addLog(`在${currentPort.name}清仓卖出，回收 ${totalRev.toLocaleString()} 金（净盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金）！`, profit >= 0 ? 'gold' : 'rose');
+        addLog(`在${currentPort.name}清仓卖出，回收 ${totalRev.toLocaleString()} 金（净盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金${tradeFame > 0 ? ` · 声望 +${tradeFame}` : ''}）！`, profit >= 0 ? 'gold' : 'rose');
         renderMarketTab(body); updateSidePanel(); saveGame();
       }
     };
@@ -4138,15 +4251,20 @@
       btn.onclick = () => {
         const gid = btn.dataset.sell, c = state.cargo[gid];
         if (!c || c.qty <= 0) return;
+        const req = Number(btn.dataset.sellQty || c.qty);
+        const qty = Math.min(req, c.qty);
         const q = getPortQuote(currentPort.id, gid);
-        const rev = c.qty * q.sellPrice;
-        const profit = Math.round(rev - c.qty * c.avgCost);
+        const rev = qty * q.sellPrice;
+        const profit = Math.round(rev - qty * c.avgCost);
         state.gold += rev;
         state.totalProfit = (state.totalProfit || 0) + profit;
-        pMarket[gid].stock += c.qty;
-        delete state.cargo[gid];
+        const tradeFame = profit > 0 ? Math.min(35, Math.floor(profit / 150)) : 0;
+        if (tradeFame > 0) state.fame += tradeFame;
+        pMarket[gid].stock += qty;
+        c.qty -= qty;
+        if (c.qty <= 0) delete state.cargo[gid];
         MusicEngine.sfxCoin();
-        addLog(`卖出 ${GOODS[gid].name}，收入 ${rev.toLocaleString()} 金（盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金）！`, profit >= 0 ? 'gold' : 'rose');
+        addLog(`卖出 ${GOODS[gid].name} ×${qty}，收入 ${rev.toLocaleString()} 金（盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金${tradeFame > 0 ? ` · 声望 +${tradeFame}` : ''}）！`, profit >= 0 ? 'gold' : 'rose');
         renderMarketTab(body); updateSidePanel(); saveGame();
       };
     });
@@ -4162,69 +4280,106 @@
     if (!state.nations[natKey]) state.nations[natKey] = { rep: 10 };
     if (!state.portInvest) state.portInvest = {};
     const curRep = state.nations[natKey].rep || 0;
-    const repInfo = getRepLabel(curRep);
+    const tariff = getNationTariff(curRep);
+    const natProf = NATION_PROFILES[natKey] || { title:'海洋强权', rival:'无', perk:'友好≥40 享贸易减税', capital: currentPort.name };
+    const perkActive = curRep >= 40;
+    const rank = getRankInfo(state.fame);
     const invLv = Math.min(5, state.portInvest[currentPort.id] || 1);
     const sharePct = Math.min(100, invLv * 20);
     const perkPct = ((invLv - 1) * 2.5).toFixed(1);
     const dailyDiv = (invLv - 1) * 40;
     const totalDailyDiv = Object.values(state.portInvest).reduce((s, lv) => s + Math.max(0, (lv - 1) * 40), 0);
     const amnestyCost = Math.max(400, (state.notoriety || 0) * 12);
+    const canCommission = (state.lastCommissionDay || 0) < state.day;
 
     const nationsHtml = MAJOR_NATIONS.map(nk => {
       const r = state.nations[nk]?.rep || 0;
-      const ri = getRepLabel(r);
+      const tf = getNationTariff(r);
+      const pf = NATION_PROFILES[nk];
+      const portCount = PORTS.filter(p => getPortNationKey(p) === nk).length;
+      const isPerkOn = r >= 40;
       return `
         <div class="nation-card" style="${nk === natKey ? 'border-color:#f5d484; background:#362518;' : ''}">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b style="color:#ffedc2; font-size:13.5px;">${NATION_FLAGS[nk]} ${nk}</b>
-            <span style="color:${ri.col}; font-weight:700;">${r >= 0 ? '+' : ''}${r}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+            <b style="color:#ffedc2; font-size:13px;">${NATION_FLAGS[nk]} ${nk}</b>
+            <span style="color:${tf.col}; font-weight:800; font-size:12px;">${r >= 0 ? '+' : ''}${r}</span>
           </div>
-          <div style="font-size:11px; color:${ri.col}; margin-top:3px;">${ri.txt}</div>
+          <div style="font-size:10.5px; color:${tf.col}; margin-top:2px;">${tf.txt} · ${tf.label}</div>
+          <div style="font-size:10px; color:${isPerkOn ? '#8ff5be' : '#b79f78'}; margin-top:3px; line-height:1.35;">
+            ${isPerkOn ? '✦ ' : '○ '}${pf.perk}
+          </div>
+          <div style="font-size:10px; color:#9d8868; margin-top:2px;">领港 ${portCount} 座 · 宿敌：${pf.rival}</div>
         </div>
       `;
     }).join('');
 
     body.innerHTML = `
-      <div class="good-card" style="padding:14px; margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <div style="font-size:15px; font-weight:800; color:#ffe7ad;">🏛️ ${currentPort.name}总督府 · ${NATION_FLAGS[natKey]} ${natKey}</div>
-            <div style="font-size:12px; color:#d8c199; margin-top:4px; display:flex; flex-wrap:wrap; gap:4px 10px;">
-              <span style="white-space:nowrap;">爵位：<b style="color:#ffe082;">${getTitleRank(state.fame)}</b></span>
-              <span style="white-space:nowrap;">繁荣：<b style="color:#8ff5be;">Lv.${invLv}/5</b></span>
-              <span style="white-space:nowrap;">占有率：<b style="color:#ffd875;">${sharePct}%</b></span>
-            </div>
+      <div class="good-card" style="padding:12px; margin-bottom:10px; background:linear-gradient(135deg,#352416,#1e140c); border-color:#d8b268;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div style="font-size:14px; font-weight:800; color:#ffe7ad;">🎖️ 航海声望与爵位 · ${rank.name}</div>
+          <span class="pill cheap" style="font-size:11px;">🌟 声望 ${Math.floor(state.fame).toLocaleString()}</span>
+        </div>
+        <div style="font-size:11.5px; color:#e5d2ad; margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 10px;">
+          <span>⛵ 舰队上限 <b style="color:#8fe3e8;">${rank.maxFleet}艘</b></span>
+          <span>🪙 日俸禄 <b style="color:#ffe082;">+${rank.stipend}金</b></span>
+          <span>🛒 买入优惠 <b style="color:#8ff5be;">-${Math.round(rank.tradeDisc*100)}%</b></span>
+          <span>🔨 造船优惠 <b style="color:#8ff5be;">-${Math.round(rank.shipDisc*100)}%</b></span>
+          <span>📦 特产配额 <b style="color:#ffd875;">+${rank.stockBonus}</b></span>
+        </div>
+        <div style="margin-top:7px;">
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#cbb48a; margin-bottom:3px;">
+            <span>${rank.next ? `晋升【${rank.next.name}】需声望 ${rank.next.min.toLocaleString()}（解锁舰队 ${rank.next.maxFleet}艘 · 俸禄 +${rank.next.stipend}金）` : '👑 已登顶七海最高传奇爵位！'}</span>
+            <b>${rank.progress}%</b>
           </div>
-          <span class="pill" style="color:${repInfo.col};">${repInfo.txt}</span>
+          <div style="height:7px; background:#0f0a06; border-radius:4px; overflow:hidden; border:1px solid #5a3f22;">
+            <div style="height:100%; width:${rank.progress}%; background:linear-gradient(90deg,#3ec6c1,#ffe07d); transition:width 0.3s ease;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="good-card" style="padding:13px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div>
+            <div style="font-size:14.5px; font-weight:800; color:#ffe7ad;">🏛️ ${currentPort.name}总督府 · ${NATION_FLAGS[natKey]} ${natKey}</div>
+            <div style="font-size:11.5px; color:#d8c199; margin-top:3px;">${natProf.title} · 繁荣 <b style="color:#8ff5be;">Lv.${invLv}/5</b> · 占有率 <b style="color:#ffd875;">${sharePct}%</b></div>
+          </div>
+          <span class="pill" style="color:${tariff.col};">${tariff.txt}</span>
         </div>
 
-        <div style="margin-top:10px; background:#1c130c; border:1px solid #6b4b2b; border-radius:6px; padding:9px 11px;">
-          <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#e6d5b3; margin-bottom:5px;">
-            <span>💎 本港商业占有率 ${invLv >= 5 ? '👑 (本港首席大商!)' : ''}</span>
+        <div style="margin-top:8px; background:#1c130c; border:1px solid #6b4b2b; border-radius:6px; padding:8px 10px; font-size:11.5px;">
+          <div style="display:flex; justify-content:space-between; color:${perkActive ? '#8ff5be' : '#cbb48a'}; margin-bottom:5px;">
+            <span>${perkActive ? '✦ 国策已激活' : '○ 国策未激活'}：${natProf.perk}</span>
+            <b style="color:${tariff.col};">${tariff.label}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; color:#e6d5b3; margin-bottom:4px;">
+            <span>💎 本港商业占有率 ${invLv >= 5 ? '👑 (首席大商)' : ''}</span>
             <span style="color:#8ff5be;">买-${perkPct}% · 卖+${perkPct}% · 日分红 +${dailyDiv}金</span>
           </div>
-          <div style="height:8px; background:#0f0a06; border-radius:4px; overflow:hidden; border:1px solid #4f361e;">
+          <div style="height:7px; background:#0f0a06; border-radius:4px; overflow:hidden; border:1px solid #4f361e;">
             <div style="height:100%; width:${sharePct}%; background:linear-gradient(90deg,#d49836,#ffe07d); transition:width 0.3s ease;"></div>
           </div>
-          <div style="font-size:11px; color:#cbb48a; margin-top:5px;">全球已投资港口每日自动分红合计：<b style="color:#ffe082;">+${totalDailyDiv.toLocaleString()} 杜卡特/天</b></div>
+          <div style="font-size:10.5px; color:#cbb48a; margin-top:5px;">每日自动入账：投资分红 <b style="color:#ffe082;">+${totalDailyDiv.toLocaleString()}</b> + 爵位俸禄 <b style="color:#8ff5be;">+${rank.stipend}</b> = <b style="color:#fff0b5;">+${(totalDailyDiv + rank.stipend).toLocaleString()} 金/天</b></div>
         </div>
 
         ${feedbackMsg ? `<div id="govFeedback" style="margin-top:8px; padding:7px 10px; background:rgba(42,102,68,0.32); border:1px solid #65c48c; border-radius:5px; font-size:12px; color:#c8ffe0;">${feedbackMsg}</div>` : '<div id="govFeedback" style="display:none;"></div>'}
 
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px;">
-          <button class="wood-btn gold" data-invest="1" data-cost="200" style="padding:8px 4px; font-size:11.5px; line-height:1.35;">
-            🪙 赞助发展<br><span style="font-size:10.5px; opacity:0.9;">200金 · 友好+8</span>
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:10px;">
+          <button class="wood-btn gold" data-invest="1" data-cost="200" style="padding:8px 6px; font-size:11.5px; line-height:1.35;">
+            🪙 赞助发展 (200金)<br><span style="font-size:10.5px; opacity:0.9;">友好+8 · 声望+25 · 补货+12</span>
           </button>
-          <button class="wood-btn gold" data-invest="2" data-cost="500" style="padding:8px 4px; font-size:11.5px; line-height:1.35;" ${invLv >= 5 ? 'disabled' : ''}>
-            💎 兴建商栈<br><span style="font-size:10.5px; opacity:0.9;">${invLv >= 5 ? '已满级' : '500金 · 繁荣+1'}</span>
+          <button class="wood-btn gold" data-invest="2" data-cost="500" style="padding:8px 6px; font-size:11.5px; line-height:1.35;" ${invLv >= 5 ? 'disabled' : ''}>
+            💎 兴建商栈 (${invLv >= 5 ? '已满级' : '500金'})<br><span style="font-size:10.5px; opacity:0.9;">${invLv >= 5 ? '繁荣已达 Lv.5' : '繁荣+1 · 友好+16 · 声望+55'}</span>
           </button>
-          <button class="wood-btn crimson" data-invest="3" data-cost="1200" style="padding:8px 4px; font-size:11.5px; line-height:1.35;" ${invLv >= 5 ? 'disabled' : ''}>
-            👑 总商行特许<br><span style="font-size:10.5px; opacity:0.9;">${invLv >= 5 ? '已满级' : '1200金 · 繁荣+2'}</span>
+          <button class="wood-btn crimson" data-invest="3" data-cost="1200" style="padding:8px 6px; font-size:11.5px; line-height:1.35;" ${invLv >= 5 ? 'disabled' : ''}>
+            👑 总商行特许 (${invLv >= 5 ? '已满级' : '1200金'})<br><span style="font-size:10.5px; opacity:0.9;">${invLv >= 5 ? '繁荣已达 Lv.5' : '繁荣+2 · 友好+30 · 声望+110'}</span>
+          </button>
+          <button class="wood-btn sea" id="btnRoyalComm" style="padding:8px 6px; font-size:11.5px; line-height:1.35;" ${!canCommission ? 'disabled' : ''}>
+            📜 皇家海贸述职<br><span style="font-size:10.5px; opacity:0.9;">${canCommission ? '每日免费 · 友好+8 · 声望+30' : '今日已述职，明日可领'}</span>
           </button>
         </div>
         ${(state.notoriety || 0) > 0 || curRep < 0 ? `<button class="wood-btn sea" id="btnAmnesty" style="width:100%; margin-top:8px;" ${state.gold < amnestyCost ? 'disabled' : ''}>🕊️ 缴纳特赦金洗白恶名 (${amnestyCost.toLocaleString()} 金)</button>` : ''}
       </div>
-      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">🌍 世界六大强权外交关系</div>
+      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">🌍 世界六大强权外交与国策总览</div>
       <div class="nation-grid">${nationsHtml}</div>
     `;
 
@@ -4241,19 +4396,19 @@
         let msg = '';
         if (tier === 1) {
           state.nations[natKey].rep = Math.min(100, (state.nations[natKey].rep || 0) + 8);
-          state.fame += 20;
-          currentPort.specialty.forEach(gid => { if (state.market[currentPort.id]?.[gid]) state.market[currentPort.id][gid].stock += 10; });
-          msg = `🪙 赞助【${currentPort.name}】商业！${natKey}友好 +8，名声 +20，特产补货 +10！`;
+          state.fame += 25;
+          currentPort.specialty.forEach(gid => { if (state.market[currentPort.id]?.[gid]) state.market[currentPort.id][gid].stock += 12; });
+          msg = `🪙 赞助【${currentPort.name}】商业！${natKey}友好 +8，声望 +25，本港特产补货 +12！`;
         } else {
           const addLv = tier === 3 ? 2 : 1;
           const nextLv = Math.min(5, invLv + addLv);
           state.portInvest[currentPort.id] = nextLv;
-          const repGain = tier === 3 ? 30 : 15;
-          const fameGain = tier === 3 ? 95 : 45;
+          const repGain = tier === 3 ? 30 : 16;
+          const fameGain = tier === 3 ? 110 : 55;
           state.nations[natKey].rep = Math.min(100, (state.nations[natKey].rep || 0) + repGain);
           state.fame += fameGain;
-          currentPort.specialty.forEach(gid => { if (state.market[currentPort.id]?.[gid]) state.market[currentPort.id][gid].stock += (tier === 3 ? 35 : 20); });
-          msg = `💎 投资【${currentPort.name}】升至繁荣 Lv.${nextLv}！买入再降价、卖出更溢价，每日自动分红 +${(nextLv - 1) * 40} 金！`;
+          currentPort.specialty.forEach(gid => { if (state.market[currentPort.id]?.[gid]) state.market[currentPort.id][gid].stock += (tier === 3 ? 38 : 22); });
+          msg = `💎 投资【${currentPort.name}】升至繁荣 Lv.${nextLv}！${natKey}友好 +${repGain}，声望 +${fameGain}，每日分红 +${(nextLv - 1) * 40} 金！`;
         }
         MusicEngine.sfxDiscovery();
         addLog(msg, 'gold');
@@ -4261,6 +4416,19 @@
         renderGovTab(body, msg); updateSidePanel(); saveGame();
       };
     });
+    const commBtn = body.querySelector('#btnRoyalComm');
+    if (commBtn) commBtn.onclick = () => {
+      if ((state.lastCommissionDay || 0) >= state.day) return;
+      state.lastCommissionDay = state.day;
+      state.nations[natKey].rep = Math.min(100, (state.nations[natKey].rep || 0) + 8);
+      state.fame += 30;
+      const bonusGold = 80 + rank.idx * 45;
+      state.gold += bonusGold;
+      MusicEngine.sfxDiscovery();
+      const msg = `📜 向${natKey}总督呈递航海日志！获赐赏金 +${bonusGold} 金，${natKey}友好 +8，声望 +30！`;
+      addLog(msg, 'gold');
+      renderGovTab(body, msg); updateSidePanel(); saveGame();
+    };
     const amBtn = body.querySelector('#btnAmnesty');
     if (amBtn) amBtn.onclick = () => {
       if (state.gold < amnestyCost) return;
@@ -4326,7 +4494,7 @@
         { id:'dock',     label:'⚓ 刺桐码头',   x:700,  y:635 }
       ],
       chests: [[120,460],[540,565],[1310,460]],
-      walkZones: [[25,405,1390,98],[460,480,480,175],[30,625,1010,55],[190,385,160,35],[640,385,160,35],[1110,385,170,35]]
+      walkZones: [[25,405,1390,98],[460,480,620,175],[30,625,1010,55],[190,385,160,35],[640,385,160,35],[1110,385,170,35]]
     },
     venice: {
       spawn: [680, 400],
@@ -5111,9 +5279,20 @@
 
   function renderShipyardTab(body) {
     const fl = getFleet();
+    const maxFl = getMaxFleet();
     const curSpec = getShipSpec();
     const dmg = Math.max(0, curSpec.maxHp - Math.round(state.hp));
     const repairCost = Math.ceil(dmg * 1.8);
+    const natKey = getPortNationKey(currentPort);
+    const natRep = getNationRep(natKey);
+    const tariff = getNationTariff(natRep);
+    const rank = getRankInfo(state.fame);
+    const spainPerk = getNationRep('西班牙') >= 40 ? -0.05 : 0;
+    const shipPriceMult = Math.max(0.65, 1 + tariff.shipDelta - rank.shipDisc + spainPerk);
+    const shipRegion = getPortShipyardRegion(currentPort);
+    const theme = SHIPYARD_THEMES[shipRegion] || SHIPYARD_THEMES.iberia;
+    const localShips = SHIPS.filter(s => s.region === 'all' || s.region === shipRegion);
+    const discPct = Math.round((1 - shipPriceMult) * 100);
 
     const rosterHtml = fl.map((sid, idx) => {
       const s = SHIPS[sid] || SHIPS[0];
@@ -5122,7 +5301,7 @@
         <div class="fleet-slot ${idx === 0 ? 'flagship' : ''}">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <b style="font-size:12.5px; color:#ffe9b0;">${idx === 0 ? '👑 旗舰' : `⛵ ${idx + 1}号舰`}</b>
-            <span style="font-size:11px; color:#cbb692;">载${s.cargo} · 炮${s.guns}</span>
+            <span style="font-size:11px; color:#cbb692;">载${s.cargo} · 炮${s.guns} · 速${Math.round(s.speed*100)}%</span>
           </div>
           <div style="font-size:12px; color:#fff2d2;">${s.name}</div>
           <div style="display:flex; gap:4px; margin-top:2px;">
@@ -5137,30 +5316,66 @@
       <div class="good-card" style="margin-bottom:10px; padding:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <div style="font-size:15px; font-weight:800; color:#ffe7ad;">⛵ 当前舰队编成：${fl.length} / ${MAX_FLEET} 艘</div>
-            <div style="font-size:12px; color:#cbb692; margin-top:2px;">总耐久 ${Math.round(state.hp)}/${curSpec.maxHp} · 总载货 ${curSpec.cargo} · 总火炮 ${curSpec.guns}门 · 航速 ${(curSpec.speed * 100).toFixed(0)}%</div>
+            <div style="font-size:15px; font-weight:800; color:#ffe7ad;">⛵ 当前舰队编成：${fl.length} / ${maxFl} 艘 <span style="font-size:11.5px; color:#95e8ec;">(${rank.name})</span></div>
+            <div style="font-size:11.5px; color:#cbb692; margin-top:2px;">总耐久 ${Math.round(state.hp)}/${curSpec.maxHp} · 总载货 ${curSpec.cargo} · 总火炮 ${curSpec.guns}门 · 航速 ${(curSpec.speed * 100).toFixed(0)}%</div>
+            ${rank.next && maxFl < MAX_FLEET ? `<div style="font-size:11px; color:#ffd878; margin-top:2px;">🌟 升至【${rank.next.name}】(需声望 ${rank.next.min}) 解锁至 ${rank.next.maxFleet} 艘编队上限</div>` : ''}
           </div>
           <button class="wood-btn gold" id="btnRepair" ${dmg <= 0 || state.gold < repairCost ? 'disabled' : ''}>🔨 全舰队修缮 (${repairCost} 金)</button>
         </div>
       </div>
       <div class="fleet-roster">${rosterHtml}</div>
-      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">🔨 订造新船编入舰队（最多 ${MAX_FLEET} 艘，海面实景编队航行！）</div>
+
+      <div style="background:linear-gradient(135deg,#332215,#1d130b); border:1px solid #b58645; border-radius:6px; padding:9px 11px; margin-bottom:9px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div>
+            <div style="font-size:13.5px; font-weight:800; color:#ffe7ad;">${theme.title}</div>
+            <div style="font-size:11px; color:#d8c199; margin-top:2px;">${theme.craft}</div>
+          </div>
+          <button class="wood-btn sea" id="btnGlobalShipDex" style="padding:4px 9px; font-size:11px; min-height:28px;">🗺️ 全球12舰图鉴</button>
+        </div>
+        <div style="font-size:11px; color:${tariff.allowShip ? '#8ff5be' : '#ff8573'}; margin-top:5px;">
+          ${tariff.allowShip
+            ? `🔨 本厂当前造船价格系数：${discPct > 0 ? `优惠 -${discPct}%` : (discPct < 0 ? `敌意加价 +${Math.abs(discPct)}%` : '标准原价')}（爵位+外交加成）`
+            : `⛔ 你目前被【${natKey}】通缉，本船厂拒绝为你造船！请先前往总督府缴纳特赦金。`}
+        </div>
+        <div id="globalShipDexBox" style="display:none; margin-top:8px; border-top:1px dashed #6b4b28; padding-top:7px;"></div>
+      </div>
+
       <div class="trade-grid">
     `;
-    const SHIP_CARD_ART = ['ship_player', 'ship_carrack', 'ship_player', 'ship_ming_junk'];
-    SHIPS.forEach(s => {
-      const buyCost = s.cost > 0 ? s.cost : 800;
-      const canAdd = fl.length < MAX_FLEET && state.gold >= buyCost;
-      const shipArtKey = SHIP_CARD_ART[s.id] || 'ship_player';
+    localShips.forEach(s => {
+      const baseCost = s.cost > 0 ? s.cost : 800;
+      const buyCost = Math.round(baseCost * shipPriceMult);
+      const fameOk = (state.fame || 0) >= (s.minFame || 0);
+      const repOk = !s.reqNation || getNationRep(s.reqNation) >= (s.reqRep || 0);
+      const canAdd = tariff.allowShip && fl.length < maxFl && fameOk && repOk && state.gold >= buyCost;
+      let btnLabel = `⛵ 订造编入 (${buyCost.toLocaleString()} 金)`;
+      if (!tariff.allowShip) btnLabel = `⛔ ${natKey}通缉禁造`;
+      else if (fl.length >= maxFl) btnLabel = fl.length >= MAX_FLEET ? '舰队已满 (8/8)' : `🔒 舰队已满(${maxFl}艘)需升爵`;
+      else if (!fameOk) btnLabel = `🔒 需声望 ${s.minFame}`;
+      else if (!repOk) btnLabel = `🔒 需${s.reqNation}友好≥${s.reqRep}`;
+      else if (state.gold < buyCost) btnLabel = `💰 金币不足 (${buyCost.toLocaleString()}金)`;
+
+      const shipArtKey = s.art || 'ship_player';
+      const isRegional = s.region !== 'all';
       html += `
-        <div class="good-card">
-          <div class="good-top"><span class="good-name">⛵ ${s.name}</span><span class="pill">${buyCost.toLocaleString()} 金</span></div>
+        <div class="good-card" style="${isRegional ? 'border-color:#d8b268;' : ''}">
+          <div class="good-top">
+            <span class="good-name">⛵ ${s.name}</span>
+            <span class="pill ${isRegional ? 'cheap' : ''}">${s.regionLabel}</span>
+          </div>
           <div style="display:flex; align-items:center; gap:10px; margin:4px 0;">
             ${ART[shipArtKey] ? `<img class="ship-card-preview" src="${ART[shipArtKey]}" alt="${s.name}" />` : ''}
-            <div style="font-size:12px; color:#d8c6a3; line-height:1.5; flex:1;">${s.desc}</div>
+            <div style="font-size:11.5px; color:#d8c6a3; line-height:1.45; flex:1;">
+              <div style="color:#ffd878; font-weight:700; margin-bottom:2px;">✦ ${s.trait}</div>
+              ${s.desc}
+            </div>
           </div>
-          <div class="good-meta"><span>载货 +${s.cargo}</span><span>耐久 +${s.maxHp}</span><span>火炮 +${s.guns}</span></div>
-          <button class="wood-btn gold" data-addship="${s.id}" ${!canAdd ? 'disabled' : ''}>${fl.length >= MAX_FLEET ? '舰队已满 (8/8)' : '⛵ 购置编入舰队'}</button>
+          <div class="good-meta">
+            <span>载<b>+${s.cargo}</b> · 血<b>+${s.maxHp}</b> · 炮<b>+${s.guns}</b> · 速<b>${Math.round(s.speed*100)}%</b></span>
+            <span style="color:#ffe296; font-weight:700;">${buyCost.toLocaleString()}金${buyCost < baseCost ? ` <s style="color:#998468;font-weight:400;">${baseCost}</s>` : ''}</span>
+          </div>
+          <button class="wood-btn gold" data-addship="${s.id}" data-cost="${buyCost}" ${!canAdd ? 'disabled' : ''}>${btnLabel}</button>
         </div>
       `;
     });
@@ -5181,6 +5396,29 @@
       </div>
     `;
     body.innerHTML = html;
+
+    body.querySelector('#btnGlobalShipDex').onclick = () => {
+      const dex = body.querySelector('#globalShipDexBox');
+      if (dex.style.display === 'block') { dex.style.display = 'none'; return; }
+      const regionWhere = { all:'全球各港', iberia:'里斯本/塞维利亚/伦敦', venice:'威尼斯/热那亚/雅典', oriental:'伊斯坦布尔/亚历山大/卡利卡特', ming:'泉州/杭州/长崎', caribbean:'哈瓦那/韦拉克鲁斯/加那利' };
+      dex.innerHTML = `<div style="font-size:11.5px; color:#ffe082; font-weight:700; margin-bottom:5px;">🗺️ 全球五大海域 12 艘名舰建造产地一览：</div>` +
+        SHIPS.map(s => `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:5px 7px; background:#160f09; border:1px solid ${s.region===shipRegion?'#d8b268':'#4a321b'}; border-radius:4px; margin-bottom:5px; font-size:11px;">
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px;">
+                <b style="color:#ffedc2; white-space:nowrap;">${s.name}</b>
+                <span style="color:#8fe3e8; font-size:10.5px; white-space:nowrap;">${regionWhere[s.region]}</span>
+              </div>
+              <div style="color:#b8a07a; margin-top:2px; display:flex; flex-wrap:wrap; gap:2px 6px;">
+                <span style="white-space:nowrap;">载${s.cargo} · 血${s.maxHp} · 炮${s.guns} · 速${Math.round(s.speed*100)}%</span>
+                <span style="color:#ffd878; white-space:nowrap;">${s.minFame?`声望${s.minFame}`:'无门槛'}${s.reqNation?` · ${s.reqNation}≥${s.reqRep}`:''}</span>
+              </div>
+            </div>
+            <span style="color:#ffe082; font-weight:700; white-space:nowrap; margin-top:1px;">${(s.cost||800).toLocaleString()}金</span>
+          </div>
+        `).join('');
+      dex.style.display = 'block';
+    };
 
     body.querySelectorAll('[data-fh]').forEach(btn => {
       btn.onclick = () => {
@@ -5213,8 +5451,10 @@
     body.querySelectorAll('[data-addship]').forEach(btn => {
       btn.onclick = () => {
         const sid = Number(btn.dataset.addship), t = SHIPS[sid];
-        const buyCost = t.cost > 0 ? t.cost : 800;
-        if (fl.length >= MAX_FLEET || state.gold < buyCost) return;
+        const buyCost = Number(btn.dataset.cost || (t.cost > 0 ? t.cost : 800));
+        if (!tariff.allowShip || fl.length >= maxFl || state.gold < buyCost) return;
+        if ((state.fame || 0) < (t.minFame || 0)) return;
+        if (t.reqNation && getNationRep(t.reqNation) < (t.reqRep || 0)) return;
         state.gold -= buyCost;
         fl.push(sid);
         state.shipId = fl[0];
@@ -5222,7 +5462,7 @@
         state.maxSupply = 100 + fl.length * 40;
         state.supply = Math.min(state.maxSupply, state.supply + 40);
         MusicEngine.sfxDiscovery();
-        addLog(`🎉 新舰下水！【${t.name}】编入舰队，当前共 ${fl.length}/${MAX_FLEET} 艘战船！`, 'gold');
+        addLog(`🎉 新舰下水！【${t.name}】编入舰队，当前共 ${fl.length}/${maxFl} 艘战船！`, 'gold');
         checkProofsUnlock();
         renderShipyardTab(body); updateSidePanel(); saveGame();
       };
@@ -5298,7 +5538,13 @@
         const m = state.market[p.id][gid];
         const base = GOODS[gid].base * (p.specialty.includes(gid) ? 0.65 : (p.demand.includes(gid) ? 1.54 : 1.0));
         m.price = Math.max(15, Math.round(m.price * 0.85 + base * (0.15 + (Math.random() - 0.5) * 0.14)));
-        if (p.specialty.includes(gid)) m.stock = Math.min(55, m.stock + 5);
+        const maxSt = getPortMaxStock(p, gid, true);
+        if (maxSt > 0) {
+          const regen = p.specialty.includes(gid) ? 8 : 3;
+          if (m.stock < maxSt) m.stock = Math.min(maxSt, m.stock + regen);
+        } else if (m.stock > 0) {
+          m.stock = Math.max(0, m.stock - 2);
+        }
       });
     });
   }
@@ -5651,7 +5897,7 @@
         loot: tmpl.loot || tmpl.lootGood || 'spice',
         slowed: 0
       },
-      playerGuns: Math.round((spec.guns + (hasBarb ? 15 : 0)) * (1 + getActiveFigurehead().gunBonus + ((state.proofs || []).includes('carib') ? 0.12 : 0))),
+      playerGuns: Math.round((spec.guns + (hasBarb ? 15 : 0)) * (1 + getActiveFigurehead().gunBonus + ((state.proofs || []).includes('carib') ? 0.12 : 0) + (getNationRep('英格兰') >= 40 ? 0.08 : 0) + getRankInfo(state.fame).dmgBonus)),
       hasBarb, hasClau,
       chainCd: 0,
       evadeCd: 0,
@@ -5770,8 +6016,9 @@
       // 俘获敌舰入队奖励（接舷 55% / 炮战 28% 概率免费俘获一艘战船编入舰队！）
       const fl = getFleet();
       let capturedShipName = '';
-      if (fl.length < MAX_FLEET && Math.random() < (boarded ? 0.55 : 0.28)) {
-        const capId = battle.enemy.maxHp >= 180 ? 2 : (battle.enemy.maxHp >= 120 ? 1 : 0);
+      if (fl.length < getMaxFleet() && Math.random() < (boarded ? 0.55 : 0.28)) {
+        const capPool = battle.enemy.maxHp >= 180 ? [2, 8, 9, 11] : (battle.enemy.maxHp >= 120 ? [1, 5, 7] : [0, 7]);
+        const capId = capPool[Math.floor(Math.random() * capPool.length)];
         fl.push(capId);
         state.maxSupply = 100 + fl.length * 40;
         state.hp += Math.round(SHIPS[capId].maxHp * 0.5);
@@ -6368,13 +6615,14 @@
     if (state.timeOfDay >= 1) {
       state.timeOfDay -= 1; state.day += 1;
       fluctuateMarkets();
-      // 每日发放全球已投资港口的商业税收分红！
-      if (state.portInvest) {
-        const div = Object.values(state.portInvest).reduce((s, lv) => s + Math.max(0, (lv - 1) * 40), 0);
-        if (div > 0) {
-          state.gold += div;
-          addLog(`💰 全球投资港口每日分红到账：+${div.toLocaleString()} 杜卡特！`, 'gold');
-        }
+      // 每日发放全球已投资港口分红 + 皇家爵位俸禄！
+      const div = state.portInvest ? Object.values(state.portInvest).reduce((s, lv) => s + Math.max(0, (lv - 1) * 40), 0) : 0;
+      const rankInfo = getRankInfo(state.fame);
+      const stipend = rankInfo.stipend || 0;
+      const totalDaily = div + stipend;
+      if (totalDaily > 0) {
+        state.gold += totalDaily;
+        addLog(`💰 每日收益到账：+${totalDaily.toLocaleString()} 金（投资分红 +${div} · ${rankInfo.name}俸禄 +${stipend}）！`, 'gold');
       }
       state.windAngle += (Math.random() - 0.5) * 0.8;
       state.windPower = 0.4 + Math.random() * 0.6;
