@@ -1522,7 +1522,7 @@
       </div>
       <!-- 航行方案 A：右下角单手拇指雕花圆钮 -->
       <div id="sailActionDock">
-        <button class="sail-circle-btn" id="btnSailScout" title="瞭望附近港口与船队">🔭<span>瞭望</span></button>
+        <button class="sail-circle-btn" id="btnSailScout" title="全球24港航路导航与附近船队瞭望">🧭<span>航路</span></button>
         <button class="sail-circle-btn crimson" id="btnSailBattle" title="海域海战与劫掠">⚔️<span>海战</span></button>
         <button class="sail-circle-btn gold" id="btnSailDock" title="进入当前/最近港口">⚓<span>进港</span></button>
       </div>
@@ -1628,6 +1628,26 @@
     <button class="wood-btn" data-walk="shipyard">🔨 造船厂</button>
     <button class="wood-btn" data-walk="gov">🏛️ 总督府</button>
     <button class="wood-btn gold" data-walk="dock">⚓ 补给</button>
+  </div>
+</div>
+
+<!-- ==================== 10.5 全球24港航路导航仪（手机单手极速跨洋导航） ==================== -->
+<div id="portNavModal" class="modal-backdrop">
+  <div id="eventCard" style="width:min(600px, 95vw); max-height:84vh; display:flex; flex-direction:column;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <h3 style="margin:0; color:#ffe7ad; font-size:15.5px;">🧭 全球 24 港航路导航仪</h3>
+      <div style="display:flex; gap:6px;">
+        <button class="wood-btn sea" id="btnNavScoutFleet" style="padding:4px 9px; font-size:11.5px; min-height:30px;">🔭 瞭望敌舰</button>
+        <button class="wood-btn" id="btnClosePortNav" style="padding:4px 10px; font-size:12px; min-height:30px;">✕</button>
+      </div>
+    </div>
+    <div id="portNavTabs" style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:8px 0;">
+      <button class="wood-btn gold" data-navreg="eu" style="padding:5px 2px; font-size:11px; min-height:32px;">🇪🇺 欧洲地中海</button>
+      <button class="wood-btn" data-navreg="af" style="padding:5px 2px; font-size:11px; min-height:32px;">🌙 非洲印度洋</button>
+      <button class="wood-btn" data-navreg="as" style="padding:5px 2px; font-size:11px; min-height:32px;">🐉 东南亚大明</button>
+      <button class="wood-btn" data-navreg="am" style="padding:5px 2px; font-size:11px; min-height:32px;">🏴‍☠️ 美洲大洋洲</button>
+    </div>
+    <div id="portNavList" style="overflow-y:auto; display:flex; flex-direction:column; gap:7px; padding-right:2px; flex:1;"></div>
   </div>
 </div>
 
@@ -3844,7 +3864,14 @@
         mctx.textBaseline = 'middle';
         const tag = `${npc.isPirate ? '🏴‍☠️' : (NATION_FLAGS[npc.nation]||'⛵')} ${npc.name}(${npc.ships})`;
         const tw = mctx.measureText(tag).width + 12;
-        const bx = sx - tw / 2, by = sy - 32, bh = 16, br = 7;
+        const nearPort = PORTS.some(p => {
+          const [pmx, pmy] = geoToMap(p.lon, p.lat);
+          const [ppx, ppy] = mapToScreen(pmx, pmy);
+          return Math.abs(ppx - sx) < 68 && Math.abs(ppy - (sy - 24)) < 32;
+        });
+        const bx = Math.max(8, Math.min(W - tw - 8, sx - tw / 2));
+        const by = nearPort ? (sy + 18) : (sy - 32);
+        const bh = 16, br = 7;
         mctx.fillStyle = npc.isPirate ? 'rgba(68, 14, 18, 0.86)' : 'rgba(14, 28, 48, 0.84)';
         mctx.strokeStyle = npc.isPirate ? 'rgba(255, 130, 115, 0.65)' : 'rgba(226, 186, 108, 0.60)';
         mctx.lineWidth = 1;
@@ -3857,7 +3884,7 @@
         mctx.closePath();
         mctx.fill(); mctx.stroke();
         mctx.fillStyle = npc.isPirate ? '#ffc2b8' : '#f2f7ff';
-        mctx.fillText(tag, sx, by + bh / 2 + 0.5);
+        mctx.fillText(tag, bx + tw / 2, by + bh / 2 + 0.5);
       }
     }
 
@@ -4481,8 +4508,8 @@
         { id:'shipyard', label:'🔨 造船厂',   x:940,  y:485 },
         { id:'dock',     label:'⚓ 码头补给', x:545,  y:575 }
       ],
-      chests: [[140,455],[545,260],[1310,455]],
-      walkZones: [[25,388,1390,112],[420,355,270,235],[480,120,135,290],[390,515,360,82],[120,360,280,45],[1090,360,180,45]]
+      chests: [[195,455],[545,260],[1245,455]],
+      walkZones: [[25,388,1390,112],[420,355,270,235],[480,120,135,290],[390,515,360,82],[120,360,280,45],[680,360,160,45],[1090,360,180,45]]
     },
     ming: {
       spawn: [700, 460],
@@ -4493,7 +4520,7 @@
         { id:'shipyard', label:'🔨 福船船坞',   x:1025, y:520 },
         { id:'dock',     label:'⚓ 刺桐码头',   x:700,  y:635 }
       ],
-      chests: [[120,460],[540,565],[1310,460]],
+      chests: [[195,460],[540,565],[1245,460]],
       walkZones: [[25,405,1390,98],[460,480,620,175],[30,625,1010,55],[190,385,160,35],[640,385,160,35],[1110,385,170,35]]
     },
     venice: {
@@ -4505,7 +4532,7 @@
         { id:'shipyard', label:'🔨 威尼斯兵工厂', x:1240, y:415 },
         { id:'dock',     label:'⚓ 贡多拉码头', x:455,  y:635 }
       ],
-      chests: [[130,400],[1080,355],[680,640]],
+      chests: [[195,400],[1080,355],[680,640]],
       walkZones: [[25,365,1390,72],[855,305,360,90],[395,380,105,275],[30,612,780,58]]
     },
     oriental: {
@@ -4517,7 +4544,7 @@
         { id:'shipyard', label:'🔨 三角帆船坞', x:1045, y:555 },
         { id:'dock',     label:'⚓ 金角湾码头', x:560,  y:620 }
       ],
-      chests: [[110,468],[975,555],[1330,468]],
+      chests: [[195,468],[975,555],[1245,468]],
       walkZones: [[25,412,1390,94],[640,475,420,175],[30,585,1030,68],[160,390,120,40]]
     },
     athens: {
@@ -4529,7 +4556,7 @@
         { id:'shipyard', label:'🔨 木质船坞',   x:1040, y:530 },
         { id:'dock',     label:'⚓ 蔚蓝码头',   x:635,  y:555 }
       ],
-      chests: [[120,420],[755,320],[1310,420]],
+      chests: [[195,420],[755,320],[1245,420]],
       walkZones: [[25,382,1390,74],[620,305,210,100],[965,240,100,200],[200,505,860,82],[185,440,95,90],[455,440,130,85],[935,440,120,85]]
     },
     caribbean: {
@@ -4541,7 +4568,7 @@
         { id:'shipyard', label:'🔨 加勒比船坞', x:1040, y:520 },
         { id:'dock',     label:'⚓ 热带木栈码头', x:540,  y:585 }
       ],
-      chests: [[140,465],[765,360],[1120,445]],
+      chests: [[195,465],[765,360],[1120,445]],
       walkZones: [[25,418,1070,110],[990,190,185,335],[685,345,155,105],[200,550,650,55],[465,505,130,75]]
     }
   };
@@ -4632,12 +4659,12 @@
     const npcRoles = REGIONAL_NPCS[tKey] || REGIONAL_NPCS.europe;
     const mainZone = layout.walkZones[0];
     const npcs = npcRoles.map((r, idx) => {
-      const nx = mainZone[0] + 120 + idx * ((mainZone[2] - 240) / 4);
-      const ny = mainZone[1] + mainZone[3] * (idx % 2 === 0 ? 0.35 : 0.72);
+      const nx = mainZone[0] + 200 + idx * ((mainZone[2] - 400) / 4);
+      const ny = mainZone[1] + mainZone[3] * (idx % 2 === 0 ? 0.66 : 0.88);
       return {
         ...r,
         x: nx, y: ny,
-        vx: (idx % 2 === 0 ? 1 : -1) * (20 + idx * 3),
+        vx: (idx % 2 === 0 ? 1 : -1) * (18 + idx * 3),
         dir: idx % 2 === 0 ? 1 : -1,
         wait: Math.random() * 1.5
       };
@@ -5168,7 +5195,57 @@
       const dotCol = (n === 1 || n === 6) ? '#c92a2a' : '#26180e';
       return `<svg width="26" height="26" viewBox="0 0 28 28" style="vertical-align:middle; margin:0 2px; filter:drop-shadow(0 1px 2px rgba(0,0,0,0.65));"><rect x="1.5" y="1.5" width="25" height="25" rx="5" fill="#fbf2dc" stroke="#c89a48" stroke-width="1.8"/>${pips.map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="2.4" fill="${dotCol}"/>`).join('')}</svg>`;
     };
+    const natKey = getPortNationKey(currentPort);
+    const specGid = currentPort.specialty[0] || 'wine';
+    const destPort = PORTS.find(p => p.id !== currentPort.id && p.demand.includes(specGid)) || PORTS.find(p => p.id !== currentPort.id) || PORTS[1];
+    const c = state.contract;
+    const canClaimTrade = c && c.type === 'trade' && currentPort.id === c.destPortId && ((state.cargo[c.goodId]?.qty || 0) >= c.qty);
+    const canClaimHunt  = c && c.type === 'hunt' && (c.progress || 0) >= c.target;
+    const contractHtml = c ? `
+      <div class="good-card" style="padding:12px; margin-bottom:10px; border-color:${(canClaimTrade || canClaimHunt) ? '#8ff5be' : '#d8b268'}; background:linear-gradient(135deg,#2d2014,#1b130b);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <b style="font-size:13.5px; color:#ffe7ad;">📜 进行中的酒馆委托</b>
+          <span class="pill ${(canClaimTrade || canClaimHunt) ? 'cheap' : ''}">${(canClaimTrade || canClaimHunt) ? '✨ 可交付领赏' : '进行中'}</span>
+        </div>
+        <div style="font-size:12px; color:#f2e2c0; margin:6px 0; line-height:1.45;">
+          ${c.type === 'trade'
+            ? `📦 运送 ${GOODS[c.goodId].icon}<b>${GOODS[c.goodId].name} ×${c.qty}</b> 赴 <b>【${c.destName}】</b>（当前持仓 ${state.cargo[c.goodId]?.qty || 0}/${c.qty}）`
+            : `⚔️ 在海上击溃 <b>${c.target}</b> 支海盗舰队（进度 ${c.progress || 0}/${c.target}）`}
+        </div>
+        <div style="font-size:11px; color:#8ff5be; margin-bottom:8px;">报酬：💰 +${c.gold} 金 · 🌟 声望 +${c.fame} · ${NATION_FLAGS[c.nation]} ${c.nation}友好 +${c.rep}</div>
+        <div style="display:flex; gap:6px;">
+          ${(canClaimTrade || canClaimHunt)
+            ? `<button class="wood-btn gold" id="btnClaimContract" style="flex:1;">🏆 立即交付领赏 (+${c.gold}金)</button>`
+            : (c.type === 'trade' ? `<button class="wood-btn sea" id="btnNavContract" style="flex:1;">🧭 航向【${c.destName}】</button>` : `<button class="wood-btn crimson" id="btnHuntContract" style="flex:1;">⚔️ 出海搜剿海盗</button>`)}
+          <button class="wood-btn" id="btnDropContract" style="padding:5px 10px;">放弃</button>
+        </div>
+      </div>
+    ` : `
+      <div class="good-card" style="padding:12px; margin-bottom:10px; border-color:#b58645;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <b style="font-size:13.5px; color:#ffe7ad;">📜 酒馆悬赏委托板（接取赚外快与声望）</b>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr; gap:6px;">
+          <div style="background:#1c130c; border:1px solid #5e4223; border-radius:5px; padding:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="font-size:11.5px; color:#e6d5b3; line-height:1.4;">
+              <b>📦 商队急运</b>：运 ${GOODS[specGid].icon}${GOODS[specGid].name}×6 赴【${destPort.name}】<br>
+              <span style="color:#8ff5be;">赏 💰+420金 · 🌟声望+45 · ${natKey}友好+10</span>
+            </div>
+            <button class="wood-btn gold" id="btnAcceptTrade" style="padding:5px 10px; font-size:11.5px; white-space:nowrap;">接取</button>
+          </div>
+          <div style="background:#1c130c; border:1px solid #5e4223; border-radius:5px; padding:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="font-size:11.5px; color:#e6d5b3; line-height:1.4;">
+              <b>⚔️ 海域剿匪</b>：击溃任意 1 支海盗舰队<br>
+              <span style="color:#8ff5be;">赏 💰+480金 · 🌟声望+55 · ${natKey}友好+12</span>
+            </div>
+            <button class="wood-btn crimson" id="btnAcceptHunt" style="padding:5px 10px; font-size:11.5px; white-space:nowrap;">接取</button>
+          </div>
+        </div>
+      </div>
+    `;
+
     body.innerHTML = `
+      ${contractHtml}
       <div class="good-card" style="padding:14px; margin-bottom:10px;">
         <div style="font-size:15px; font-weight:700; color:#ffe7ad; margin-bottom:6px;">🍺 ${currentPort.name}海员酒馆</div>
         <p style="font-size:12.5px; color:#e3d4b6; line-height:1.6;">炉火温暖，鲁特琴声悠扬。老水手与酒馆女侍正低声交流着七海奇观、暴利行情与传奇秘宝。</p>
@@ -5197,6 +5274,48 @@
         </div>
       </div>
     `;
+    const btnAT = body.querySelector('#btnAcceptTrade');
+    if (btnAT) btnAT.onclick = () => {
+      state.contract = { type:'trade', goodId: specGid, qty: 6, destPortId: destPort.id, destName: destPort.name, gold: 420, fame: 45, rep: 10, nation: natKey };
+      MusicEngine.sfxCoin();
+      addLog(`📜 接取商贸委托：运送 ${GOODS[specGid].name}×6 赴【${destPort.name}】，完成后赏 420 金与 45 声望！`, 'gold');
+      renderTavernTab(body); saveGame();
+    };
+    const btnAH = body.querySelector('#btnAcceptHunt');
+    if (btnAH) btnAH.onclick = () => {
+      state.contract = { type:'hunt', target: 1, progress: 0, gold: 480, fame: 55, rep: 12, nation: natKey };
+      MusicEngine.sfxCoin();
+      addLog(`⚔️ 接取剿匪悬赏：击溃 1 支海盗舰队，回任意酒馆可领 480 金与 55 声望！`, 'gold');
+      renderTavernTab(body); saveGame();
+    };
+    const btnDrop = body.querySelector('#btnDropContract');
+    if (btnDrop) btnDrop.onclick = () => { state.contract = null; renderTavernTab(body); saveGame(); };
+    const btnNavC = body.querySelector('#btnNavContract');
+    if (btnNavC) btnNavC.onclick = () => {
+      const dp = PORTS.find(p => p.id === state.contract.destPortId);
+      if (dp) { closePort(); selectedPort = dp; planSeaRouteToPort(dp); }
+    };
+    const btnHuntC = body.querySelector('#btnHuntContract');
+    if (btnHuntC) btnHuntC.onclick = () => { closePort(); openBattleHuntModal(); };
+    const btnClaim = body.querySelector('#btnClaimContract');
+    if (btnClaim) btnClaim.onclick = () => {
+      const ct = state.contract;
+      if (!ct) return;
+      if (ct.type === 'trade') {
+        const curQty = state.cargo[ct.goodId]?.qty || 0;
+        if (curQty < ct.qty) return;
+        state.cargo[ct.goodId].qty -= ct.qty;
+        if (state.cargo[ct.goodId].qty <= 0) delete state.cargo[ct.goodId];
+      }
+      state.gold += ct.gold;
+      state.fame += ct.fame;
+      if (state.nations && state.nations[ct.nation]) state.nations[ct.nation].rep = Math.min(100, (state.nations[ct.nation].rep || 0) + ct.rep);
+      state.contract = null;
+      MusicEngine.sfxVictory();
+      addLog(`🏆 完成酒馆委托！获赏 +${ct.gold} 金 · 声望 +${ct.fame} · ${ct.nation}友好 +${ct.rep}！`, 'gold');
+      checkProofsUnlock();
+      renderTavernTab(body); updateSidePanel(); saveGame();
+    };
     body.querySelector('#btnTreat').onclick = () => {
       if (state.gold < 40) return;
       state.gold -= 40; MusicEngine.sfxCoin();
@@ -5916,7 +6035,7 @@
     document.getElementById('btBtnAuto').textContent = '⚔️ 自动';
     document.getElementById('btRudderWheel').style.transform = 'rotate(0deg)';
     document.getElementById('btBuffHint').textContent =
-      `火力 ${battle.playerGuns} vs ${battle.enemy.guns}门${hasBarb ? ' · 炮击+' : ''}${hasClau ? ' · 闪避+' : ''}`;
+      `火力 ${battle.playerGuns} vs ${battle.enemy.guns}门${hasBarb ? ' · 炮击+15' : ''}${hasClau ? ' · 闪避+15%' : ''}`;
     document.getElementById('btLog').textContent = `🏴‍☠️ 遭遇【${tmpl.name}】！海风呼啸，炮手已就位，请下达指令！`;
     document.getElementById('battleModal').classList.add('open');
     MusicEngine.setMode('battle');
@@ -6002,6 +6121,12 @@
       state.fame += fameGain;
       state.supply = Math.min(state.maxSupply, state.supply + 18);
       state.battlesWon = (state.battlesWon || 0) + 1;
+      if (state.contract && state.contract.type === 'hunt' && !battle.enemy.isMerchant) {
+        state.contract.progress = Math.min(state.contract.target, (state.contract.progress || 0) + 1);
+        if (state.contract.progress >= state.contract.target) {
+          addLog('📜 酒馆剿匪悬赏已完成！返回任意港口酒馆即可领取赏金与声望！', 'gold');
+        }
+      }
       // 缴获货物（严格兼容 loot 与 lootGood，绝不报错卡死！）
       const rawLoot = battle.enemy.loot || battle.enemy.lootGood || 'spice';
       const lootGid = GOODS[rawLoot] ? rawLoot : 'spice';
@@ -6417,9 +6542,13 @@
     g.globalAlpha = 1;
     g.restore();
 
-    // 自动战斗模式：空闲时自动释放侧舷齐射
+    // 智能自动战斗模式：残血自动规避回血、首轮链弹破帆、敌舰残血自动接舷拿 1.65× 高额赏金！
     if (battle.auto && !battle.busy && !battle.over) {
-      runPlayerBattleAction(state.hp < spec.maxHp * 0.35 && battle.evadeCd <= 0 ? 'evade' : 'fire');
+      let act = 'fire';
+      if (state.hp < spec.maxHp * 0.40 && battle.evadeCd <= 0) act = 'evade';
+      else if (battle.enemy.hp <= battle.enemy.maxHp * 0.35) act = 'board';
+      else if (battle.chainCd <= 0 && !battle.enemy.slowed) act = 'chain';
+      runPlayerBattleAction(act);
     }
   }
 
@@ -6517,7 +6646,7 @@
     document.getElementById('journalBody').innerHTML = `
       <div style="margin-bottom:14px; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; background:#2e2015; padding:12px; border:1px solid #7d5932; border-radius:4px;">
         <div>
-          <div style="font-size:15px; font-weight:700; color:#ffe7ad;">⛵ ${spec.name} · ${fh.icon}${fh.name} · 名声 ${state.fame}</div>
+          <div style="font-size:15px; font-weight:700; color:#ffe7ad; display:flex; flex-wrap:wrap; gap:2px 6px;"><span>⛵ ${spec.name}</span><span>· ${fh.icon}${fh.name}</span><span style="white-space:nowrap;">· 名声 ${state.fame}</span></div>
           <div style="font-size:12px; color:#d1ba93; margin-top:4px;">到访名港：${state.visitedPorts.length}/${PORTS.length} · 奇观：${state.discoveries.length}/${DISCOVERIES.length} · 霸者之证：${proofs.length}/${PROOFS_OF_CONQUEROR.length}</div>
         </div>
         <button class="wood-btn crimson" id="btnResetGame">重新开始新航程</button>
@@ -6566,15 +6695,20 @@
            document.getElementById('battleModal').classList.contains('open') ||
            document.getElementById('townOverlay').classList.contains('open') ||
            document.getElementById('huntModal').classList.contains('open') ||
+           document.getElementById('portNavModal').classList.contains('open') ||
            document.getElementById('encounterModal').classList.contains('open');
   }
 
+  let emergencyPort = null;
   function checkNearby() {
     nearbyTarget = null;
+    emergencyPort = null;
     let bestPortDist = 22;
+    let closestPort = PORTS[0], closestDist = 1e9;
     for (const p of PORTS) {
       const [px, py] = geoToMap(p.lon, p.lat);
       const d = Math.hypot(state.ship.x - px, state.ship.y - py);
+      if (d < closestDist) { closestDist = d; closestPort = p; }
       if (d < bestPortDist) { bestPortDist = d; nearbyTarget = { type: 'port', item: p }; }
     }
     if (!nearbyTarget) {
@@ -6586,6 +6720,9 @@
       }
     }
     const toast = document.getElementById('mapBottomToast');
+    const spec = getShipSpec();
+    const lowSup = state.supply <= 20;
+    const lowHp = state.hp <= spec.maxHp * 0.25;
     if (nearbyTarget && state.started && !isModalOpen()) {
       toast.style.display = 'flex';
       if (nearbyTarget.type === 'port') {
@@ -6595,15 +6732,28 @@
         document.getElementById('toastText').textContent = `✨ 发现海面神秘微光`;
         document.getElementById('btnToastAction').textContent = '✨ 探索奇观';
       }
+    } else if ((lowSup || lowHp) && state.started && !isModalOpen()) {
+      emergencyPort = closestPort;
+      toast.style.display = 'flex';
+      document.getElementById('toastText').textContent = lowSup
+        ? `⚠️ 补给告急 (${Math.floor(state.supply)})！建议急驶 ${closestPort.name}`
+        : `⚠️ 船体严重受损！急需回 ${closestPort.name} 修缮`;
+      document.getElementById('btnToastAction').textContent = '🧭 急驶补给港';
     } else {
       toast.style.display = 'none';
     }
   }
 
   function triggerNearby() {
-    if (!nearbyTarget) return;
-    if (nearbyTarget.type === 'port') openPort(nearbyTarget.item);
-    else triggerDiscovery(nearbyTarget.item);
+    if (nearbyTarget) {
+      if (nearbyTarget.type === 'port') openPort(nearbyTarget.item);
+      else triggerDiscovery(nearbyTarget.item);
+      return;
+    }
+    if (emergencyPort) {
+      selectedPort = emergencyPort;
+      planSeaRouteToPort(emergencyPort);
+    }
   }
   document.getElementById('btnToastAction').onclick = triggerNearby;
 
@@ -6891,7 +7041,68 @@
     else { cam.follow = false; cam.x = MAP_W * 0.50; cam.y = MAP_H * 0.48; cam.zoom = Math.max(0.155, Math.min(0.62, (mapCanvas.getBoundingClientRect().width - 12) / MAP_W)); }
     updateSidePanel();
   };
-  document.getElementById('btnSailScout').onclick = () => {
+  function openPortNavModal(region = 'eu') {
+    const REG_IDS = {
+      eu: ['lisbon','seville','london','amsterdam','marseille','genoa','venice','naples','athens','istanbul'],
+      af: ['algiers','alexandria','jaffa','capetown','calicut','canary'],
+      as: ['malacca','quanzhou','hangzhou','nagasaki'],
+      am: ['havana','veracruz','rio','sydney']
+    };
+    document.querySelectorAll('#portNavTabs button').forEach(b => {
+      b.classList.toggle('gold', b.dataset.navreg === region);
+    });
+    const activeStory = getActiveStoryChapters()[state.storyStep];
+    const questPortId = activeStory ? (state.storyStep === 0 ? activeStory.triggerPort : activeStory.triggerPort) : null;
+    const listEl = document.getElementById('portNavList');
+    const ids = REG_IDS[region] || REG_IDS.eu;
+    const rows = ids.map(id => PORTS.find(p => p.id === id)).filter(Boolean).map(p => {
+      const [px, py] = geoToMap(p.lon, p.lat);
+      const nm = Math.round(Math.hypot(state.ship.x - px, state.ship.y - py) * 4.5);
+      const nk = getPortNationKey(p);
+      const invLv = (state.portInvest && state.portInvest[p.id]) ? state.portInvest[p.id] : 1;
+      const isBoom = state.boom && state.boom.portId === p.id;
+      const isQuest = questPortId === p.id;
+      const specTxt = p.specialty.map(g => GOODS[g] ? `${GOODS[g].icon}${GOODS[g].name}` : '').join(' ');
+      const demTxt = p.demand.slice(0, 2).map(g => GOODS[g] ? `${GOODS[g].icon}${GOODS[g].name}` : '').join(' ');
+      return { p, nm, nk, invLv, isBoom, isQuest, specTxt, demTxt };
+    }).sort((a, b) => a.nm - b.nm);
+
+    listEl.innerHTML = rows.map(r => `
+      <div style="background:#261a11; border:1px solid ${r.isQuest ? '#ffd875' : (r.isBoom ? '#ff9c6e' : '#785630')}; border-radius:6px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px;">
+            <b style="color:#ffedc2; font-size:13px;">${NATION_FLAGS[r.nk]} ${r.p.name}</b>
+            <span style="font-size:10.5px; color:#8fe3e8;">${r.nm}海里 · Lv.${r.invLv}</span>
+            ${r.isQuest ? '<span class="pill cheap" style="font-size:10px;">✨ 主线</span>' : ''}
+            ${r.isBoom ? '<span class="pill high" style="font-size:10px;">🔥 暴涨</span>' : ''}
+          </div>
+          <div style="font-size:10.5px; color:#95f2c6; margin-top:3px;">特产：${r.specTxt}</div>
+          <div style="font-size:10.5px; color:#ffb899; margin-top:1px;">热销：${r.demTxt}</div>
+        </div>
+        <button class="wood-btn gold" data-navsail="${r.p.id}" style="padding:6px 10px; font-size:11.5px; white-space:nowrap; min-height:34px;">⛵ 启航</button>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('[data-navsail]').forEach(btn => {
+      btn.onclick = () => {
+        const dp = PORTS.find(p => p.id === btn.dataset.navsail);
+        document.getElementById('portNavModal').classList.remove('open');
+        if (dp) {
+          selectedPort = dp;
+          planSeaRouteToPort(dp);
+          addLog(`🧭 航路导航：已设定前往【${dp.name}】的自动航线！`, 'teal');
+        }
+      };
+    });
+    document.getElementById('portNavModal').classList.add('open');
+  }
+
+  document.querySelectorAll('#portNavTabs button').forEach(b => {
+    b.onclick = () => openPortNavModal(b.dataset.navreg);
+  });
+  document.getElementById('btnClosePortNav').onclick = () => document.getElementById('portNavModal').classList.remove('open');
+  document.getElementById('btnNavScoutFleet').onclick = () => {
+    document.getElementById('portNavModal').classList.remove('open');
     let nearest = null, bestD = 1e9;
     for (const npc of npcShips) {
       if (npc.respawn > 0) continue;
@@ -6904,6 +7115,10 @@
       cam.follow = false; cam.x = nearest.pos.x; cam.y = nearest.pos.y; cam.zoom = 2.2;
       addLog(`🔭 瞭望手报告：前方发现【${nearest.npc.name}】(${nearest.npc.ships}艘)，点击船队可接战或致意！`, 'gold');
     }
+  };
+  document.getElementById('btnSailScout').onclick = () => {
+    const startReg = state.ship.x > MAP_W * 0.68 ? 'as' : (state.ship.x < MAP_W * 0.36 ? 'am' : 'eu');
+    openPortNavModal(startReg);
   };
   document.getElementById('btnSailBattle').onclick = () => openBattleHuntModal();
   document.getElementById('btnSailDock').onclick = () => {
