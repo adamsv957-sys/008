@@ -127,6 +127,30 @@
   #gameShell.visible { display: flex; }
 
   /* 顶部木质导航栏 */
+  
+  /* 全局常驻船长状态栏（海上与港口内同步可见！） */
+  #globalStatusBar {
+    position: relative;
+    z-index: 85;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 5px 14px;
+    background: linear-gradient(180deg, #2d1e13 0%, #1e140c 100%);
+    border-bottom: 1.5px solid #9e7844;
+    font-size: 12px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .gs-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .gs-item { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+  .gs-k { color: #bfa378; font-size: 11px; }
+  .gs-v { color: #ffefc4; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .gs-v.gold { color: #ffe07d; font-size: 13px; }
+  .gs-v.warn { color: #ff8f78; }
+
   #topNav {
     height: 52px;
     flex-shrink: 0;
@@ -138,7 +162,7 @@
     border-bottom: 2px solid #b58d52;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
     gap: 10px;
-    z-index: 20;
+    z-index: 86;
   }
   .nav-brand {
     font-family: "Songti SC", "Noto Serif SC", serif;
@@ -355,7 +379,7 @@
   /* ==================== 3. 沉浸式港口界面（高清 AI 像素全景画卷！） ==================== */
   .modal-backdrop {
     position: fixed;
-    inset: 0;
+    top: 84px; left: 0; right: 0; bottom: 0;
     background: rgba(10, 12, 18, 0.78);
     backdrop-filter: blur(3px);
     display: none;
@@ -368,7 +392,7 @@
 
   #portModalCard {
     width: min(940px, 96vw);
-    max-height: 93vh;
+    max-height: calc(100vh - 104px);
     background: #22170f;
     border: 2.5px solid #d4ae6a;
     border-radius: 6px;
@@ -380,7 +404,7 @@
   #portHeroWrap {
     position: relative;
     width: 100%;
-    height: 265px;
+    height: 230px;
     flex-shrink: 0;
     overflow: hidden;
     border-bottom: 2px solid #c9a166;
@@ -630,7 +654,31 @@
 
   /* 移动端深度适配（iPhone / Android 竖屏） */
   @media (max-width: 820px) {
-    #topNav { height: 46px; padding: 0 8px; gap: 6px; }
+    
+  /* 全局常驻船长状态栏（海上与港口内同步可见！） */
+  #globalStatusBar {
+    position: relative;
+    z-index: 85;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 5px 14px;
+    background: linear-gradient(180deg, #2d1e13 0%, #1e140c 100%);
+    border-bottom: 1.5px solid #9e7844;
+    font-size: 12px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .gs-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .gs-item { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+  .gs-k { color: #bfa378; font-size: 11px; }
+  .gs-v { color: #ffefc4; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .gs-v.gold { color: #ffe07d; font-size: 13px; }
+  .gs-v.warn { color: #ff8f78; }
+
+  #topNav { height: 46px; padding: 0 8px; gap: 6px; }
     #topNav .wood-btn { padding: 5px 8px; font-size: 12px; }
     .gold-pill { padding: 3px 7px; font-size: 12px; }
     .nav-brand { display: none; }
@@ -696,6 +744,22 @@
       <button class="wood-btn" id="btnAudio">🔊 音乐</button>
     </div>
   </header>
+
+  <!-- 海上与港口全局常驻船长资产与舰队信息栏 -->
+  <div id="globalStatusBar">
+    <div class="gs-group">
+      <div class="gs-item"><span class="gs-k">💰 金币</span><span class="gs-v gold" id="gsGold">1,500</span></div>
+      <div class="gs-item"><span class="gs-k">📦 货舱</span><span class="gs-v" id="gsCargo">0/45</span></div>
+      <div class="gs-item"><span class="gs-k">🛡️ 耐久</span><span class="gs-v" id="gsHp">100/100</span></div>
+      <div class="gs-item"><span class="gs-k">💧 补给</span><span class="gs-v" id="gsSupply">100/100</span></div>
+      <div class="gs-item"><span class="gs-k">🌟 名声</span><span class="gs-v" id="gsFame">0</span></div>
+    </div>
+    <div class="gs-group">
+      <div class="gs-item"><span class="gs-k">⛵ 旗舰</span><span class="gs-v" id="gsShip">轻型卡拉维尔帆船</span></div>
+      <div class="gs-item"><span class="gs-k">👥 伙伴</span><span class="gs-v" id="gsCrew">1/4</span></div>
+      <div class="gs-item"><span class="gs-k">📅 航历</span><span class="gs-v" id="gsDate">1502年4月1日</span></div>
+    </div>
+  </div>
 
   <div id="mainWorkspace">
     <!-- 左侧高精度真实世界海图 -->
@@ -884,10 +948,10 @@
   // =========================================================================
   // 1. 真实地理坐标系（欧洲、英伦、地中海全境、黑海、小亚细亚、北非、尼罗河）
   // =========================================================================
-  const LON_MIN = -19, LON_MAX = 41;
-  const LAT_MIN = 25,  LAT_MAX = 59;
-  const MAP_W = 1200;
-  const MAP_H = 720;
+  const LON_MIN = -180, LON_MAX = 180;
+  const LAT_MIN = -58,  LAT_MAX = 72;
+  const MAP_W = 2400;
+  const MAP_H = 1040;
 
   function geoToMap(lon, lat) {
     return [
@@ -918,96 +982,152 @@
     return vnoise(x * 0.035, y * 0.035) * 0.55 + vnoise(x * 0.09, y * 0.09) * 0.30 + vnoise(x * 0.22, y * 0.22) * 0.15;
   }
 
+  // 完整七大洲真实地理轮廓（欧亚、非洲、北美、南美、大洋洲 + 主要岛屿）
   const CONTINENTS = [
+    // 欧亚大陆（从伊比利亚 -> 西欧 -> 北欧 -> 西伯利亚 -> 远东 -> 大明中国 -> 中南半岛 -> 印度 -> 阿拉伯 -> 地中海北岸）
     {
       biome: 'euro',
       pts: [
-        [-9.3,38.7],[-9.2,41.8],[-9.1,43.0],[-7.0,43.5],[-1.8,43.4],[-1.3,45.6],[-4.5,48.3],
-        [-1.8,49.6],[1.8,51.0],[4.4,52.1],[6.2,53.4],[8.5,54.0],[8.2,56.8],[10.6,57.7],[12.5,55.6],
-        [14.2,54.0],[19.0,54.6],[24.0,57.5],[30.0,60.0],[42.0,60.0],[42.0,43.0],
-        [39.5,43.6],[37.2,45.0],[33.5,44.6],[31.0,46.4],[28.8,44.8],[27.9,42.5],[29.0,41.2],
-        [26.2,40.4],[23.8,40.0],[22.9,39.2],[24.0,38.0],[23.7,37.6],[22.6,36.5],[21.5,37.6],
-        [20.2,39.4],[19.4,41.3],[17.8,42.7],[15.2,44.2],[13.7,45.6],
-        [12.3,45.4],[12.6,44.1],[14.2,42.5],[16.1,41.8],[18.4,40.1],[17.9,39.8],[16.8,40.4],
-        [16.0,38.0],[15.6,38.2],[16.1,39.8],[14.2,40.8],[12.2,41.8],[10.3,43.7],[8.9,44.4],
-        [7.4,43.7],[5.3,43.3],[3.2,42.4],[2.1,41.3],[0.0,38.7],[-1.5,37.4],[-4.4,36.7],
-        [-5.4,36.1],[-6.3,36.5],[-8.9,37.0]
+        [-9.3,38.7],[-9.2,43.0],[-1.8,43.4],[-1.5,45.8],[-4.6,48.3],[-1.8,49.6],[1.8,51.0],[4.8,52.6],
+        [8.5,54.2],[8.2,57.0],[10.6,57.7],[12.5,55.6],[14.2,54.0],[19.5,54.8],[24.0,59.5],[29.5,60.2],
+        [21.0,63.5],[25.0,65.5],[15.0,68.5],[28.0,71.0],[42.0,67.5],[60.0,69.5],[85.0,72.0],[125.0,72.0],
+        [168.0,67.0],[178.0,65.5],[162.0,59.5],[157.0,51.5],[142.0,54.0],[135.5,43.5],[129.0,35.2],
+        [126.5,37.5],[124.0,39.8],[121.5,38.9],[118.0,39.0],[122.5,37.3],[119.5,34.5],[121.8,31.2],
+        [121.0,28.5],[119.0,25.2],[114.2,22.3],[109.5,20.2],[106.5,20.8],[109.2,13.5],[105.0,8.8],
+        [100.5,13.5],[103.8,1.3],[98.5,8.0],[96.5,16.5],[91.8,22.2],[88.0,21.8],[80.2,13.0],[77.5,8.1],
+        [72.8,19.0],[68.5,23.5],[62.0,25.2],[56.5,27.0],[50.0,29.8],[51.5,25.2],[59.5,22.5],[53.0,16.5],
+        [43.5,12.6],[39.0,21.5],[34.8,29.5],[33.8,27.8],[32.6,29.9],[32.4,31.2],[34.5,31.5],[35.8,35.8],
+        [32.5,36.2],[27.2,37.0],[26.3,40.0],[29.2,41.2],[36.2,41.4],[41.5,41.6],[38.0,44.8],[31.0,46.4],
+        [28.5,43.0],[29.0,41.2],[26.2,40.4],[23.8,40.0],[23.7,37.6],[22.6,36.5],[20.2,39.4],[17.8,42.7],
+        [13.7,45.6],[12.3,45.4],[14.2,42.5],[18.4,40.1],[16.0,38.0],[14.2,40.8],[10.3,43.7],[8.9,44.4],
+        [5.3,43.3],[2.1,41.3],[-1.5,37.4],[-5.4,36.1],[-8.9,37.0]
       ]
     },
-    { biome: 'euro', pts: [[-5.6,50.1],[-3.1,51.4],[-4.9,51.7],[-4.1,53.3],[-3.1,54.8],[-5.5,56.5],[-5.0,58.6],[-2.0,57.7],[-2.8,56.0],[-1.2,54.6],[0.2,53.4],[1.7,52.5],[1.3,51.1],[-1.8,50.6]] },
-    { biome: 'euro', pts: [[-10.2,51.8],[-9.9,53.6],[-8.3,55.2],[-6.1,55.1],[-6.0,53.3],[-6.4,52.2],[-8.5,51.6]] },
-    { biome: 'euro', pts: [[5.2,60.0],[5.7,58.8],[8.0,58.1],[10.7,59.4],[11.5,58.0],[13.0,55.5],[16.5,56.2],[19.0,60.0]] },
+    // 斯堪的纳维亚半岛
+    { biome: 'euro', pts: [[5.2,60.5],[6.0,58.5],[10.8,59.4],[12.5,55.5],[18.2,59.5],[21.5,64.0],[15.5,68.8],[10.0,64.0]] },
+    // 大不列颠 & 爱尔兰 & 冰岛
+    { biome: 'euro', pts: [[-5.6,50.1],[-3.1,51.5],[-4.8,52.0],[-3.2,55.0],[-5.5,58.4],[-2.0,57.7],[0.2,53.4],[1.7,52.4],[1.3,51.1],[-1.8,50.6]] },
+    { biome: 'euro', pts: [[-10.2,51.8],[-9.9,53.8],[-8.0,55.2],[-6.0,54.8],[-6.2,52.2]] },
+    { biome: 'euro', pts: [[-24.0,64.0],[-22.0,66.2],[-14.0,66.0],[-14.5,64.2]] },
+    // 地中海大岛（西西里、撒丁、科西嘉、克里特、塞浦路斯）
     { biome: 'euro', pts: [[12.4,37.9],[15.6,38.2],[15.2,36.7],[13.5,37.2]] },
     { biome: 'euro', pts: [[8.2,40.9],[9.7,41.1],[9.6,39.1],[8.4,39.0]] },
     { biome: 'euro', pts: [[8.6,42.6],[9.5,42.9],[9.3,41.4],[8.7,41.7]] },
     { biome: 'euro', pts: [[23.6,35.4],[26.2,35.2],[25.5,35.0],[23.9,35.1]] },
     { biome: 'euro', pts: [[32.3,35.0],[34.4,35.6],[33.9,34.9],[32.7,34.7]] },
-    {
-      biome: 'mix',
-      pts: [
-        [26.2,39.9],[29.2,41.1],[32.0,41.7],[36.2,41.4],[41.5,41.6],[42.0,25.0],
-        [34.8,25.0],[34.8,29.5],[33.8,27.8],[32.6,29.9],[32.4,31.2],
-        [34.5,31.5],[35.2,33.1],[35.9,35.5],[36.1,36.8],
-        [34.6,36.8],[32.5,36.1],[30.6,36.8],[29.0,36.6],[27.3,37.0],[26.7,38.4]
-      ]
-    },
+    // 非洲大陆（完整到好望角！）
     {
       biome: 'desert',
       pts: [
-        [-19.0,25.0],[-14.6,25.0],[-13.2,27.8],[-9.8,30.4],[-7.6,33.6],[-5.8,35.8],
-        [-2.2,35.2],[0.8,36.2],[3.1,36.8],[7.8,37.0],[10.3,37.2],[11.1,35.8],[10.2,34.2],
-        [12.0,33.0],[15.2,32.2],[19.5,30.4],[20.2,32.6],[23.8,32.2],[27.2,31.4],
-        [29.9,31.2],[31.8,31.5],[32.3,31.1],[32.4,29.7],[33.8,27.5],[35.2,25.0],[-19.0,25.0]
+        [-5.8,35.8],[3.1,36.8],[10.3,37.2],[11.1,35.6],[15.2,32.2],[20.2,32.6],[29.9,31.2],[32.3,31.1],
+        [32.5,29.6],[35.2,24.5],[38.5,18.0],[43.3,12.5],[51.2,11.8],[48.5,5.0],[41.0,-2.0],[39.5,-10.5],
+        [40.5,-15.5],[35.0,-20.0],[32.8,-26.0],[28.0,-33.0],[20.0,-34.8],[18.3,-34.2],[15.0,-26.5],
+        [12.0,-16.0],[12.5,-6.0],[9.2,4.0],[2.5,6.2],[-7.5,4.5],[-13.5,9.5],[-17.4,14.7],[-16.5,21.0],
+        [-13.2,27.8],[-9.8,30.4],[-7.6,33.6]
       ]
     },
-    { biome: 'desert', pts: [[-16.8,28.1],[-16.1,28.5],[-16.3,27.9]] },
-    { biome: 'desert', pts: [[-15.8,27.9],[-15.3,28.1],[-15.5,27.7]] },
-    { biome: 'euro',   pts: [[-17.2,32.7],[-16.6,32.8],[-16.8,32.6]] },
+    // 马达加斯加
+    { biome: 'euro', pts: [[49.3,-12.2],[50.2,-15.5],[47.0,-25.0],[43.8,-24.5],[44.5,-18.0]] },
+    // 东亚与东南亚主要岛屿（日本、台湾、海南、菲律宾、苏门答腊、爪哇、婆罗洲、斯里兰卡）
+    { biome: 'euro', pts: [[130.0,31.5],[131.5,33.5],[136.5,34.5],[140.8,36.0],[141.5,41.2],[139.8,41.0],[137.0,37.2],[132.5,35.2],[129.8,33.0]] },
+    { biome: 'euro', pts: [[140.5,41.8],[145.5,43.2],[144.0,45.2],[141.2,44.5]] },
+    { biome: 'euro', pts: [[120.2,22.0],[121.8,25.2],[121.2,25.2],[120.0,23.5]] },
+    { biome: 'euro', pts: [[108.8,18.5],[110.8,19.8],[110.2,20.1],[108.6,19.5]] },
+    { biome: 'euro', pts: [[120.0,18.2],[122.5,16.5],[124.0,12.5],[121.0,13.5],[119.8,16.0]] },
+    { biome: 'euro', pts: [[122.5,8.5],[126.2,9.0],[125.5,6.0],[122.0,6.8]] },
+    { biome: 'euro', pts: [[95.3,5.5],[105.5,-5.8],[103.5,-6.2],[98.0,1.0]] },
+    { biome: 'euro', pts: [[105.8,-6.2],[114.5,-8.4],[114.2,-7.2],[106.5,-5.8]] },
+    { biome: 'euro', pts: [[109.0,1.5],[117.5,6.8],[118.8,1.0],[115.5,-3.8],[110.5,-3.2]] },
+    { biome: 'euro', pts: [[79.8,9.6],[81.8,7.5],[80.5,5.9],[79.7,7.5]] },
+    // 澳大利亚 & 新西兰 & 新几内亚
+    { biome: 'desert', pts: [[114.0,-22.0],[122.0,-17.0],[131.0,-12.0],[136.5,-12.5],[137.0,-16.0],[142.5,-11.0],[146.0,-18.0],[153.5,-28.0],[150.0,-37.5],[141.0,-38.2],[135.0,-34.5],[125.0,-33.5],[115.0,-34.2],[113.5,-26.5]] },
+    { biome: 'euro', pts: [[172.8,-34.5],[178.0,-37.8],[175.0,-41.5],[167.0,-46.0],[170.5,-43.0],[174.0,-39.0]] },
+    { biome: 'euro', pts: [[132.0,-1.5],[141.0,-2.8],[150.5,-10.2],[146.0,-9.5],[138.0,-6.5]] },
+    // 北美洲（完整含中美洲、加勒比、格陵兰）
+    {
+      biome: 'euro',
+      pts: [
+        [-166.0,65.5],[-156.0,71.0],[-130.0,70.0],[-95.0,69.0],[-80.0,63.0],[-64.0,60.0],[-53.0,47.5],
+        [-66.0,44.5],[-70.0,41.8],[-75.5,35.2],[-80.2,25.8],[-82.5,28.5],[-89.5,29.5],[-97.2,26.0],
+        [-96.0,19.2],[-90.5,21.2],[-87.0,21.2],[-88.2,16.0],[-83.5,15.0],[-83.0,9.5],[-77.5,8.0],
+        [-79.5,8.8],[-85.5,10.5],[-92.2,14.5],[-105.5,20.5],[-110.5,24.5],[-114.5,31.5],[-117.2,32.5],
+        [-122.5,37.8],[-124.5,48.0],[-135.0,57.0],[-150.0,60.5],[-162.0,55.5],[-165.0,61.0]
+      ]
+    },
+    { biome: 'euro', pts: [[-52.0,60.5],[-42.0,60.0],[-22.0,70.5],[-45.0,72.0],[-65.0,71.5],[-55.0,66.0]] },
+    { biome: 'euro', pts: [[-84.8,21.9],[-79.5,23.2],[-74.2,20.2],[-77.5,19.8],[-82.5,22.2]] },
+    { biome: 'euro', pts: [[-74.2,18.4],[-68.4,18.6],[-71.5,19.8]] },
+    // 南美洲（完整到麦哲伦海峡）
+    {
+      biome: 'euro',
+      pts: [
+        [-77.5,8.0],[-71.5,11.5],[-62.0,10.5],[-50.0,1.5],[-35.0,-6.0],[-38.5,-13.0],[-41.0,-22.8],
+        [-48.5,-27.5],[-53.5,-34.0],[-58.0,-38.5],[-65.0,-43.0],[-68.5,-54.8],[-74.0,-52.5],[-73.5,-42.0],
+        [-71.5,-30.0],[-70.5,-18.5],[-81.2,-4.8],[-79.8,2.5]
+      ]
+    },
   ];
 
   // =========================================================================
-  // 2. 15 座历史名港、14 种特产、4 级帆船、8 大奇观
+  // 2. 24 座全球历史大航海名港、18 种特产、4 级帆船、8 大奇观
   // =========================================================================
   const GOODS = {
-    wine:     { name: '波特葡萄酒',   base: 44,  icon: '🍷' },
-    olive:    { name: '初榨橄榄油',   base: 38,  icon: '🫒' },
-    wool:     { name: '英格兰精纺呢', base: 72,  icon: '🧶' },
-    tulip:    { name: '郁金香与瓷器', base: 88,  icon: '🌷' },
-    silk:     { name: '天鹅绒丝绸',   base: 122, icon: '🧣' },
-    glass:    { name: '威尼斯琉璃',   base: 102, icon: '🏺' },
-    spice:    { name: '东方肉桂香料', base: 152, icon: '🌿' },
-    goldDust: { name: '撒哈拉砂金',   base: 215, icon: '✨' },
-    sugar:    { name: '加那利甘蔗糖', base: 62,  icon: '🧂' },
-    marble:   { name: '爱琴白大理石', base: 82,  icon: '🏛️' },
-    musket:   { name: '塞维利亚火枪', base: 130, icon: '🔫' },
-    coral:    { name: '地中海红珊瑚', base: 108, icon: '🪸' },
-    carpet:   { name: '奥斯曼织锦毯', base: 138, icon: '🕌' },
-    papyrus:  { name: '尼罗河纸莎草', base: 68,  icon: '📜' },
+    wine:      { name: '波特葡萄酒',   base: 44,  icon: '🍷' },
+    olive:     { name: '初榨橄榄油',   base: 38,  icon: '🫒' },
+    wool:      { name: '英格兰精纺呢', base: 72,  icon: '🧶' },
+    tulip:     { name: '郁金香与瓷器', base: 88,  icon: '🌷' },
+    silk:      { name: '天鹅绒丝绸',   base: 122, icon: '🧣' },
+    glass:     { name: '威尼斯琉璃',   base: 102, icon: '🏺' },
+    spice:     { name: '印度胡椒肉桂', base: 152, icon: '🌿' },
+    clove:     { name: '摩鹿加丁香',   base: 195, icon: '🌺' },
+    porcelain: { name: '大明青花瓷',   base: 230, icon: '🫖' },
+    tea:       { name: '江南丝茶',     base: 175, icon: '🍵' },
+    silver:    { name: '新大陆白银',   base: 225, icon: '🪙' },
+    goldDust:  { name: '撒哈拉砂金',   base: 215, icon: '✨' },
+    sugar:     { name: '加勒比甘蔗糖', base: 62,  icon: '🧂' },
+    marble:    { name: '爱琴白大理石', base: 82,  icon: '🏛️' },
+    musket:    { name: '塞维利亚火枪', base: 130, icon: '🔫' },
+    coral:     { name: '地中海红珊瑚', base: 108, icon: '🪸' },
+    carpet:    { name: '奥斯曼织锦毯', base: 138, icon: '🕌' },
+    papyrus:   { name: '尼罗河纸莎草', base: 68,  icon: '📜' },
   };
 
   const SHIPS = [
     { id: 0, name: '轻型卡拉维尔帆船', cost: 0,     cargo: 45,  maxHp: 100, speed: 1.00, guns: 12, desc: '轻盈敏捷的葡萄牙探索帆船，迎风性能优异。' },
-    { id: 1, name: '汉萨武装商船',     cost: 2800,  cargo: 85,  maxHp: 155, speed: 1.15, guns: 24, desc: '宽阔橡木船腹与双桅白帆，适合跨海远洋贸易。' },
-    { id: 2, name: '威尼斯大帆船',     cost: 7200,  cargo: 135, maxHp: 220, speed: 1.28, guns: 38, desc: '地中海最华美的商战巨舰，扬帆如云。' },
-    { id: 3, name: '黄金盖伦旗舰',     cost: 15500, cargo: 210, maxHp: 320, speed: 1.44, guns: 58, desc: '大航海时代的海上皇冠，纵横四海无所畏惧。' },
+    { id: 1, name: '汉萨武装商船',     cost: 2800,  cargo: 85,  maxHp: 155, speed: 1.18, guns: 24, desc: '宽阔橡木船腹与双桅白帆，适合跨海远洋贸易。' },
+    { id: 2, name: '威尼斯大帆船',     cost: 7200,  cargo: 135, maxHp: 220, speed: 1.32, guns: 38, desc: '地中海最华美的商战巨舰，扬帆如云。' },
+    { id: 3, name: '黄金盖伦旗舰',     cost: 15500, cargo: 210, maxHp: 320, speed: 1.50, guns: 58, desc: '大航海时代的海上皇冠，纵横全球七海无所畏惧。' },
   ];
 
   const PORTS = [
-    { id: 'lisbon',     name: '里斯本港',     nation: '葡萄牙', lon: -9.6,  lat: 38.6, style: 'iberia',   specialty: ['wine', 'olive'],     demand: ['spice', 'goldDust', 'silk'],    desc: '特茹河入海口的红瓦山城，无数航海家梦开始的地方。' },
-    { id: 'seville',    name: '塞维利亚港',   nation: '西班牙', lon: -6.6,  lat: 36.5, style: 'iberia',   specialty: ['musket', 'olive'],   demand: ['goldDust', 'sugar', 'glass'],   desc: '黄金塔守望的繁荣商港，铸造精良的火器与帆索。' },
-    { id: 'canary',     name: '加那利港',     nation: '加那利', lon: -15.1, lat: 28.2, style: 'island',   specialty: ['sugar', 'goldDust'], demand: ['wine', 'musket', 'wool'],       desc: '大西洋暖风轻拂的火山群岛，盛产甘蔗砂糖与来自南方的砂金。' },
-    { id: 'london',     name: '伦敦港',       nation: '英格兰', lon: 1.3,   lat: 51.3, style: 'north',    specialty: ['wool', 'musket'],    demand: ['wine', 'spice', 'silk'],        desc: '泰晤士河口薄雾笼罩的商都，英格兰精纺呢畅销全欧。' },
-    { id: 'amsterdam',  name: '阿姆斯特丹港', nation: '尼德兰', lon: 4.1,   lat: 52.4, style: 'north',    specialty: ['tulip', 'wool'],     demand: ['spice', 'glass', 'carpet'],     desc: '风车与运河交织的北海明珠，海上马车夫的贸易心脏。' },
-    { id: 'marseille',  name: '马赛港',       nation: '法兰西', lon: 5.3,   lat: 43.0, style: 'iberia',   specialty: ['wine', 'olive'],     demand: ['spice', 'carpet', 'coral'],     desc: '普罗旺斯阳光洒满旧港，薰衣草清香与海风交织。' },
-    { id: 'genoa',      name: '热那亚港',     nation: '热那亚', lon: 8.9,   lat: 44.1, style: 'iberia',   specialty: ['silk', 'coral'],     demand: ['spice', 'goldDust', 'papyrus'], desc: '背靠亚平宁青山的航海共和国，天鹅绒与银器冠绝欧陆。' },
-    { id: 'venice',     name: '威尼斯港',     nation: '威尼斯', lon: 12.7,  lat: 45.1, style: 'venice',   specialty: ['glass', 'silk'],     demand: ['spice', 'goldDust', 'carpet'],  desc: '漂浮在亚得里亚海上的水城明珠，琉璃光彩夺目。' },
-    { id: 'naples',     name: '那不勒斯港',   nation: '那不勒斯', lon: 13.9, lat: 40.6, style: 'iberia',  specialty: ['coral', 'wine'],     demand: ['tulip', 'spice', 'wool'],       desc: '维苏威火山脚下的金色海湾，渔歌与曼陀林终日不绝。' },
-    { id: 'algiers',    name: '阿尔及尔港',   nation: '北非',   lon: 3.1,   lat: 37.1, style: 'oriental', specialty: ['coral', 'carpet'],   demand: ['wine', 'musket', 'marble'],     desc: '白色阶梯沿着海湾层叠铺展，红珊瑚与织毯闻名遐迩。' },
-    { id: 'tunis',      name: '突尼斯港',     nation: '北非',   lon: 10.6,  lat: 37.1, style: 'oriental', specialty: ['olive', 'goldDust'], demand: ['glass', 'silk', 'wool'],        desc: '古迦太基遗址旁的贸易咽喉，商队驼铃连结撒哈拉与地中海。' },
-    { id: 'athens',     name: '雅典港',       nation: '爱琴海', lon: 23.5,  lat: 37.4, style: 'aegean',   specialty: ['marble', 'olive'],   demand: ['glass', 'silk', 'sugar'],       desc: '帕特农神庙在阳光下泛着蜜色光芒，俯瞰宝石般湛蓝的爱琴海。' },
-    { id: 'istanbul',   name: '伊斯坦布尔港', nation: '奥斯曼', lon: 28.8,  lat: 40.8, style: 'oriental', specialty: ['carpet', 'silk'],    demand: ['glass', 'tulip', 'musket'],     desc: '横跨欧亚的金色海峡之都，千座穹顶倒映在暮色海面。' },
-    { id: 'alexandria', name: '亚历山大港',   nation: '埃及',   lon: 29.8,  lat: 31.5, style: 'oriental', specialty: ['spice', 'papyrus'],  demand: ['glass', 'silk', 'wool'],        desc: '古老灯塔的故乡，东方香料与尼罗河珍宝汇聚于此。' },
-    { id: 'jaffa',      name: '雅法港',       nation: '黎凡特', lon: 34.3,  lat: 32.1, style: 'oriental', specialty: ['spice', 'carpet'],   demand: ['wine', 'marble', 'glass'],      desc: '东地中海尽头的金色石城，丝绸之路的古老海门。' },
+    // 欧洲 & 地中海
+    { id: 'lisbon',     name: '里斯本港',     nation: '葡萄牙',   lon: -9.8,   lat: 38.6,  style: 'iberia',   specialty: ['wine', 'olive'],       demand: ['porcelain', 'spice', 'silver'], desc: '特茹河入海口的红瓦山城，全球大航海梦开始的地方。' },
+    { id: 'seville',    name: '塞维利亚港',   nation: '西班牙',   lon: -6.7,   lat: 36.4,  style: 'iberia',   specialty: ['musket', 'olive'],     demand: ['silver', 'goldDust', 'tea'],    desc: '黄金塔守望的繁荣商港，铸造精良的火器与帆索。' },
+    { id: 'canary',     name: '加那利港',     nation: '大西洋',   lon: -15.5,  lat: 28.0,  style: 'island',   specialty: ['sugar', 'goldDust'],   demand: ['wine', 'musket', 'wool'],       desc: '大西洋信风轻拂的火山群岛，横渡新大陆的补给前站。' },
+    { id: 'london',     name: '伦敦港',       nation: '英格兰',   lon: 1.4,    lat: 51.3,  style: 'north',    specialty: ['wool', 'musket'],      demand: ['tea', 'porcelain', 'wine'],     desc: '泰晤士河口薄雾笼罩的商都，英格兰精纺呢畅销全球。' },
+    { id: 'amsterdam',  name: '阿姆斯特丹港', nation: '尼德兰',   lon: 4.3,    lat: 52.5,  style: 'north',    specialty: ['tulip', 'wool'],       demand: ['clove', 'spice', 'porcelain'],  desc: '风车与运河交织的北海明珠，海上马车夫的贸易心脏。' },
+    { id: 'marseille',  name: '马赛港',       nation: '法兰西',   lon: 5.3,    lat: 43.0,  style: 'iberia',   specialty: ['wine', 'olive'],       demand: ['spice', 'carpet', 'tea'],       desc: '普罗旺斯阳光洒满旧港，薰衣草清香与海风交织。' },
+    { id: 'genoa',      name: '热那亚港',     nation: '热那亚',   lon: 8.9,    lat: 44.1,  style: 'iberia',   specialty: ['silk', 'coral'],       demand: ['spice', 'goldDust', 'clove'],   desc: '背靠青山的航海共和国，天鹅绒与银器冠绝欧陆。' },
+    { id: 'venice',     name: '威尼斯港',     nation: '威尼斯',   lon: 12.8,   lat: 45.1,  style: 'venice',   specialty: ['glass', 'silk'],       demand: ['porcelain', 'spice', 'carpet'], desc: '漂浮在亚得里亚海上的水城明珠，琉璃光彩夺目。' },
+    { id: 'naples',     name: '那不勒斯港',   nation: '那不勒斯', lon: 13.9,   lat: 40.6,  style: 'iberia',   specialty: ['coral', 'wine'],       demand: ['tulip', 'spice', 'wool'],       desc: '维苏威火山脚下的金色海湾，渔歌与曼陀林终日不绝。' },
+    { id: 'athens',     name: '雅典港',       nation: '爱琴海',   lon: 23.5,   lat: 37.3,  style: 'aegean',   specialty: ['marble', 'olive'],     demand: ['glass', 'silk', 'porcelain'],   desc: '帕特农神庙在阳光下泛着蜜色光芒，俯瞰宝石般湛蓝的爱琴海。' },
+    { id: 'istanbul',   name: '伊斯坦布尔港', nation: '奥斯曼',   lon: 28.8,   lat: 40.8,  style: 'oriental', specialty: ['carpet', 'silk'],      demand: ['glass', 'porcelain', 'musket'], desc: '横跨欧亚的金色海峡之都，千座穹顶倒映在暮色海面。' },
+    // 非洲 & 印度洋
+    { id: 'algiers',    name: '阿尔及尔港',   nation: '北非',     lon: 3.1,    lat: 37.1,  style: 'oriental', specialty: ['coral', 'carpet'],     demand: ['wine', 'musket', 'marble'],     desc: '白色阶梯沿着海湾层叠铺展，红珊瑚与织毯闻名遐迩。' },
+    { id: 'alexandria', name: '亚历山大港',   nation: '埃及',     lon: 29.8,   lat: 31.5,  style: 'oriental', specialty: ['spice', 'papyrus'],    demand: ['glass', 'silk', 'wool'],        desc: '古老灯塔的故乡，东方香料与尼罗河珍宝汇聚于此。' },
+    { id: 'jaffa',      name: '雅法港',       nation: '黎凡特',   lon: 34.3,   lat: 32.1,  style: 'oriental', specialty: ['spice', 'carpet'],     demand: ['wine', 'marble', 'glass'],      desc: '东地中海尽头的金色石城，丝绸之路的古老海门。' },
+    { id: 'capetown',   name: '好望角港',     nation: '南非',     lon: 18.2,   lat: -34.4, style: 'island',   specialty: ['goldDust', 'coral'],   demand: ['wine', 'musket', 'glass'],      desc: '大西洋与印度洋交汇的壮丽岬角，通往东方的必经航门。' },
+    { id: 'calicut',    name: '卡利卡特港',   nation: '印度',     lon: 75.5,   lat: 11.2,  style: 'oriental', specialty: ['spice', 'silk'],       demand: ['glass', 'silver', 'coral'],     desc: '马拉巴尔海岸的香料之都，胡椒与肉桂香气随季风飘散。' },
+    // 东南亚 & 东亚大明
+    { id: 'malacca',    name: '马六甲港',     nation: '东南亚',   lon: 102.0,  lat: 2.0,   style: 'oriental', specialty: ['clove', 'spice'],      demand: ['silver', 'musket', 'glass'],    desc: '连接印度洋与南海的黄金海峡，满载摩鹿加丁香与胡椒。' },
+    { id: 'quanzhou',   name: '泉州刺桐港',   nation: '大明',     lon: 118.9,  lat: 24.7,  style: 'aegean',   specialty: ['porcelain', 'tea'],    demand: ['silver', 'glass', 'coral'],     desc: '东方第一大港！万国商船云集，青花瓷与丝茶名扬天下。' },
+    { id: 'hangzhou',   name: '杭州港',       nation: '大明',     lon: 121.6,  lat: 30.3,  style: 'aegean',   specialty: ['tea', 'silk'],         demand: ['silver', 'glass', 'clove'],     desc: '林清婉的故乡，江南烟雨画桥间盛产绝世龙井与云锦丝绸。' },
+    { id: 'nagasaki',   name: '长崎港',       nation: '日本',     lon: 129.6,  lat: 32.7,  style: 'island',   specialty: ['silver', 'porcelain'], demand: ['silk', 'musket', 'wine'],       desc: '九州西岸的山海良港，南蛮商船与东方白银在此交汇。' },
+    // 美洲新大陆 & 大洋洲
+    { id: 'havana',     name: '哈瓦那港',     nation: '加勒比',   lon: -82.4,  lat: 23.3,  style: 'iberia',   specialty: ['sugar', 'silver'],     demand: ['wine', 'silk', 'porcelain'],    desc: '加勒比海最璀璨的明珠，碧海白沙与满载白银的珍宝船队。' },
+    { id: 'veracruz',   name: '韦拉克鲁斯港', nation: '新大陆',   lon: -95.8,  lat: 19.3,  style: 'iberia',   specialty: ['silver', 'goldDust'],  demand: ['musket', 'wine', 'glass'],      desc: '墨西哥湾畔的新大陆门户，源源不断运出白银与黄金。' },
+    { id: 'rio',        name: '里约热内卢港', nation: '巴西',     lon: -42.8,  lat: -23.0, style: 'island',   specialty: ['sugar', 'goldDust'],   demand: ['wine', 'wool', 'porcelain'],    desc: '南美糖面包山守望的绝美海湾，盛产甘蔗与红木珍宝。' },
+    { id: 'sydney',     name: '悉尼港',       nation: '南太平洋', lon: 151.4,  lat: -33.9, style: 'island',   specialty: ['wool', 'goldDust'],    demand: ['tea', 'porcelain', 'wine'],     desc: '南半球碧蓝海湾的未知新境，白帆点缀在澄澈南太平洋上。' },
   ];
 
   const DISCOVERIES = [
@@ -1289,15 +1409,15 @@
     wg.strokeStyle = 'rgba(165, 118, 72, 0.34)';
     wg.font = 'bold 10px sans-serif';
     wg.fillStyle = 'rgba(110, 78, 46, 0.75)';
-    for (let lon = -10; lon <= 35; lon += 10) {
-      const [x] = geoToMap(lon, 40);
+    for (let lon = -150; lon <= 150; lon += 30) {
+      const [x] = geoToMap(lon, 0);
       wg.beginPath(); wg.moveTo(x, 0); wg.lineTo(x, MAP_H); wg.stroke();
       wg.fillText(lon === 0 ? '0°' : (lon > 0 ? `${lon}° E` : `${Math.abs(lon)}° W`), x + 4, 14);
     }
-    for (let lat = 30; lat <= 55; lat += 5) {
+    for (let lat = -40; lat <= 60; lat += 20) {
       const [, y] = geoToMap(0, lat);
       wg.beginPath(); wg.moveTo(0, y); wg.lineTo(MAP_W, y); wg.stroke();
-      wg.fillText(`${lat}° N`, 8, y - 4);
+      wg.fillText(lat === 0 ? '0° 赤道' : (lat > 0 ? `${lat}° N` : `${Math.abs(lat)}° S`), 8, y - 4);
     }
     wg.restore();
 
@@ -1307,13 +1427,14 @@
     wg.fillStyle = 'rgba(42, 84, 126, 0.45)';
     wg.textAlign = 'center';
     [
-      ['大 西 洋', -13.5, 42.5],
-      ['地 中 海', 16.5, 34.8],
-      ['西 地 中 海', 4.5, 39.6],
-      ['爱 琴 海', 25.0, 38.2],
-      ['亚 得 里 亚 海', 15.6, 43.2],
-      ['北 海', 3.2, 55.2],
-      ['黑 海', 34.0, 43.2]
+      ['北 大 西 洋', -38.0, 32.0],
+      ['南 大 西 洋', -18.0, -22.0],
+      ['地 中 海', 17.5, 34.8],
+      ['印 度 洋', 76.0, -16.0],
+      ['太 平 洋', 162.0, 16.0],
+      ['东 太 平 洋', -132.0, 12.0],
+      ['南 中 国 海', 114.0, 14.0],
+      ['加 勒 比 海', -74.0, 15.5]
     ].forEach(([txt, lo, la]) => {
       const [x, y] = geoToMap(lo, la);
       wg.fillText(txt, x, y);
@@ -1331,158 +1452,83 @@
   // 4. 四声部混响古典大航海室内乐合成器（长笛 + 鲁特琴 + 大提琴 + 竖琴 + 潮汐海浪）
   // =========================================================================
   const MusicEngine = (() => {
-    let ctx = null, masterGain = null, reverbNode = null, waveGain = null;
-    let enabled = false, mode = 'sea', timer = null, beat = 0;
+    let enabled = false;
+    let mode = 'sea';
+    let sfxCtx = null;
 
-    function createIR(ac, sec = 2.2) {
-      const len = Math.floor(ac.sampleRate * sec);
-      const buf = ac.createBuffer(2, len, ac.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = buf.getChannelData(ch);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8) * 0.42;
-      }
-      return buf;
-    }
+    const seaAudio = new Audio('audio/sea_theme.mp3');
+    seaAudio.loop = true;
+    seaAudio.volume = 0;
 
-    function init() {
-      if (ctx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      ctx = new AC();
-      masterGain = ctx.createGain();
-      masterGain.gain.value = 0.72;
-      masterGain.connect(ctx.destination);
+    const portAudio = new Audio('audio/port_theme.mp3');
+    portAudio.loop = true;
+    portAudio.volume = 0;
 
-      reverbNode = ctx.createConvolver();
-      reverbNode.buffer = createIR(ctx, 2.3);
-      const rg = ctx.createGain(); rg.gain.value = 0.44;
-      reverbNode.connect(rg); rg.connect(masterGain);
-
-      // 立体声温柔海浪潮汐
-      const wLen = ctx.sampleRate * 4;
-      const wBuf = ctx.createBuffer(2, wLen, ctx.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = wBuf.getChannelData(ch);
-        let last = 0;
-        for (let i = 0; i < wLen; i++) {
-          last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04;
-          d[i] = last * 2.1;
+    let fadeTimer = null;
+    function crossfadeTo(targetMode) {
+      if (!enabled) return;
+      const active = targetMode === 'port' ? portAudio : seaAudio;
+      const other  = targetMode === 'port' ? seaAudio  : portAudio;
+      active.play().catch(() => {});
+      if (fadeTimer) clearInterval(fadeTimer);
+      fadeTimer = setInterval(() => {
+        const aVol = Math.min(0.65, active.volume + 0.05);
+        const oVol = Math.max(0, other.volume - 0.05);
+        active.volume = aVol;
+        other.volume = oVol;
+        if (oVol <= 0.01 && !other.paused) other.pause();
+        if (aVol >= 0.65 && oVol <= 0.01) {
+          clearInterval(fadeTimer);
+          fadeTimer = null;
         }
-      }
-      const wSrc = ctx.createBufferSource(); wSrc.buffer = wBuf; wSrc.loop = true;
-      const wf = ctx.createBiquadFilter(); wf.type = 'lowpass'; wf.frequency.value = 340;
-      const lfo = ctx.createOscillator(), lg = ctx.createGain();
-      lfo.frequency.value = 0.14; lg.gain.value = 175;
-      lfo.connect(lg); lg.connect(wf.frequency); lfo.start();
-      waveGain = ctx.createGain(); waveGain.gain.value = 0;
-      wSrc.connect(wf); wf.connect(waveGain); waveGain.connect(masterGain);
-      wSrc.start();
+      }, 60);
     }
 
-    function playLute(freq, dur, vol = 0.085, delay = 0) {
-      if (!ctx || !enabled || !freq) return;
-      const t = ctx.currentTime + delay;
-      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), g2 = ctx.createGain();
-      o1.type = 'triangle'; o2.type = 'sawtooth';
-      o1.frequency.setValueAtTime(freq, t); o2.frequency.setValueAtTime(freq * 2, t);
-      f.type = 'lowpass'; f.frequency.setValueAtTime(freq * 4.4, t); f.frequency.exponentialRampToValueAtTime(Math.max(250, freq * 1.1), t + dur);
-      g2.gain.value = 0.16;
-      o1.connect(f); o2.connect(g2); g2.connect(f);
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      f.connect(g); g.connect(masterGain); g.connect(reverbNode);
-      o1.start(t); o2.start(t); o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
-    }
-
-    function playFlute(freq, dur, vol = 0.078) {
-      if (!ctx || !enabled || !freq) return;
-      const t = ctx.currentTime;
-      const o = ctx.createOscillator(), v = ctx.createOscillator(), vg = ctx.createGain(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
-      v.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(freq * 0.007, t + 0.24);
-      v.connect(vg); vg.connect(o.frequency);
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.09); g.gain.setValueAtTime(vol * 0.85, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(masterGain); g.connect(reverbNode);
-      o.start(t); v.start(t); o.stop(t + dur + 0.06); v.stop(t + dur + 0.06);
-    }
-
-    function playCello(freq, dur, vol = 0.07) {
-      if (!ctx || !enabled || !freq) return;
-      const t = ctx.currentTime;
-      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(freq, t);
-      f.type = 'lowpass'; f.frequency.value = 310;
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.14); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(f); f.connect(g); g.connect(masterGain); g.connect(reverbNode);
-      o.start(t); o.stop(t + dur + 0.06);
-    }
-
-    const N = {
-      A2:110.0, B2:123.47, C3:130.81, D3:146.83, E3:164.81, F3s:185.0, G3:196.0, A3:220.0, B3:246.94,
-      C4:261.63, D4:293.66, E4:329.63, F4s:369.99, G4:392.0, A4:440.0, B4:493.88,
-      C5:523.25, D5:587.33, E5:659.25, F5s:739.99, G5:783.99, B5:987.77
-    };
-    const SEA_CHORDS = [
-      [N.E3,N.G3,N.B3],[N.E3,N.G3,N.B3],[N.C3,N.G3,N.C4],[N.D3,N.A3,N.D4],
-      [N.G3,N.B3,N.D4],[N.D3,N.F3s,N.A3],[N.E3,N.G3,N.B3],[N.B2,N.F3s,N.B3],
-      [N.C3,N.E3,N.G3],[N.D3,N.F3s,N.A3],[N.G3,N.B3,N.D4],[N.E3,N.G3,N.B3],
-      [N.A2,N.E3,N.A3],[N.B2,N.F3s,N.B3],[N.E3,N.G3,N.B3],[N.E3,N.G3,N.B3]
-    ];
-    const SEA_MELODY = [
-      N.B4,0,N.E5,  N.F5s,0,N.G5,  N.E5,N.D5,N.C5,  N.D5,0,0,
-      N.G5,0,N.F5s, N.D5,0,N.A4,   N.B4,N.C5,N.B4,  N.F4s,0,0,
-      N.E5,0,N.G5,  N.F5s,N.E5,N.D5, N.B4,0,N.D5,   N.E5,0,N.B4,
-      N.C5,N.B4,N.A4, N.B4,0,N.F4s, N.E4,0,0,       0,0,0
-    ];
-    const PORT_CHORDS = [
-      [N.G3,N.B3,N.D4],[N.E3,N.G3,N.B3],[N.C3,N.E3,N.G3],[N.D3,N.F3s,N.A3],
-      [N.G3,N.B3,N.D4],[N.C3,N.E3,N.G3],[N.A2,N.E3,N.A3],[N.D3,N.F3s,N.A3]
-    ];
-    const PORT_MELODY = [
-      N.D5,0,N.B4, N.G4,0,N.B4, N.C5,N.B4,N.A4, N.A4,0,0,
-      N.B4,0,N.D5, N.E5,N.D5,N.C5, N.B4,0,N.A4, N.G4,0,0
-    ];
-
-    function tick() {
-      if (!enabled || !ctx) return;
-      const isP = mode === 'port';
-      const chs = isP ? PORT_CHORDS : SEA_CHORDS;
-      const mel = isP ? PORT_MELODY : SEA_MELODY;
-      const bar = Math.floor((beat % mel.length) / 3);
-      const sub = beat % 3;
-      const ch = chs[bar % chs.length];
-      if (sub === 0) { playCello(ch[0] * 0.5, 1.35, isP ? 0.042 : 0.065); playLute(ch[0], 0.9, 0.072); }
-      else if (sub === 1) { playLute(ch[1], 0.7, 0.058); playLute(ch[2] * 2, 0.55, 0.03, 0.14); }
-      else playLute(ch[2], 0.7, 0.058);
-      const mn = mel[beat % mel.length];
-      if (mn) { if (isP) playLute(mn, 1.15, 0.076); else playFlute(mn, 0.94, 0.07); }
-      beat++;
+    function playTone(freq, dur, vol = 0.06, delay = 0) {
+      if (!enabled) return;
+      try {
+        if (!sfxCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          sfxCtx = new AC();
+        }
+        if (sfxCtx.state === 'suspended') sfxCtx.resume();
+        const t = sfxCtx.currentTime + delay;
+        const o = sfxCtx.createOscillator(), g = sfxCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(sfxCtx.destination);
+        o.start(t); o.stop(t + dur + 0.05);
+      } catch (e) {}
     }
 
     return {
       start() {
-        init(); if (!ctx) return false;
-        if (ctx.state === 'suspended') ctx.resume();
         enabled = true;
-        if (waveGain) waveGain.gain.setTargetAtTime(mode === 'sea' ? 0.068 : 0.022, ctx.currentTime, 0.5);
-        if (!timer) timer = setInterval(tick, 415);
+        crossfadeTo(mode);
         return true;
       },
       toggle() {
         if (enabled) {
           enabled = false;
-          if (waveGain && ctx) waveGain.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
-          if (timer) { clearInterval(timer); timer = null; }
+          if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+          seaAudio.pause(); portAudio.pause();
+          seaAudio.volume = 0; portAudio.volume = 0;
           return false;
         }
         return this.start();
       },
       setMode(m) {
+        if (mode === m) return;
         mode = m;
-        if (enabled && waveGain && ctx) waveGain.gain.setTargetAtTime(mode === 'sea' ? 0.068 : 0.022, ctx.currentTime, 0.5);
+        if (enabled) crossfadeTo(mode);
       },
-      sfxCoin() { if (enabled) { playLute(N.E5, 0.25, 0.09); playLute(N.B5, 0.38, 0.08, 0.07); } },
-      sfxDiscovery() { if (enabled) [N.E4,N.G4,N.B4,N.E5,N.G5].forEach((f,i)=>playLute(f,0.9,0.085,i*0.09)); },
-      sfxCannon() { if (enabled) playCello(65, 0.45, 0.14); }
+      sfxCoin() { playTone(659.25, 0.22, 0.07); playTone(987.77, 0.34, 0.06, 0.08); },
+      sfxDiscovery() { [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(f, 0.6, 0.07, i * 0.09)); },
+      sfxCannon() { playTone(95, 0.35, 0.11); }
     };
   })();
 
@@ -1495,11 +1541,11 @@
   let currentPort = null;
 
   // 视角相机（支持缩放与拖拽平移）
-  const cam = { x: 200, y: 400, zoom: 1.45, follow: true, dragging: false, dragMoved: false, lx: 0, ly: 0 };
+  const cam = { x: 200, y: 400, zoom: 2.6, follow: true, dragging: false, dragMoved: false, lx: 0, ly: 0 };
 
   function createInitialState() {
     const startP = PORTS[0];
-    const [sx, sy] = geoToMap(startP.lon - 0.6, startP.lat - 0.3);
+    const [sx, sy] = geoToMap(startP.lon - 1.2, startP.lat - 0.6);
     const market = {};
     PORTS.forEach(p => {
       market[p.id] = {};
@@ -1608,7 +1654,7 @@
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       );
-      cam.zoom = Math.max(0.65, Math.min(2.6, pinchStartZoom * (d / pinchStartDist)));
+      cam.zoom = Math.max(0.36, Math.min(4.8, pinchStartZoom * (d / pinchStartDist)));
       updateSidePanel();
     }
   }, { passive: false });
@@ -1629,7 +1675,7 @@
   mapCanvas.addEventListener('wheel', e => {
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.14 : 0.88;
-    cam.zoom = Math.max(0.65, Math.min(2.6, cam.zoom * factor));
+    cam.zoom = Math.max(0.36, Math.min(4.8, cam.zoom * factor));
     updateSidePanel();
   }, { passive: false });
 
@@ -1879,13 +1925,15 @@
     document.getElementById('hudLon').textContent = `${lon.toFixed(2)}°`;
     document.getElementById('hudLat').textContent = `${lat.toFixed(2)}°`;
 
-    let region = '地中海中部';
-    if (lat > 47) region = lon > 2 ? '北海' : '英吉利海峡';
-    else if (lon < -6) region = lat < 33 ? '加那利大西洋' : '伊比利亚大西洋';
-    else if (lon < 9) region = '西地中海';
-    else if (lon < 20) region = lat > 41 ? '亚得里亚海' : '第勒尼安海';
-    else if (lon < 28) region = '爱琴海';
-    else region = '东地中海·黎凡特';
+    let region = '公海';
+    if (lon < -60) region = lat > 5 ? '加勒比海 · 新大陆' : '南美大西洋';
+    else if (lon < -8) region = lat > 0 ? '北大西洋' : '南大西洋';
+    else if (lon < 36 && lat > 30 && lat < 47) region = lon < 10 ? '西地中海' : (lon < 22 ? '亚得里亚 · 地中海' : '东地中海 · 爱琴海');
+    else if (lon < 36 && lat >= 47) region = '北海 · 英吉利海峡';
+    else if (lon < 45 && lat <= 30) region = lat < -20 ? '好望角海域' : '非洲近海';
+    else if (lon < 100) region = '印度洋';
+    else if (lon < 135) region = lat > 20 ? '大明东海 · 东亚海域' : (lat > -10 ? '南中国海 · 马六甲' : '澳洲近海');
+    else region = '太平洋';
     document.getElementById('spRegion').textContent = region;
 
     const dirs = ['东风','东南风','南风','西南风','西风','西北风','北风','东北风'];
@@ -1903,14 +1951,26 @@
       ];
       document.getElementById('spPortTags').innerHTML = tags.join('');
       const [px, py] = geoToMap(selectedPort.lon, selectedPort.lat);
-      const nearSel = Math.hypot(state.ship.x - px, state.ship.y - py) < 28;
+      const nearSel = Math.hypot(state.ship.x - px, state.ship.y - py) < 22;
       document.getElementById('btnEnterPort').disabled = !nearSel;
       document.getElementById('btnEnterPort').textContent = nearSel ? '⚓ 立即进港' : '⚓ 需靠近进港';
     }
 
     // 旗舰状态
     const spec = getShipSpec();
-    document.getElementById('navGold').textContent = `💰 ${state.gold.toLocaleString()}`;
+        document.getElementById('navGold').textContent = `💰 ${state.gold.toLocaleString()}`;
+    document.getElementById('gsGold').textContent = `${state.gold.toLocaleString()} 杜卡特`;
+    document.getElementById('gsCargo').textContent = `${getCargoCount()}/${spec.cargo}`;
+    const gsHpEl = document.getElementById('gsHp');
+    gsHpEl.textContent = `${Math.round(state.hp)}/${spec.maxHp}`;
+    gsHpEl.classList.toggle('warn', state.hp < spec.maxHp * 0.35);
+    const gsSupEl = document.getElementById('gsSupply');
+    gsSupEl.textContent = `${Math.floor(state.supply)}/${state.maxSupply}`;
+    gsSupEl.classList.toggle('warn', state.supply < 25);
+    document.getElementById('gsFame').textContent = `${state.fame}`;
+    document.getElementById('gsShip').textContent = `${spec.name}${state.ship.speedKnots > 0.2 ? ' · ' + state.ship.speedKnots.toFixed(1) + '节' : ''}`;
+    document.getElementById('gsCrew').textContent = `${(state.crew || ['alfonso']).length}/4`;
+    document.getElementById('gsDate').textContent = `${yShow}年${mShow}月${dShow}日`;
     document.getElementById('spShipName').textContent = spec.name;
     document.getElementById('spShipStatus').textContent = state.ship.speedKnots > 0.2
       ? `航向${state.ship.destName || '远海'} (${state.ship.speedKnots.toFixed(1)}节)`
@@ -2543,7 +2603,7 @@
     nearbyTarget = null;
     for (const p of PORTS) {
       const [px, py] = geoToMap(p.lon, p.lat);
-      if (Math.hypot(state.ship.x - px, state.ship.y - py) < 28) { nearbyTarget = { type: 'port', item: p }; break; }
+      if (Math.hypot(state.ship.x - px, state.ship.y - py) < 22) { nearbyTarget = { type: 'port', item: p }; break; }
     }
     if (!nearbyTarget) {
       for (const d of DISCOVERIES) {
@@ -2670,7 +2730,7 @@
     document.getElementById('titleScreen').style.display = 'none';
     document.getElementById('gameShell').classList.add('visible');
     resizeMapCanvas();
-    cam.x = state.ship.x; cam.y = state.ship.y; cam.zoom = 1.45; cam.follow = true;
+    cam.x = state.ship.x; cam.y = state.ship.y; cam.zoom = 2.6; cam.follow = true;
     syncAudioBtns(MusicEngine.start());
     renderLogs(); checkNearby(); updateSidePanel(); saveGame();
     if ((state.storyStep || 0) === 0) setTimeout(() => checkAndTriggerStory('lisbon'), 380);
@@ -2689,7 +2749,18 @@
   };
 
   // 顶部导航栏
-  document.getElementById('navMap').onclick = () => { closePort(); document.getElementById('journalModal').classList.remove('open'); };
+  document.getElementById('navMap').onclick = () => {
+    const wasModal = isModalOpen();
+    closePort();
+    document.getElementById('journalModal').classList.remove('open');
+    document.getElementById('crewModal').classList.remove('open');
+    if (!wasModal) {
+      cam.follow = false;
+      cam.x = MAP_W * 0.52; cam.y = MAP_H * 0.48;
+      cam.zoom = Math.max(0.38, Math.min(0.62, mapCanvas.getBoundingClientRect().width / MAP_W));
+      updateSidePanel();
+    }
+  };
   document.getElementById('navPort').onclick = () => {
     if (nearbyTarget && nearbyTarget.type === 'port') openPort(nearbyTarget.item, 'market');
     else openPort(selectedPort || PORTS[0], 'market');
@@ -2702,10 +2773,10 @@
   document.getElementById('btnCloseJournal').onclick = () => document.getElementById('journalModal').classList.remove('open');
 
   // 地图缩放控制
-  document.getElementById('btnCenterShip').onclick = () => { cam.follow = true; cam.zoom = 1.45; };
-  document.getElementById('btnZoomIn').onclick = () => { cam.zoom = Math.min(2.6, cam.zoom * 1.25); updateSidePanel(); };
-  document.getElementById('btnZoomOut').onclick = () => { cam.zoom = Math.max(0.65, cam.zoom * 0.8); updateSidePanel(); };
-  document.getElementById('btnZoomWorld').onclick = () => { cam.follow = false; cam.x = MAP_W * 0.5; cam.y = MAP_H * 0.52; cam.zoom = 0.78; updateSidePanel(); };
+  document.getElementById('btnCenterShip').onclick = () => { cam.follow = true; cam.zoom = 2.6; };
+  document.getElementById('btnZoomIn').onclick = () => { cam.zoom = Math.min(4.8, cam.zoom * 1.28); updateSidePanel(); };
+  document.getElementById('btnZoomOut').onclick = () => { cam.zoom = Math.max(0.36, cam.zoom * 0.78); updateSidePanel(); };
+  document.getElementById('btnZoomWorld').onclick = () => { cam.follow = false; cam.x = MAP_W * 0.52; cam.y = MAP_H * 0.48; cam.zoom = Math.max(0.38, Math.min(0.62, mapCanvas.getBoundingClientRect().width / MAP_W)); updateSidePanel(); };
 
   // 右侧面板按钮
   document.getElementById('btnSailToPort').onclick = () => { if (selectedPort) planSeaRouteToPort(selectedPort); };
