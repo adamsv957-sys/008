@@ -656,6 +656,95 @@
 
   
   
+  
+  /* ==================== 10. 可自由走动像素 RPG 城镇地图 ==================== */
+  #townOverlay {
+    position: fixed;
+    top: 84px; left: 0; right: 0; bottom: 0;
+    z-index: 55;
+    background: #141c28;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #townOverlay.open { display: flex; }
+  #townCanvasWrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: #1b2c40;
+  }
+  #townCanvas {
+    width: 100%; height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: pointer;
+  }
+  #townTopBanner {
+    position: absolute;
+    top: 10px; left: 10px; right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  #townTopBanner > * { pointer-events: auto; }
+  .town-title-badge {
+    background: rgba(28, 19, 12, 0.88);
+    border: 1.5px solid #d9b26a;
+    border-radius: 6px;
+    padding: 6px 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+  }
+  .town-title-badge h3 {
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 16px; color: #fff3d1; letter-spacing: 2px;
+  }
+  .town-title-badge div { font-size: 11px; color: #e2c794; margin-top: 2px; }
+  #townQuickBar {
+    display: flex;
+    gap: 6px;
+    padding: 7px 10px;
+    background: linear-gradient(180deg, #332215 0%, #21160d 100%);
+    border-top: 2px solid #b89054;
+    justify-content: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  #townQuickBar .wood-btn { padding: 7px 12px; font-size: 12.5px; min-height: 38px; }
+  #townNpcBubble {
+    position: absolute;
+    left: 50%; bottom: 14px;
+    transform: translateX(-50%);
+    background: rgba(28, 19, 12, 0.94);
+    border: 1.5px solid #e6c178;
+    border-radius: 6px;
+    padding: 8px 14px;
+    max-width: min(460px, 92vw);
+    font-size: 13px;
+    color: #fff2d2;
+    box-shadow: 0 6px 22px rgba(0,0,0,0.65);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 12;
+  }
+  .nation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .nation-card { background: #2b1e14; border: 1px solid #7d5932; border-radius: 4px; padding: 9px; font-size: 12px; }
+  .pirate-flag-on {
+    background: linear-gradient(180deg, #2b2224 0%, #141012 100%) !important;
+    border-color: #ff6959 !important;
+    color: #ff9c8e !important;
+  }
+  @media (max-width: 820px) {
+    #townOverlay { top: 90px; }
+    #townQuickBar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px; }
+    #townQuickBar .wood-btn { padding: 6px 2px; font-size: 11px; min-height: 40px; text-align: center; }
+  }
+
   /* ==================== 9. 开局 4 主角选择界面 ==================== */
   #charSelectModal {
     position: fixed;
@@ -908,8 +997,8 @@
     /* 港口4个Tab改为4列等宽网格，一屏完整展示绝不截断 */
     .port-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       padding: 6px 8px;
       overflow: visible;
     }
@@ -1000,6 +1089,7 @@
         <button class="wood-btn" id="btnZoomOut">－</button>
         <button class="wood-btn" id="btnZoomWorld">🌍 全局海图</button>
         <button class="wood-btn gold" id="btnSpeedMult">⚡ 1x</button>
+        <button class="wood-btn" id="btnPirateFlag" title="切换商船旗/海盗黑旗">🏳️ 商旗</button>
       </div>
       <div id="mapCoordsBox">
         <div>层级：<span id="hudZoom">1.3</span></div>
@@ -1074,6 +1164,47 @@
   </div>
 </div>
 
+
+<!-- ==================== 10. 可自由走动的像素 RPG 城镇漫游层 ==================== -->
+<div id="townOverlay">
+  <div id="townCanvasWrap">
+    <canvas id="townCanvas"></canvas>
+    <div id="townTopBanner">
+      <div class="town-title-badge">
+        <h3 id="townNameTxt">里斯本港 · 葡萄牙</h3>
+        <div id="townSubTxt">点击地面或建筑招牌自由走动 · 靠近NPC可对话</div>
+      </div>
+      <button class="wood-btn gold" id="btnTownSailOut" style="min-height:38px;">⛵ 扬帆出海</button>
+    </div>
+    <div id="townNpcBubble">
+      <span id="townNpcText"></span>
+      <button class="wood-btn gold" id="btnTownInteract" style="display:none; padding:5px 10px; font-size:12px;">进入</button>
+    </div>
+  </div>
+  <div id="townQuickBar">
+    <button class="wood-btn" data-walk="market">⚖️ 交易所</button>
+    <button class="wood-btn" data-walk="tavern">🍺 酒馆</button>
+    <button class="wood-btn" data-walk="shipyard">🔨 造船厂</button>
+    <button class="wood-btn" data-walk="gov">🏛️ 总督府</button>
+    <button class="wood-btn gold" data-walk="dock">⚓ 补给</button>
+  </div>
+</div>
+
+<!-- ==================== 11. 海战目标选择弹窗（打海盗 / 挂黑旗抢商船） ==================== -->
+<div id="huntModal" class="modal-backdrop">
+  <div id="eventCard" style="width:min(580px, 95vw);">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="font-size:17px; color:#ffe9b0;">⚔️ 海域作战目标（打海盗 / 当海盗）</h2>
+      <button class="wood-btn" id="btnCloseHunt">关闭</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 10px; background:#1c130c; border:1px solid #6b4b28; border-radius:4px; font-size:12.5px;">
+      <span id="huntModeTxt">当前旗帜：🏳️ 合法商船（可清剿海盗赢取赏金与国家友好）</span>
+      <button class="wood-btn" id="btnHuntToggleFlag">🏴‍☠️ 升起骷髅黑旗</button>
+    </div>
+    <div id="huntList" style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto;"></div>
+  </div>
+</div>
+
 <!-- ==================== 3. 沉浸式港口界面 ==================== -->
 <div id="portModal" class="modal-backdrop">
   <div id="portModalCard">
@@ -1083,12 +1214,13 @@
         <div class="port-hero-title" id="portHeroTitle">里斯本 · 葡萄牙</div>
         <div class="port-hero-desc" id="portHeroDesc">特茹河入海口的红瓦山城</div>
       </div>
-      <button class="wood-btn gold" id="btnLeavePort" style="position:absolute; right:14px; top:14px;">⛵ 返回世界海图</button>
+      <button class="wood-btn gold" id="btnLeavePort" style="position:absolute; right:14px; top:14px;">🚶 返回城中漫游</button>
     </div>
     <div class="port-tabs">
       <button class="wood-btn active" data-tab="market">⚖️<span class="nav-txt"> 交易所</span><span class="nav-m">交易</span></button>
       <button class="wood-btn" data-tab="tavern">🍺<span class="nav-txt"> 海员酒馆</span><span class="nav-m">酒馆</span></button>
       <button class="wood-btn" data-tab="shipyard">🔨<span class="nav-txt"> 造船厂</span><span class="nav-m">造船</span></button>
+      <button class="wood-btn" data-tab="gov">🏛️<span class="nav-txt"> 总督府</span><span class="nav-m">国家</span></button>
       <button class="wood-btn" data-tab="dock">⚓<span class="nav-txt"> 补给码头</span><span class="nav-m">补给</span></button>
     </div>
     <div class="port-body" id="portBody"></div>
@@ -1461,92 +1593,174 @@
   CHARACTERS.barbossa.startPort = 'seville'; CHARACTERS.barbossa.startGold = 1500;
   CHARACTERS.barbossa.introLine = '哈哈哈！老子巴博萨又回到大海上了！塞维利亚的火炮装满，哪个海盗敢挡道就轰沉他！';
 
-  const STORY_CHAPTERS = [
-    {
-      idx: 0, title: '第一章 · 里斯本的残破星盘', triggerPort: 'lisbon', nextPort: 'seville',
-      objective: '沿海岸南下前往【塞维利亚港】，寻找黄金塔下的星盘线索。',
-      joinChar: 'claudia', rewardGold: 200, rewardFame: 50,
-      lines: [
-        { who: 'alfonso', text: '四月的海风吹过特茹河口……父亲留下的这半枚黄铜星盘，上面刻着奇怪的拉丁星文，究竟指向哪片未知的海域？' },
-        { who: 'claudia', text: '请等一下，年轻的船长！你手中那枚半圆星盘——能让我仔细看一眼吗？' },
-        { who: 'alfonso', text: '你是……威尼斯来的学者小姐？你胸前挂着的吊坠，纹路竟然和我的星盘一模一样！' },
-        { who: 'claudia', text: '我叫克劳迪娅。这枚星盘是百年前“蔚蓝盟约”的信物，传说拼合它就能找到失落的地中海黄金星图。' },
-        { who: 'claudia', text: '我一直在找能驾船穿越七海的船长。如果你愿意带我同行，我愿担任你的大副，为你测算星象与季风！',
-          choices: [
-            { label: '⛵ 欢迎登船！一起解开星盘之谜', reply: '太好了！有你在掌舵、我来观测星象，全船航速都会提升不少！第一站，我们去西班牙的【塞维利亚港】，听说那里有位老海员见过另一半星盘。' },
-            { label: '💰 没问题，顺便一起经商致富！', reply: '呵呵，务实的船长我最欣赏了！先把里斯本的葡萄酒装满货舱，我们首航【塞维利亚港】，边赚钱边追查星盘下落吧！' }
-          ]
-        }
-      ]
-    },
-    {
-      idx: 1, title: '第二章 · 黄金塔下的密信', triggerPort: 'seville', nextPort: 'venice',
-      objective: '穿越直布罗陀海峡，远航至水城【威尼斯港】探访美第奇古卷。',
-      joinChar: 'barbossa', rewardGold: 450, rewardFame: 80,
-      lines: [
-        { who: 'barbossa', text: '哈哈哈！好久没在塞维利亚酒馆里见到这么精神的年轻船长和威尼斯大小姐了！来，先干一杯朗姆酒！' },
-        { who: 'claudia', text: '您就是大名鼎鼎的巴博萨老船长？我们听说您年轻时在直布罗陀见过一枚刻有星文的黄金星盘……' },
-        { who: 'barbossa', text: '嘘——小声点！那玩意儿可招海盗眼红。我当年确实在沉船里见过半张海图，后来托商队送去了【威尼斯港】的圣马可广场。' },
-        { who: 'alfonso', text: '穿直布罗陀海峡去威尼斯，一路上听说巴巴里海盗很猖獗。' },
-        { who: 'barbossa', text: '哈哈，正好老骨头闲得发慌！让我上你的船当护航炮手吧，只要有我在甲板上，火炮威力立刻给你加上 15 门，海盗见了咱们也得绕道走！',
-          choices: [
-            { label: '🔥 太棒了！欢迎巴博萨老船长入伙', reply: '痛快！这 450 金币算老头子入伙的酒钱和弹药费，咱们扬帆穿过直布罗陀，直奔威尼斯！' }
-          ]
-        }
-      ]
-    },
-    {
-      idx: 2, title: '第三章 · 水城琉璃之夜', triggerPort: 'venice', nextPort: 'athens',
-      objective: '从亚得里亚海南下爱琴海，前往【雅典港】寻找东方来客。',
-      joinChar: null, rewardGold: 650, rewardFame: 100,
-      lines: [
-        { who: 'claudia', text: '夕阳下的圣马可钟楼和琉璃工坊还是这么美……阿方索，我从家族书库里找到了那卷泛黄的航海密档！' },
-        { who: 'alfonso', text: '上面写了什么？' },
-        { who: 'claudia', text: '原来百年前，威尼斯商队曾在爱琴海与来自遥远东方的“大明福船”交换了星盘的另一半！如今一位东方女海商正停泊在【雅典港】。' },
-        { who: 'barbossa', text: '东方的大明商船？那可得去见识见识！听说威尼斯的琉璃运到雅典还能卖个好价钱呢！' },
-        { who: 'alfonso', text: '好，补满淡水，装上威尼斯琉璃，向蔚蓝爱琴海的【雅典港】进发！' }
-      ]
-    },
-    {
-      idx: 3, title: '第四章 · 爱琴海的丝绸来客', triggerPort: 'athens', nextPort: 'alexandria',
-      objective: '跨越爱琴海抵达埃及【亚历山大港】，探访古老灯塔遗址。',
-      joinChar: 'lin', rewardGold: 800, rewardFame: 130,
-      lines: [
-        { who: 'lin', text: '帕特农神庙映着碧蓝海色，果然名不虚传。三位远道而来，想必正是寻找“星盘半壁”的阿方索船长吧？' },
-        { who: 'alfonso', text: '姑娘如何得知我们的来意？' },
-        { who: 'lin', text: '小女子林清婉，来自大明江南。我先祖随郑和宝船西行时，曾与威尼斯航海家以星盘为约，互赠“牵星过洋”海图。' },
-        { who: 'claudia', text: '原来如此！那另一半黄金星盘，现在就在林姑娘手中吗？' },
-        { who: 'lin', text: '家传手札记载，它被封存在埃及【亚历山大港】的古老灯塔残碑之下。若船长不弃，清婉愿随船担任首席会计长，助各位打理商道财货！',
-          choices: [
-            { label: '✨ 求之不得！有林姑娘掌管商道必能富甲四海', reply: '多谢船长信任。有清婉在，今后各港买入皆可省下八分银两，卖出更能多赚一成！我们这就启程前往【亚历山大港】吧。' }
-          ]
-        }
-      ]
-    },
-    {
-      idx: 4, title: '第五章 · 亚历山大灯塔的微光', triggerPort: 'alexandria', nextPort: 'istanbul',
-      objective: '带着完整的《黄金星盘》北上，抵达欧亚之交【伊斯坦布尔港】见证终章！',
-      joinChar: null, rewardGold: 1200, rewardFame: 180,
-      lines: [
-        { who: 'barbossa', text: '小心！港外那群黑帆海盗一路尾随我们到了亚历山大！火炮手全部就位——齐射！' },
-        { who: 'alfonso', text: '好一记漂亮的侧舷齐射，海盗旗舰被我们打得挂帆逃窜了！快看灯塔石碑下的暗格！' },
-        { who: 'claudia', text: '找到了……两半黄铜星盘严丝合缝地扣在了一起！在夕阳下，星盘折射出的金色航线指向了北方——' },
-        { who: 'lin', text: '那是横跨欧亚的金色海峡之都【伊斯坦布尔港】！丝绸之路与地中海航路交汇的圣地。' },
-        { who: 'alfonso', text: '各位伙伴，最后一程了！让我们带着完整的《黄金星盘》，扬帆前往【伊斯坦布尔港】！' }
-      ]
-    },
-    {
-      idx: 5, title: '终章 · 驶向星辰与大海', triggerPort: 'istanbul', nextPort: null,
-      objective: '主线已圆满完成！你已成为传奇船长，可继续自由经商、升级黄金盖伦并探索全部8大奇观。',
-      joinChar: null, rewardGold: 5000, rewardFame: 500,
-      lines: [
-        { who: 'claudia', text: '金角湾的千座穹顶在晚霞中闪烁着金光……阿方索，我们真的走完了百年前的“蔚蓝之约”！' },
-        { who: 'lin', text: '从里斯本到塞维利亚，从威尼斯、雅典到亚历山大与伊斯坦布尔，东西方的航路在我们脚下再次相连。' },
-        { who: 'barbossa', text: '哈哈哈！今晚全船畅饮！皇家地理学会还送来了 5,000 杜卡特的传奇赏金呢！' },
-        { who: 'alfonso', text: '敬风帆，敬星辰，敬一路同行的各位伙伴！而我们的故事并未结束——大西洋与地中海还有无数奇观与未知正等待我们去探索！' }
-      ]
-    }
-  ];
+  // 6大强权国家定义与爵位体系
+  const MAJOR_NATIONS = ['葡萄牙', '西班牙', '威尼斯', '奥斯曼', '大明', '英格兰'];
+  const NATION_FLAGS = { '葡萄牙':'🇵🇹', '西班牙':'🇪🇸', '威尼斯':'🦁', '奥斯曼':'🌙', '大明':'🐉', '英格兰':'🇬🇧' };
+  function getPortNationKey(port) {
+    if (MAJOR_NATIONS.includes(port.nation)) return port.nation;
+    if (['热那亚','那不勒斯','爱琴海','法兰西'].includes(port.nation)) return '威尼斯';
+    if (['北非','埃及','黎凡特','印度','东南亚'].includes(port.nation)) return '奥斯曼';
+    if (['日本'].includes(port.nation)) return '大明';
+    if (['加勒比','新大陆','大西洋'].includes(port.nation)) return '西班牙';
+    if (['巴西','南非'].includes(port.nation)) return '葡萄牙';
+    return '英格兰';
+  }
+  function getTitleRank(fame) {
+    if (fame >= 1500) return '👑 帝国公爵';
+    if (fame >= 900)  return '🏅 帝国伯爵';
+    if (fame >= 500)  return '🎖️ 王国子爵';
+    if (fame >= 200)  return '⚔️ 航海勋爵';
+    return '⛵ 见习船长';
+  }
+  function getRepLabel(rep) {
+    if (rep >= 60)  return { txt: '亲密盟友 (免税)', col: '#8ff5be' };
+    if (rep >= 20)  return { txt: '友好往来', col: '#95e8ec' };
+    if (rep >= -15) return { txt: '中立', col: '#e6d6b5' };
+    if (rep >= -50) return { txt: '冷淡警惕', col: '#ffb978' };
+    return { txt: '通缉仇敌 (+25%重税)', col: '#ff8573' };
+  }
+
+  // 4 位主角完全独立的专属多章主线剧情！
+  const PROTAGONIST_STORIES = {
+    alfonso: [
+      {
+        idx: 0, title: '阿方索篇 ① · 里斯本的残破星盘', triggerPort: 'lisbon', nextPort: 'seville',
+        objective: '前往【塞维利亚港】，探访黄金塔下见过星盘的老船长。', joinChar: 'claudia', rewardGold: 260, rewardFame: 60,
+        lines: [
+          { who: 'alfonso', text: '四月的海风吹过特茹河口……父亲留下的半枚古黄铜星盘，究竟指向哪片失落的七海秘境？' },
+          { who: 'claudia', text: '请留步，阿方索船长！你手中星盘的星文，竟然与我胸前的美第奇挂坠严丝合缝！' },
+          { who: 'claudia', text: '我叫克劳迪娅，愿以大副身份登船助你观测星象！我们先去【塞维利亚港】寻找下半枚星盘的线索吧！',
+            choices: [
+              { label: '⛵ 欢迎登船！一起揭开七海星盘之谜', reply: '太好了！有我在船首领航，全船航速立刻 +15%！启航去塞维利亚吧！' },
+              { label: '💰 一起边经商致富边追寻星盘！', reply: '正合我意！先在里斯本采购葡萄酒，顺路在塞维利亚赚第一桶金！' }
+            ]
+          }
+        ]
+      },
+      {
+        idx: 1, title: '阿方索篇 ② · 黄金塔下的老炮手', triggerPort: 'seville', nextPort: 'venice',
+        objective: '穿越直布罗陀海峡前往【威尼斯港】，查阅百年前的星图古卷。', joinChar: 'barbossa', rewardGold: 500, rewardFame: 90,
+        lines: [
+          { who: 'barbossa', text: '哈哈哈！好久没见到这么有胆识的葡萄牙小伙了！你手里那星盘，老子当年在直布罗陀见过另一半！' },
+          { who: 'barbossa', text: '听说线索藏在【威尼斯港】的圣马可广场。海上风浪险恶，带上我巴博萨当火炮官，谁敢拦路就轰沉他！' }
+        ]
+      },
+      {
+        idx: 2, title: '阿方索篇 ③ · 水城古卷与东方来客', triggerPort: 'venice', nextPort: 'alexandria',
+        objective: '南下东地中海抵达【亚历山大港】，拼合黄金星盘！', joinChar: 'lin', rewardGold: 850, rewardFame: 130,
+        lines: [
+          { who: 'claudia', text: '在威尼斯圣马可书库里，我们遇到了一位来自大明的丝绸女商——林清婉姑娘！' },
+          { who: 'lin', text: '阿方索船长，先祖随郑和宝船西行时留下手札：黄金星盘另一半就封存在【亚历山大港】的古老灯塔下。清婉愿随船打理商道！' }
+        ]
+      },
+      {
+        idx: 3, title: '阿方索篇 终章 · 绕过好望角的星辰', triggerPort: 'alexandria', nextPort: 'capetown',
+        objective: '带着完整黄金星盘远征非洲最南端【好望角港】，开辟新航路！', joinChar: null, rewardGold: 4500, rewardFame: 450,
+        lines: [
+          { who: 'alfonso', text: '两半星盘在亚历山大灯塔的夕阳下终于合二为一！它指引着绕过非洲南端、通往东方印度洋与大明的伟大航路！' },
+          { who: 'claudia', text: '阿方索，葡萄牙王室与地理学会颁发了 4,500 杜卡特皇家赏金！现在整个七大洲四大洋任我们驰骋！' }
+        ]
+      }
+    ],
+    claudia: [
+      {
+        idx: 0, title: '克劳迪娅篇 ① · 圣马可钟楼的星象密约', triggerPort: 'venice', nextPort: 'athens',
+        objective: '离开威尼斯，南下爱琴海前往【雅典港】解读帕特农神庙星碑。', joinChar: 'alfonso', rewardGold: 320, rewardFame: 70,
+        lines: [
+          { who: 'claudia', text: '威尼斯大运河的晨雾中，我破译了美第奇家族封存百年的《星象密约》——古希腊的星图坐标就藏在爱琴海！' },
+          { who: 'alfonso', text: '克劳迪娅小姐，我正好缺一位懂星象的领航者。若不嫌弃，让我阿方索为你掌舵护航，直奔【雅典港】吧！' }
+        ]
+      },
+      {
+        idx: 1, title: '克劳迪娅篇 ② · 帕特农神庙的蔚蓝碑文', triggerPort: 'athens', nextPort: 'istanbul',
+        objective: '北上博斯普鲁斯海峡抵达【伊斯坦布尔港】，寻找奥斯曼天文台秘卷。', joinChar: 'lin', rewardGold: 680, rewardFame: 110,
+        lines: [
+          { who: 'claudia', text: '帕特农神庙的石柱在阳光下投出精准的黄金角！它指向欧亚之交的【伊斯坦布尔港】！' },
+          { who: 'lin', text: '姑娘好眼力！大明《牵星图》与古希腊星图本就同源，清婉愿入伙助你富甲地中海，同去伊斯坦布尔一探究竟！' }
+        ]
+      },
+      {
+        idx: 2, title: '克劳迪娅篇 ③ · 金角湾的炮声与盟友', triggerPort: 'istanbul', nextPort: 'alexandria',
+        objective: '前往【亚历山大港】寻回失落的古代天文浑天仪！', joinChar: 'barbossa', rewardGold: 950, rewardFame: 150,
+        lines: [
+          { who: 'barbossa', text: '哈哈！听说美第奇大小姐在伊斯坦布尔被黑帆海盗盯上了？我巴博萨最看不惯欺负学者的蠢货，让我加入舰队护送你们去【亚历山大港】！' }
+        ]
+      },
+      {
+        idx: 3, title: '克劳迪娅篇 终章 · 地中海星图大成', triggerPort: 'alexandria', nextPort: null,
+        objective: '克劳迪娅主线已圆满完成！你已绘就世界星图，可自由环游七大洲！', joinChar: null, rewardGold: 4800, rewardFame: 500,
+        lines: [
+          { who: 'claudia', text: '古代亚历山大图书馆的星图终于重见天日！威尼斯共和国授予我们最高荣誉与 4,800 杜卡特重赏！' }
+        ]
+      }
+    ],
+    barbossa: [
+      {
+        idx: 0, title: '巴博萨篇 ① · 塞维利亚的复仇誓言', triggerPort: 'seville', nextPort: 'algiers',
+        objective: '出击北非【阿尔及尔港】，追查背叛旧部夺走加勒比藏宝图的黑帆头目！', joinChar: 'alfonso', rewardGold: 300, rewardFame: 70,
+        lines: [
+          { who: 'barbossa', text: '十年前那个阴险的黑胡子偷走了老子的加勒比宝藏图！今天在塞维利亚装满火药，无论打海盗还是当海盗王，老子都要连本带利讨回来！' },
+          { who: 'alfonso', text: '巴博萨前辈，你的炮术无人能敌！让我帮你掌舵，咱们先杀向北非的【阿尔及尔港】打探黑胡子的下落！' }
+        ]
+      },
+      {
+        idx: 1, title: '巴博萨篇 ② · 北非海湾的硝烟', triggerPort: 'algiers', nextPort: 'canary',
+        objective: '冲出直布罗陀抵达大西洋【加那利港】，准备横渡大西洋追击加勒比！', joinChar: 'claudia', rewardGold: 650, rewardFame: 120,
+        lines: [
+          { who: 'barbossa', text: '黑胡子那家伙果然逃去加勒比海了！得先去【加那利港】补满朗姆酒和淡水，借信风杀向新大陆！' },
+          { who: 'claudia', text: '横渡大西洋没有精确星象测算可会迷航的，算我克劳迪娅一个，我来为你们领航！' }
+        ]
+      },
+      {
+        idx: 2, title: '巴博萨篇 ③ · 决战加勒比哈瓦那', triggerPort: 'canary', nextPort: 'havana',
+        objective: '横渡北大西洋抵达加勒比明珠【哈瓦那港】，夺回七海黑旗霸权！', joinChar: 'lin', rewardGold: 1100, rewardFame: 180,
+        lines: [
+          { who: 'lin', text: '巴博萨船长，连新大陆的银矿商路都听闻您的威名。清婉愿替您打理战利品销赃与正经贸易，助您横渡大西洋直取【哈瓦那港】！' }
+        ]
+      },
+      {
+        idx: 3, title: '巴博萨篇 终章 · 加勒比七海霸主', triggerPort: 'havana', nextPort: null,
+        objective: '巴博萨主线圆满通关！成为令七海敬畏的传奇海上霸主！', joinChar: null, rewardGold: 5500, rewardFame: 550,
+        lines: [
+          { who: 'barbossa', text: '哈哈哈！莫罗要塞的礼炮都在为咱们鸣响！黑胡子的 5,500 杜卡特宝藏全归咱们了！想当正义英雄还是七海海盗王，全凭船长一句话！' }
+        ]
+      }
+    ],
+    lin: [
+      {
+        idx: 0, title: '林清婉篇 ① · 刺桐港再启宝船丝路', triggerPort: 'quanzhou', nextPort: 'malacca',
+        objective: '满载大明青花瓷与丝茶，南下东南亚黄金咽喉【马六甲港】！', joinChar: 'claudia', rewardGold: 400, rewardFame: 80,
+        lines: [
+          { who: 'lin', text: '泉州刺桐港百舸争流。先祖曾随郑和宝船七下西洋，今日我林清婉也要让大明青花瓷与江南丝茶重耀世界商道！' },
+          { who: 'claudia', text: '林姑娘！我从威尼斯远渡重洋而来，愿以西洋星象航海术助你，第一站咱们满载青花瓷南下【马六甲港】！' }
+        ]
+      },
+      {
+        idx: 1, title: '林清婉篇 ② · 马六甲海峡的丁香风暴', triggerPort: 'malacca', nextPort: 'calicut',
+        objective: '穿越马六甲海峡进入印度洋，抵达香料之都【卡利卡特港】！', joinChar: 'barbossa', rewardGold: 800, rewardFame: 130,
+        lines: [
+          { who: 'barbossa', text: '印度洋海盗可不少，林老板这船价值连城的青花瓷可得有老子 15 门重炮护驾！走，去印度【卡利卡特港】换最顶级的胡椒与肉桂！' }
+        ]
+      },
+      {
+        idx: 2, title: '林清婉篇 ③ · 跨越印度洋的香料商队', triggerPort: 'calicut', nextPort: 'alexandria',
+        objective: '沿阿拉伯海西行至【亚历山大港】，叩开欧洲地中海大门！', joinChar: 'alfonso', rewardGold: 1200, rewardFame: 190,
+        lines: [
+          { who: 'alfonso', text: '林姑娘的商才令我叹服！我熟悉非洲与地中海所有航道，让我护送宝船前往【亚历山大港】，把东方珍宝卖向整个欧陆！' }
+        ]
+      },
+      {
+        idx: 3, title: '林清婉篇 终章 · 丝路贯通威尼斯', triggerPort: 'alexandria', nextPort: 'venice',
+        objective: '最终抵达水城【威尼斯港】，完成大明至欧洲的传奇丝路贸易！', joinChar: null, rewardGold: 6000, rewardFame: 600,
+        lines: [
+          { who: 'lin', text: '从大明刺桐港到亚历山大与威尼斯，海上丝绸之路在我们手中重现辉煌！全船喜获 6,000 杜卡特商帮大奖！' }
+        ]
+      }
+    ]
+  };
+  function getActiveStoryChapters() {
+    return PROTAGONIST_STORIES[state.protagonist || 'alfonso'] || PROTAGONIST_STORIES.alfonso;
+  }
 
   // 酒馆角色闲聊彩蛋池
   const TAVERN_CHATS = {
@@ -1877,6 +2091,17 @@
       discoveries: [],
       storyStep: 0,
       totalProfit: 0,
+      pirateMode: false,
+      notoriety: 0,
+      nations: {
+        '葡萄牙': { rep: 20 },
+        '西班牙': { rep: 10 },
+        '威尼斯': { rep: 15 },
+        '奥斯曼': { rep: 0 },
+        '大明':   { rep: 15 },
+        '英格兰': { rep: 10 }
+      },
+      portInvest: {},
       boom: { portId: 'venice', goodId: 'porcelain' },
       crew: [protagonistId],
       visitedPorts: [startP.id],
@@ -2301,28 +2526,12 @@
     updateQuestCard();
   }
 
-  function openPort(port, initialTab = 'market') {
-    currentPort = port;
-    selectedPort = port;
-    state.ship.route = [];
-    MusicEngine.setMode('port');
-    if (!state.visitedPorts.includes(port.id)) {
-      state.visitedPorts.push(port.id);
-      state.fame += 40;
-      addLog(`首次抵达【${port.name}】，名声 +40！`, 'gold');
-    }
-    document.getElementById('portHeroImg').src = ART[getPortArtKey(port.style)];
-    document.getElementById('portHeroTitle').textContent = `${port.name} · ${port.nation}`;
-    document.getElementById('portHeroDesc').textContent = port.desc;
-    document.getElementById('portModal').classList.add('open');
-    switchPortTab(initialTab);
-    saveGame();
-    setTimeout(() => checkAndTriggerStory(port.id), 220);
+  function openPort(port, directTab = null) {
+    openTownView(port);
+    if (directTab) openFacilityModal(directTab);
   }
 
   function closePort() {
-    currentPort = null;
-    MusicEngine.setMode('sea');
     document.getElementById('portModal').classList.remove('open');
     updateSidePanel();
     saveGame();
@@ -2334,6 +2543,7 @@
     if (tab === 'market') renderMarketTab(body);
     else if (tab === 'tavern') renderTavernTab(body);
     else if (tab === 'shipyard') renderShipyardTab(body);
+    else if (tab === 'gov') renderGovTab(body);
     else renderDockTab(body);
     updateSidePanel();
   }
@@ -2350,8 +2560,12 @@
 
     // 真实交易所存在 6% 买卖点差（买入略高于中间价，卖出略低于中间价，杜绝原地刷钱）
     const hasLin = (state.crew && state.crew.includes('lin')) || state.protagonist === 'lin';
-    const buySpread  = hasLin ? 1.01 : 1.04; // 林清婉省下进货税
-    const sellSpread = hasLin ? 0.99 : 0.95; // 林清婉提高出货议价（但仍严格 < buySpread，绝不出现同港套利！）
+    const portObj = PORTS.find(p => p.id === portId);
+    const natKey = portObj ? getPortNationKey(portObj) : '葡萄牙';
+    const natRep = (state.nations && state.nations[natKey]) ? state.nations[natKey].rep : 0;
+    const taxPenalty = natRep <= -50 ? 0.16 : (natRep >= 60 ? -0.02 : 0);
+    const buySpread  = (hasLin ? 1.01 : 1.04) + taxPenalty;
+    const sellSpread = Math.max(0.75, (hasLin ? 0.99 : 0.95) - taxPenalty * 0.6);
     const buyPrice  = Math.max(12, Math.round(mid * buySpread));
     const sellPrice = Math.max(10, Math.min(buyPrice - 1, Math.round(mid * sellSpread)));
     return { mid, buyPrice, sellPrice, isBoom };
@@ -2551,6 +2765,528 @@
       };
     });
   }
+
+  
+  // =========================================================================
+  // 7.2 国家系统：总督府大厅（6大强权友好度、爵位晋升、港口投资繁荣度、黑旗特赦洗白）
+  // =========================================================================
+  function renderGovTab(body) {
+    const natKey = getPortNationKey(currentPort);
+    if (!state.nations) state.nations = { '葡萄牙':{rep:20},'西班牙':{rep:10},'威尼斯':{rep:15},'奥斯曼':{rep:0},'大明':{rep:15},'英格兰':{rep:10} };
+    if (!state.portInvest) state.portInvest = {};
+    const curRep = state.nations[natKey]?.rep || 0;
+    const repInfo = getRepLabel(curRep);
+    const invLv = state.portInvest[currentPort.id] || 1;
+    const invCost = 500 * invLv;
+    const amnestyCost = Math.max(400, (state.notoriety || 0) * 12);
+
+    const nationsHtml = MAJOR_NATIONS.map(nk => {
+      const r = state.nations[nk]?.rep || 0;
+      const ri = getRepLabel(r);
+      return `
+        <div class="nation-card" style="${nk === natKey ? 'border-color:#f5d484; background:#362518;' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b style="color:#ffedc2; font-size:13.5px;">${NATION_FLAGS[nk]} ${nk}</b>
+            <span style="color:${ri.col}; font-weight:700;">${r >= 0 ? '+' : ''}${r}</span>
+          </div>
+          <div style="font-size:11px; color:${ri.col}; margin-top:3px;">${ri.txt}</div>
+        </div>
+      `;
+    }).join('');
+
+    body.innerHTML = `
+      <div class="good-card" style="padding:14px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:15px; font-weight:800; color:#ffe7ad;">🏛️ ${currentPort.name}总督府 · 隶属 ${NATION_FLAGS[natKey]} ${natKey}</div>
+            <div style="font-size:12px; color:#d8c199; margin-top:3px;">
+              你的爵位：<b style="color:#ffe082;">${getTitleRank(state.fame)}</b> · 港口繁荣度：<b style="color:#8ff5be;">Lv.${invLv}/5</b> · 海盗恶名：<b style="color:${(state.notoriety||0)>0?'#ff8e78':'#95e8ec'};">${state.notoriety || 0}</b>
+            </div>
+          </div>
+          <span class="pill" style="color:${repInfo.col};">${repInfo.txt}</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="wood-btn gold" id="btnInvestPort" ${invLv >= 5 || state.gold < invCost ? 'disabled' : ''}>
+            💎 投资港口商业 (${invLv >= 5 ? '已满级' : invCost.toLocaleString() + ' 金'})
+          </button>
+          ${(state.notoriety || 0) > 0 || curRep < 0 ? `<button class="wood-btn sea" id="btnAmnesty" ${state.gold < amnestyCost ? 'disabled' : ''}>🕊️ 缴纳特赦金洗白 (${amnestyCost.toLocaleString()} 金)</button>` : ''}
+        </div>
+      </div>
+      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">🌍 世界六大强权外交关系</div>
+      <div class="nation-grid">${nationsHtml}</div>
+    `;
+
+    const invBtn = body.querySelector('#btnInvestPort');
+    if (invBtn) invBtn.onclick = () => {
+      if (invLv >= 5 || state.gold < invCost) return;
+      state.gold -= invCost;
+      state.portInvest[currentPort.id] = invLv + 1;
+      state.nations[natKey].rep = Math.min(100, (state.nations[natKey].rep || 0) + 15);
+      state.fame += 45;
+      // 投资直接增加本港特产库存
+      currentPort.specialty.forEach(gid => { if (state.market[currentPort.id][gid]) state.market[currentPort.id][gid].stock += 18; });
+      MusicEngine.sfxDiscovery();
+      addLog(`💎 投资【${currentPort.name}】升至繁荣 Lv.${invLv + 1}！${natKey}友好度 +15，名声 +45！`, 'gold');
+      renderGovTab(body); updateSidePanel(); saveGame();
+    };
+    const amBtn = body.querySelector('#btnAmnesty');
+    if (amBtn) amBtn.onclick = () => {
+      if (state.gold < amnestyCost) return;
+      state.gold -= amnestyCost;
+      state.notoriety = 0;
+      state.pirateMode = false;
+      syncPirateFlagBtn();
+      MAJOR_NATIONS.forEach(nk => { if (state.nations[nk].rep < 10) state.nations[nk].rep = 10; });
+      MusicEngine.sfxCoin();
+      addLog(`🕊️ 向${natKey}总督缴纳 ${amnestyCost.toLocaleString()} 金特赦金，恶名清零，各国恢复正常通商！`, 'teal');
+      renderGovTab(body); updateSidePanel(); saveGame();
+    };
+  }
+
+  // =========================================================================
+  // 7.3 可自由滚动漫游的像素 RPG 城镇大地图（6大地标城市 + 4主角像素小人 + 街头NPC）
+  // =========================================================================
+  const TOWN_W = 1440, TOWN_H = 810;
+  const townImgs = {};
+  function getTownMapKey(port) {
+    if (port.id === 'venice') return 'venice';
+    if (['quanzhou','hangzhou','nagasaki'].includes(port.id)) return 'ming';
+    if (['athens'].includes(port.id)) return 'athens';
+    if (['istanbul','alexandria','algiers','jaffa','calicut','malacca'].includes(port.id)) return 'oriental';
+    if (['havana','veracruz','rio','canary','capetown','sydney'].includes(port.id)) return 'caribbean';
+    return 'europe';
+  }
+  function getTownImg(key) {
+    if (!townImgs[key]) {
+      const im = new Image();
+      im.src = `towns/${key}.webp`;
+      townImgs[key] = im;
+    }
+    return townImgs[key];
+  }
+
+  // 6 张真实地标城镇的精准建筑交互坐标（对应每张图里的真实交易所/总督府/酒馆/造船厂/码头位置！）
+  const TOWN_LAYOUTS = {
+    europe:    { spawn:[510,590], spots:[ {id:'market',label:'⚖️ 交易所',x:365,y:310}, {id:'gov',label:'🏛️ 总督府',x:1110,y:285}, {id:'tavern',label:'🍺 海员酒馆',x:680,y:510}, {id:'shipyard',label:'🔨 造船厂',x:1210,y:560}, {id:'dock',label:'⚓ 码头补给',x:490,y:670} ] },
+    ming:      { spawn:[640,565], spots:[ {id:'gov',label:'🏛️ 市舶司衙门',x:220,y:345}, {id:'market',label:'⚖️ 丝瓷行会',x:540,y:390}, {id:'tavern',label:'🍺 江南茶楼',x:920,y:365}, {id:'shipyard',label:'🔨 福船船坞',x:1220,y:455}, {id:'dock',label:'⚓ 刺桐码头',x:520,y:620} ] },
+    venice:    { spawn:[640,610], spots:[ {id:'gov',label:'🏛️ 圣马可总督府',x:1030,y:330}, {id:'market',label:'⚖️ 琉璃集市',x:850,y:560}, {id:'tavern',label:'🍺 运河酒馆',x:820,y:645}, {id:'shipyard',label:'🔨 威尼斯兵工厂',x:1185,y:615}, {id:'dock',label:'⚓ 贡多拉码头',x:580,y:680} ] },
+    oriental:  { spawn:[720,575], spots:[ {id:'gov',label:'🏛️ 苏丹宫殿',x:240,y:280}, {id:'market',label:'⚖️ 大巴扎香料市',x:540,y:455}, {id:'tavern',label:'🍺 异域茶馆',x:935,y:485}, {id:'shipyard',label:'🔨 三角帆船坞',x:1245,y:595}, {id:'dock',label:'⚓ 法罗斯灯塔港',x:365,y:620} ] },
+    athens:    { spawn:[670,585], spots:[ {id:'gov',label:'🏛️ 卫城神庙广场',x:520,y:200}, {id:'market',label:'⚖️ 爱琴海集市',x:855,y:420}, {id:'tavern',label:'🍺 蓝顶海边酒馆',x:485,y:545}, {id:'shipyard',label:'🔨 木质船坞',x:1050,y:585}, {id:'dock',label:'⚓ 蔚蓝码头',x:670,y:680} ] },
+    caribbean: { spawn:[760,575], spots:[ {id:'gov',label:'🏛️ 莫罗海岸要塞',x:280,y:250}, {id:'market',label:'⚖️ 砂糖白银市集',x:810,y:410}, {id:'tavern',label:'🍺 朗姆酒馆',x:620,y:540}, {id:'shipyard',label:'🔨 加勒比船坞',x:660,y:680}, {id:'dock',label:'⚓ 殖民地码头',x:1080,y:620} ] },
+  };
+
+  let townState = null;
+
+  function openTownView(port) {
+    currentPort = port;
+    selectedPort = port;
+    state.ship.route = [];
+    MusicEngine.setMode('port');
+    if (!state.visitedPorts.includes(port.id)) {
+      state.visitedPorts.push(port.id);
+      state.fame += 40;
+      addLog(`首次抵达【${port.name}】，名声 +40！`, 'gold');
+    }
+    const tKey = getTownMapKey(port);
+    const layout = TOWN_LAYOUTS[tKey] || TOWN_LAYOUTS.europe;
+    const natKey = getPortNationKey(port);
+
+    // 生成 5 位当地特色巡逻像素 NPC
+    const npcRoles = [
+      { name: '港口商贩', shirt: '#d97b38', hat: '#f0d599', chat: `“欢迎来到${port.name}！这里的${GOODS[port.specialty[0]].name}品质全海域数一数二！”` },
+      { name: '老水手',   shirt: '#3973a8', hat: '#c94335', chat: `“听说最近全球商情波动很大，去交易所点『暴利航线』能一眼看穿发财路子！”` },
+      { name: `${natKey}卫兵`, shirt: '#5e6c82', hat: '#d6b46c', chat: `“这里是${natKey}管辖的良港。若想提升爵位与繁荣度，去总督府投资最划算！”` },
+      { name: '吟游诗人', shirt: '#8f4a7a', hat: '#f2c978', chat: `“听着海风与鲁特琴，每一座港湾都藏着属于航海家的浪漫传奇啊……”` },
+      { name: '情报贩子', shirt: '#3a6e54', hat: '#2b241d', chat: `“嘘……想发横财？海上挂起骷髅黑旗就能劫掠各国商船，不过小心被总督通缉哦！”` }
+    ];
+    const npcs = npcRoles.map((r, idx) => ({
+      ...r,
+      x: Math.max(160, Math.min(TOWN_W - 160, layout.spawn[0] + (idx - 2) * 145)),
+      y: Math.max(240, Math.min(TOWN_H - 170, layout.spawn[1] - 40 + (idx % 2) * 70)),
+      vx: (idx % 2 === 0 ? 1 : -1) * (14 + idx * 3),
+      vy: 0,
+      dir: idx % 2 === 0 ? 1 : -1,
+      wait: Math.random() * 2
+    }));
+
+    townState = {
+      port, tKey, layout,
+      px: layout.spawn[0], py: layout.spawn[1],
+      tx: null, ty: null, targetSpot: null,
+      dir: 1, walkPhase: 0,
+      camX: layout.spawn[0], camY: layout.spawn[1],
+      npcs
+    };
+
+    document.getElementById('townNameTxt').textContent = `${port.name} · ${NATION_FLAGS[natKey]} ${natKey}`;
+    document.getElementById('townSubTxt').textContent = `${port.desc}`;
+    document.getElementById('townNpcBubble').style.display = 'none';
+    document.getElementById('townOverlay').classList.add('open');
+    resizeTownCanvas();
+    updateSidePanel(); saveGame();
+    setTimeout(() => checkAndTriggerStory(port.id), 260);
+  }
+
+  function closeTownView() {
+    townState = null;
+    currentPort = null;
+    document.getElementById('townOverlay').classList.remove('open');
+    document.getElementById('portModal').classList.remove('open');
+    MusicEngine.setMode('sea');
+    updateSidePanel(); saveGame();
+  }
+
+  function openFacilityModal(tab) {
+    if (!currentPort) return;
+    document.getElementById('portHeroImg').src = ART[getPortArtKey(currentPort.style)];
+    document.getElementById('portHeroTitle').textContent = `${currentPort.name} · ${currentPort.nation}`;
+    document.getElementById('portHeroDesc').textContent = currentPort.desc;
+    document.getElementById('portModal').classList.add('open');
+    switchPortTab(tab);
+  }
+
+  const townCanvas = document.getElementById('townCanvas');
+  const tctx = townCanvas.getContext('2d');
+  function resizeTownCanvas() {
+    if (!townCanvas.parentElement) return;
+    const rect = townCanvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    townCanvas.width = Math.max(300, Math.round(rect.width * dpr));
+    townCanvas.height = Math.max(200, Math.round(rect.height * dpr));
+    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeTownCanvas);
+
+  // 点击像素城镇地面、建筑招牌或 NPC：像素小人自动跑过去并触发互动！
+  townCanvas.addEventListener('pointerdown', e => {
+    if (!townState || document.getElementById('portModal').classList.contains('open')) return;
+    const rect = townCanvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const wx = sx + townState.camX - rect.width / 2;
+    const wy = sy + townState.camY - rect.height / 2;
+
+    // 1. 点中建筑招牌
+    for (const sp of townState.layout.spots) {
+      if (Math.hypot(wx - sp.x, wy - sp.y) < 58) {
+        townState.tx = sp.x; townState.ty = sp.y + 18; townState.targetSpot = sp.id;
+        return;
+      }
+    }
+    // 2. 点中街头 NPC
+    for (const npc of townState.npcs) {
+      if (Math.hypot(wx - npc.x, wy - npc.y) < 34) {
+        townState.tx = npc.x; townState.ty = npc.y + 20; townState.targetSpot = null;
+        showTownBubble(`💬 ${npc.name}：${npc.chat}`, null);
+        return;
+      }
+    }
+    // 3. 点地面自由走动
+    townState.tx = Math.max(60, Math.min(TOWN_W - 60, wx));
+    townState.ty = Math.max(110, Math.min(TOWN_H - 60, wy));
+    townState.targetSpot = null;
+    document.getElementById('townNpcBubble').style.display = 'none';
+  });
+
+  function showTownBubble(text, spotId) {
+    const box = document.getElementById('townNpcBubble');
+    document.getElementById('townNpcText').textContent = text;
+    const btn = document.getElementById('btnTownInteract');
+    if (spotId) {
+      btn.style.display = 'inline-block';
+      btn.onclick = () => openFacilityModal(spotId);
+    } else {
+      btn.style.display = 'none';
+    }
+    box.style.display = 'flex';
+  }
+
+  // 绘制 4 主角各自专属的精美像素行走小人（带迈步摆臂、披风/汉服/红头巾与阴影！）
+  function drawPixelCharacter(g, x, y, heroId, walkPhase, dir, isPlayer, customColors = null) {
+    const step = Math.sin(walkPhase * 10) * 3;
+    const bob = Math.abs(Math.sin(walkPhase * 10)) * 2;
+    g.save();
+    g.translate(Math.round(x), Math.round(y));
+
+    // 脚底投影
+    g.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    g.beginPath(); g.ellipse(0, 2, 11, 4.5, 0, 0, 6.28); g.fill();
+
+    // 双腿迈步
+    g.fillStyle = '#2d241e';
+    g.fillRect(-5, -6 + Math.round(step * 0.5), 4, 7);
+    g.fillRect(1,  -6 - Math.round(step * 0.5), 4, 7);
+
+    // 专属服饰配色
+    let coat = '#1f4478', trim = '#e8c166', hair = '#4a2a18', scarf = '#c9382b', hat = null;
+    if (customColors) {
+      coat = customColors.shirt; trim = '#e8d8b5'; hair = '#3b281c'; scarf = null; hat = customColors.hat;
+    } else if (heroId === 'claudia') {
+      coat = '#7d2438'; trim = '#f2d07e'; hair = '#6e3a20'; scarf = '#fff5e0';
+    } else if (heroId === 'barbossa') {
+      coat = '#5c3b24'; trim = '#c9974c'; hair = '#d8dce0'; scarf = '#b8322a'; hat = '#c9322b';
+    } else if (heroId === 'lin') {
+      coat = '#1f6e5c'; trim = '#e8c668'; hair = '#1c181a'; scarf = '#9ae3c8';
+    }
+
+    // 身体与披风/大明长袍
+    g.fillStyle = coat;
+    g.fillRect(-8, -22 - bob, 16, 17);
+    g.fillStyle = trim;
+    g.fillRect(-2, -22 - bob, 4, 15);
+    if (scarf) {
+      g.fillStyle = scarf;
+      g.fillRect(-7, -21 - bob, 14, 3);
+    }
+
+    // 头部与头发
+    g.fillStyle = '#f5cfa8';
+    g.fillRect(-6, -34 - bob, 12, 12);
+    g.fillStyle = hair;
+    g.fillRect(-7, -37 - bob, 14, 6);
+    if (heroId === 'claudia' || heroId === 'lin') {
+      g.fillRect(-8, -33 - bob, 3, 10);
+      g.fillRect(5, -33 - bob, 3, 10);
+    }
+    if (hat) {
+      g.fillStyle = hat;
+      g.fillRect(-8, -39 - bob, 16, 4);
+    }
+    // 像素眼睛
+    g.fillStyle = '#1b1410';
+    const ex = dir >= 0 ? 1 : -1;
+    g.fillRect(-3 + ex, -29 - bob, 2, 2);
+    g.fillRect(2 + ex, -29 - bob, 2, 2);
+
+    // 玩家头顶金色定位菱标
+    if (isPlayer) {
+      const floatY = Math.sin(performance.now() * 0.006) * 3;
+      g.fillStyle = '#ffe582';
+      g.beginPath();
+      g.moveTo(0, -44 + floatY); g.lineTo(-5, -51 + floatY); g.lineTo(5, -51 + floatY);
+      g.closePath(); g.fill();
+      g.strokeStyle = '#5c3412'; g.lineWidth = 1.2; g.stroke();
+    }
+    g.restore();
+  }
+
+  function updateAndRenderTown(dt, nowSec) {
+    if (!townState) return;
+    const rect = townCanvas.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+
+    // 1. 玩家键盘或点击自动行走
+    let vx = 0, vy = 0;
+    if (!document.getElementById('portModal').classList.contains('open') && !document.getElementById('dialogueOverlay').classList.contains('open')) {
+      if (keys['KeyW'] || keys['ArrowUp']) vy -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) vy += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) vx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) vx += 1;
+      if (vx !== 0 || vy !== 0) { townState.tx = null; townState.ty = null; townState.targetSpot = null; }
+      else if (townState.tx !== null) {
+        const dx = townState.tx - townState.px, dy = townState.ty - townState.py;
+        const d = Math.hypot(dx, dy);
+        if (d < 10) {
+          const hitSpot = townState.targetSpot;
+          townState.tx = null; townState.ty = null; townState.targetSpot = null;
+          if (hitSpot) openFacilityModal(hitSpot);
+        } else { vx = dx / d; vy = dy / d; }
+      }
+    }
+
+    if (Math.hypot(vx, vy) > 0.05) {
+      const len = Math.hypot(vx, vy);
+      vx /= len; vy /= len;
+      townState.px = Math.max(40, Math.min(TOWN_W - 40, townState.px + vx * 185 * dt));
+      townState.py = Math.max(100, Math.min(TOWN_H - 45, townState.py + vy * 185 * dt));
+      if (Math.abs(vx) > 0.1) townState.dir = vx > 0 ? 1 : -1;
+      townState.walkPhase += dt;
+    }
+
+    // 2. NPC 悠闲巡逻
+    for (const npc of townState.npcs) {
+      npc.wait -= dt;
+      if (npc.wait <= 0) {
+        npc.x += npc.vx * dt;
+        if (npc.x < 140 || npc.x > TOWN_W - 140 || Math.random() < 0.008) {
+          npc.vx = -npc.vx; npc.dir = npc.vx > 0 ? 1 : -1; npc.wait = 1.2 + Math.random() * 2;
+        }
+      }
+    }
+
+    // 3. 镜头平滑跟随玩家（并在地图边界钳位，营造真正大地图漫游感！）
+    const halfW = W / 2, halfH = H / 2;
+    const targetCamX = W >= TOWN_W ? TOWN_W / 2 : Math.max(halfW, Math.min(TOWN_W - halfW, townState.px));
+    const targetCamY = H >= TOWN_H ? TOWN_H / 2 : Math.max(halfH, Math.min(TOWN_H - halfH, townState.py));
+    townState.camX += (targetCamX - townState.camX) * Math.min(1, dt * 8);
+    townState.camY += (targetCamY - townState.camY) * Math.min(1, dt * 8);
+
+    // 4. 绘制高清俯视角像素城镇底图
+    tctx.clearRect(0, 0, W, H);
+    tctx.fillStyle = '#182b42';
+    tctx.fillRect(0, 0, W, H);
+
+    tctx.save();
+    tctx.translate(Math.round(W / 2 - townState.camX), Math.round(H / 2 - townState.camY));
+
+    const img = getTownImg(townState.tKey);
+    if (img.complete && img.naturalWidth > 0) {
+      tctx.drawImage(img, 0, 0, TOWN_W, TOWN_H);
+    }
+
+    // 目标落脚点金色圆环
+    if (townState.tx !== null) {
+      tctx.strokeStyle = 'rgba(255, 232, 138, 0.85)';
+      tctx.lineWidth = 2;
+      tctx.beginPath(); tctx.arc(townState.tx, townState.ty, 8 + Math.sin(nowSec * 6) * 2, 0, 6.28); tctx.stroke();
+    }
+
+    // 按 Y 坐标深度排序绘制所有 NPC 与主角小人（立体遮挡感！）
+    const actors = [
+      ...townState.npcs.map(n => ({ y: n.y, draw: () => {
+        drawPixelCharacter(tctx, n.x, n.y, 'npc', n.wait <= 0 ? nowSec * 0.7 : 0, n.dir, false, n);
+        tctx.font = 'bold 10px sans-serif'; tctx.textAlign = 'center';
+        tctx.fillStyle = 'rgba(20,14,10,0.75)'; tctx.fillRect(n.x - 24, n.y - 50, 48, 13);
+        tctx.fillStyle = '#f8e6bd'; tctx.fillText(n.name, n.x, n.y - 40);
+      }})),
+      { y: townState.py, draw: () => drawPixelCharacter(tctx, townState.px, townState.py, state.protagonist || 'alfonso', townState.walkPhase, townState.dir, true) }
+    ];
+    actors.sort((a, b) => a.y - b.y);
+    actors.forEach(a => a.draw());
+
+    // 5. 绘制 5 大建筑地标悬浮鎏金招牌（点击或走近即刻高亮！）
+    for (const sp of townState.layout.spots) {
+      const near = Math.hypot(townState.px - sp.x, townState.py - sp.y) < 75;
+      const bob = Math.sin(nowSec * 3.5 + sp.x) * 2;
+      tctx.font = 'bold 12px "PingFang SC", sans-serif';
+      const tw = tctx.measureText(sp.label).width;
+      const bw = tw + 18, bh = 24;
+      const bx = sp.x - bw / 2, by = sp.y - 38 + bob;
+
+      tctx.fillStyle = near ? 'rgba(168, 102, 28, 0.96)' : 'rgba(34, 22, 13, 0.88)';
+      tctx.fillRect(bx, by, bw, bh);
+      tctx.strokeStyle = near ? '#fff2a6' : '#d6ae66';
+      tctx.lineWidth = near ? 2 : 1.5;
+      tctx.strokeRect(bx, by, bw, bh);
+      tctx.fillStyle = '#fff7e0';
+      tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
+      tctx.fillText(sp.label, sp.x, by + bh / 2 + 0.5);
+    }
+
+    tctx.restore();
+  }
+
+  // 城镇底部快捷栏点击：控制像素小人立刻跑向该建筑并自动打开！
+  document.querySelectorAll('#townQuickBar [data-walk]').forEach(btn => {
+    btn.onclick = () => {
+      if (!townState) return;
+      const sid = btn.dataset.walk;
+      const sp = townState.layout.spots.find(s => s.id === sid);
+      if (sp) {
+        townState.tx = sp.x; townState.ty = sp.y + 18; townState.targetSpot = sid;
+        // 若距离很近直接打开
+        if (Math.hypot(townState.px - sp.x, townState.py - sp.y) < 95) openFacilityModal(sid);
+      } else {
+        openFacilityModal(sid);
+      }
+    };
+  });
+  document.getElementById('btnTownSailOut').onclick = closeTownView;
+
+  // =========================================================================
+  // 7.4 打海盗 / 当海盗双阵营目标选择器
+  // =========================================================================
+  function syncPirateFlagBtn() {
+    const on = !!state.pirateMode;
+    const b1 = document.getElementById('btnPirateFlag');
+    const b2 = document.getElementById('btnHuntToggleFlag');
+    if (b1) {
+      b1.textContent = on ? '🏴‍☠️ 黑旗' : '🏳️ 商旗';
+      b1.classList.toggle('pirate-flag-on', on);
+    }
+    if (b2) {
+      b2.textContent = on ? '🏳️ 降下黑旗恢复商船' : '🏴‍☠️ 升起骷髅黑旗当海盗';
+      b2.classList.toggle('pirate-flag-on', on);
+    }
+    const txt = document.getElementById('huntModeTxt');
+    if (txt) {
+      txt.textContent = on
+        ? `当前旗帜：🏴‍☠️ 骷髅黑旗（恶名 ${state.notoriety || 0} · 可劫掠各国满载商船！）`
+        : '当前旗帜：🏳️ 合法商船（可清剿海盗赢赏金与国家友好）';
+    }
+  }
+
+  function openBattleHuntModal() {
+    syncPirateFlagBtn();
+    const list = document.getElementById('huntList');
+    const isPirate = !!state.pirateMode;
+
+    const pirateTargets = ENEMY_FLEETS.map((ef, idx) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 10px; background:#2b1e14; border:1px solid #7d5932; border-radius:4px; font-size:12.5px;">
+        <div>
+          <b style="color:#ff9c8a;">🏴‍☠️ ${ef.name}</b> <span style="color:#d6be92;">(耐久${ef.maxHp} · ${ef.guns}门炮)</span>
+          <div style="font-size:11px; color:#95f2c6; margin-top:2px;">正义清剿赏金 ${ef.reward} 金 · 战利品 ${GOODS[ef.loot].icon}${GOODS[ef.loot].name} · 国家友好+8</div>
+        </div>
+        <button class="wood-btn crimson" data-hunt-pirate="${idx}" style="min-height:36px;">开战</button>
+      </div>
+    `).join('');
+
+    const merchantTargets = [
+      { nation:'葡萄牙', name:'葡萄牙酒油商船队', maxHp:95,  guns:12, reward:580,  fame:40, loot:'wine' },
+      { nation:'西班牙', name:'西班牙新大陆运银舰', maxHp:135, guns:22, reward:1050, fame:75, loot:'silver' },
+      { nation:'威尼斯', name:'威尼斯琉璃商船队', maxHp:115, guns:16, reward:820,  fame:60, loot:'glass' },
+      { nation:'大明',   name:'大明宝船青花瓷商队', maxHp:155, guns:24, reward:1380, fame:90, loot:'porcelain' }
+    ].map((mf, idx) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 10px; background:#291a1c; border:1px solid ${isPirate ? '#d95b4e' : '#573d3d'}; border-radius:4px; font-size:12.5px; opacity:${isPirate ? 1 : 0.58};">
+        <div>
+          <b style="color:#ffd878;">${NATION_FLAGS[mf.nation]} ${mf.name}</b> <span style="color:#d6be92;">(耐久${mf.maxHp} · ${mf.guns}门炮)</span>
+          <div style="font-size:11px; color:#ffa08e; margin-top:2px;">海盗劫掠 ${mf.reward} 金 + ${GOODS[mf.loot].icon}${GOODS[mf.loot].name} · ${mf.nation}友好-25 · 恶名+25</div>
+        </div>
+        <button class="wood-btn gold" data-raid="${idx}" ${isPirate ? '' : 'disabled'} style="min-height:36px;">${isPirate ? '🏴‍☠️ 劫掠' : '需挂黑旗'}</button>
+      </div>
+    `).join('');
+
+    list.innerHTML = `
+      <div style="font-size:12px; color:#95e8ec; font-weight:700;">⚔️ 清剿海盗舰队（提升国家友好与名声）</div>
+      ${pirateTargets}
+      <div style="font-size:12px; color:#ff9c8a; font-weight:700; margin-top:4px;">🏴‍☠️ 当海盗劫掠各国商船（高暴利抢整船珍宝！）</div>
+      ${merchantTargets}
+    `;
+
+    const merchantsData = [
+      { nation:'葡萄牙', name:'葡萄牙酒油商船队', maxHp:95,  guns:12, reward:580,  fame:40, loot:'wine', isMerchant:true },
+      { nation:'西班牙', name:'西班牙新大陆运银舰', maxHp:135, guns:22, reward:1050, fame:75, loot:'silver', isMerchant:true },
+      { nation:'威尼斯', name:'威尼斯琉璃商船队', maxHp:115, guns:16, reward:820,  fame:60, loot:'glass', isMerchant:true },
+      { nation:'大明',   name:'大明宝船青花瓷商队', maxHp:155, guns:24, reward:1380, fame:90, loot:'porcelain', isMerchant:true }
+    ];
+
+    list.querySelectorAll('[data-hunt-pirate]').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('huntModal').classList.remove('open');
+        startNavalBattle(Number(b.dataset.huntPirate));
+      };
+    });
+    list.querySelectorAll('[data-raid]').forEach(b => {
+      b.onclick = () => {
+        const tmpl = merchantsData[Number(b.dataset.raid)];
+        document.getElementById('huntModal').classList.remove('open');
+        startNavalBattle(null, tmpl);
+      };
+    });
+    document.getElementById('huntModal').classList.add('open');
+  }
+
+  document.getElementById('btnPirateFlag').onclick = () => {
+    state.pirateMode = !state.pirateMode;
+    syncPirateFlagBtn();
+    addLog(state.pirateMode ? '🏴‍☠️ 升起骷髅黑旗！现在可以点击「⚔️ 海战」劫掠各国富商船队！' : '🏳️ 降下黑旗，恢复合法商船身份。', state.pirateMode ? 'rose' : 'teal');
+    saveGame();
+  };
+  document.getElementById('btnHuntToggleFlag').onclick = () => {
+    state.pirateMode = !state.pirateMode;
+    openBattleHuntModal();
+    saveGame();
+  };
+  document.getElementById('btnCloseHunt').onclick = () => document.getElementById('huntModal').classList.remove('open');
 
   function renderTavernTab(body) {
     const unfound = DISCOVERIES.filter(d => !state.discoveries.includes(d.id));
@@ -2862,8 +3598,11 @@
 
   function checkAndTriggerStory(portId) {
     if (typeof state.storyStep !== 'number') state.storyStep = 0;
-    if (!state.crew) state.crew = ['alfonso'];
-    const chap = STORY_CHAPTERS[state.storyStep];
+    if (!state.crew) state.crew = [state.protagonist || 'alfonso'];
+    if (!state.nations) state.nations = { '葡萄牙':{rep:20},'西班牙':{rep:10},'威尼斯':{rep:15},'奥斯曼':{rep:0},'大明':{rep:15},'英格兰':{rep:10} };
+    if (!state.portInvest) state.portInvest = {};
+    syncPirateFlagBtn();
+    const chap = getActiveStoryChapters()[state.storyStep];
     if (!chap || chap.triggerPort !== portId) return false;
 
     playDialogueSequence({
@@ -2891,33 +3630,28 @@
 
   function updateQuestCard() {
     const step = state.storyStep || 0;
-    const activeIdx = Math.min(step, STORY_CHAPTERS.length - 1);
-    const prevChap = step > 0 ? STORY_CHAPTERS[Math.min(step - 1, STORY_CHAPTERS.length - 1)] : null;
+    const activeIdx = Math.min(step, getActiveStoryChapters().length - 1);
+    const prevChap = step > 0 ? getActiveStoryChapters()[Math.min(step - 1, getActiveStoryChapters().length - 1)] : null;
     const titleEl = document.getElementById('spQuestTitle');
     const descEl = document.getElementById('spQuestDesc');
     const btnEl = document.getElementById('btnQuestNav');
 
-    if (step >= STORY_CHAPTERS.length) {
+    if (step >= getActiveStoryChapters().length) {
       titleEl.textContent = '👑 传奇已成 · 自由大航海';
-      descEl.textContent = STORY_CHAPTERS[STORY_CHAPTERS.length - 1].objective;
+      descEl.textContent = getActiveStoryChapters()[getActiveStoryChapters().length - 1].objective;
       btnEl.style.display = 'none';
     } else if (step === 0) {
-      titleEl.textContent = '✨ ' + STORY_CHAPTERS[0].title;
-      if (state.protagonist && state.protagonist !== 'alfonso') {
-        descEl.textContent = '自由经商积累资金，或扬帆前往【里斯本港】开启黄金星盘主线。';
-        btnEl.style.display = 'block';
-        btnEl.textContent = '🧭 航向 里斯本港';
-        btnEl.onclick = () => { const lp = PORTS[0]; selectedPort = lp; planSeaRouteToPort(lp); };
-      } else {
-        descEl.textContent = '在里斯本港开启你的大航海物语。';
-        btnEl.style.display = 'block';
-        btnEl.textContent = '📖 触发序章剧情';
-        btnEl.onclick = () => checkAndTriggerStory('lisbon');
-      }
+      titleEl.textContent = '✨ ' + getActiveStoryChapters()[0].title;
+      const ch0 = getActiveStoryChapters()[0];
+      const sp0 = PORTS.find(p => p.id === ch0.triggerPort) || PORTS[0];
+      descEl.textContent = `在【${sp0.name}】开启专属主线剧情。`;
+      btnEl.style.display = 'block';
+      btnEl.textContent = '📖 触发序章剧情';
+      btnEl.onclick = () => checkAndTriggerStory(ch0.triggerPort);
     } else {
       const targetPortId = prevChap.nextPort;
       const targetPort = PORTS.find(p => p.id === targetPortId);
-      titleEl.textContent = `✨ 主线进行中 (${step}/${STORY_CHAPTERS.length})`;
+      titleEl.textContent = `✨ 主线进行中 (${step}/${getActiveStoryChapters().length})`;
       descEl.textContent = prevChap.objective;
       if (targetPort) {
         btnEl.style.display = 'block';
@@ -2950,7 +3684,7 @@
       `;
     }).join('');
 
-    const chapHtml = STORY_CHAPTERS.map((ch, idx) => {
+    const chapHtml = getActiveStoryChapters().map((ch, idx) => {
       const done = idx < step;
       const cur = idx === step;
       return `
@@ -2967,12 +3701,12 @@
     document.getElementById('crewBody').innerHTML = `
       <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">⛵ 船队伙伴与属性加成 (${crewIds.length}/4)</div>
       <div class="crew-grid" style="margin-bottom:16px;">${crewHtml}</div>
-      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">📖 主线章节《星盘与蔚蓝之约》(${Math.min(step, STORY_CHAPTERS.length)}/${STORY_CHAPTERS.length})</div>
+      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">📖 主线章节《星盘与蔚蓝之约》(${Math.min(step, getActiveStoryChapters().length)}/${getActiveStoryChapters().length})</div>
       <div style="display:flex; flex-direction:column; gap:6px;">${chapHtml}</div>
     `;
     document.querySelectorAll('[data-replay]').forEach(btn => {
       btn.onclick = () => {
-        const ch = STORY_CHAPTERS[Number(btn.dataset.replay)];
+        const ch = getActiveStoryChapters()[Number(btn.dataset.replay)];
         document.getElementById('crewModal').classList.remove('open');
         playDialogueSequence({ chapterTitle: ch.title + '（回顾）', lines: ch.lines });
       };
@@ -2993,11 +3727,11 @@
 
   let battle = null;
 
-  function startNavalBattle(customTier = null) {
+  function startNavalBattle(customTier = null, customEnemy = null) {
     state.ship.route = [];
     const spec = getShipSpec();
     const tier = customTier !== null ? customTier : Math.min(ENEMY_FLEETS.length - 1, Math.max(0, state.shipId + (Math.random() < 0.35 ? 1 : 0)));
-    const tmpl = ENEMY_FLEETS[tier];
+    const tmpl = customEnemy || ENEMY_FLEETS[tier];
     const hasBarb = state.crew && state.crew.includes('barbossa');
     const hasClau = state.crew && state.crew.includes('claudia');
 
@@ -3111,7 +3845,15 @@
       const lootMsg = lootQty > 0 ? `并缴获 ${GOODS[lootGid].icon}${GOODS[lootGid].name} ×${lootQty}！` : '';
       document.getElementById('btLog').innerHTML =
         `<b style="color:#ffe28c;">🎉 ${boarded ? '接舷白刃大捷！' : '海战完胜！'}</b> 击溃【${battle.enemy.name}】，获得 <b>${goldGain.toLocaleString()} 杜卡特</b> 与 <b>+${fameGain} 名声</b>${lootMsg}`;
-      addLog(`⚔️ 海战大捷！击败${battle.enemy.name}，赢得 ${goldGain.toLocaleString()} 金币${lootMsg}`, 'gold');
+      if (battle.enemy.isMerchant && battle.enemy.nation && state.nations && state.nations[battle.enemy.nation]) {
+        state.nations[battle.enemy.nation].rep = Math.max(-100, state.nations[battle.enemy.nation].rep - 25);
+        state.notoriety = (state.notoriety || 0) + 25;
+        addLog(`🏴‍☠️ 劫掠【${battle.enemy.name}】得手！掠夺 ${goldGain.toLocaleString()} 金${lootMsg}（${battle.enemy.nation}友好-25，恶名+25）`, 'rose');
+      } else {
+        const nearNat = selectedPort ? getPortNationKey(selectedPort) : '葡萄牙';
+        if (state.nations && state.nations[nearNat]) state.nations[nearNat].rep = Math.min(100, state.nations[nearNat].rep + 8);
+        addLog(`⚔️ 清剿海盗大捷！击败${battle.enemy.name}，赢得 ${goldGain.toLocaleString()} 金${lootMsg}（${nearNat}友好+8）`, 'gold');
+      }
     } else {
       const lost = Math.min(state.gold, 180);
       state.gold -= lost;
@@ -3408,7 +4150,9 @@
            document.getElementById('journalModal').classList.contains('open') ||
            document.getElementById('crewModal').classList.contains('open') ||
            document.getElementById('dialogueOverlay').classList.contains('open') ||
-           document.getElementById('battleModal').classList.contains('open');
+           document.getElementById('battleModal').classList.contains('open') ||
+           document.getElementById('townOverlay').classList.contains('open') ||
+           document.getElementById('huntModal').classList.contains('open');
   }
 
   function checkNearby() {
@@ -3520,6 +4264,7 @@
       update(dt);
       renderMap(now / 1000);
       if (battle) renderBattle(dt, now / 1000);
+      if (townState) updateAndRenderTown(dt, now / 1000);
     }
     requestAnimationFrame(loop);
   }
@@ -3555,7 +4300,10 @@
         }
       });
     });
-    if (!state.crew) state.crew = ['alfonso'];
+    if (!state.crew) state.crew = [state.protagonist || 'alfonso'];
+    if (!state.nations) state.nations = { '葡萄牙':{rep:20},'西班牙':{rep:10},'威尼斯':{rep:15},'奥斯曼':{rep:0},'大明':{rep:15},'英格兰':{rep:10} };
+    if (!state.portInvest) state.portInvest = {};
+    syncPirateFlagBtn();
     state.started = true;
     document.getElementById('titleScreen').style.display = 'none';
     document.getElementById('gameShell').classList.add('visible');
@@ -3564,20 +4312,8 @@
     syncAudioBtns(MusicEngine.start());
     renderLogs(); checkNearby(); updateSidePanel(); saveGame();
     if ((state.storyStep || 0) === 0) {
-      if (!state.protagonist || state.protagonist === 'alfonso') {
-        setTimeout(() => checkAndTriggerStory('lisbon'), 380);
-      } else {
-        const hero = CHARACTERS[state.protagonist];
-        setTimeout(() => {
-          playDialogueSequence({
-            chapterTitle: `序章 · ${hero.name}的起航`,
-            lines: [
-              { who: state.protagonist, text: hero.introLine },
-              { who: state.protagonist, text: '听说在葡萄牙的【里斯本港】流传着“黄金星盘”的传说——无论是先就近经商致富，还是扬帆西去里斯本开启主线，七大洲的航路都在我们脚下！' }
-            ]
-          });
-        }, 380);
-      }
+      const startPId = CHARACTERS[state.protagonist || 'alfonso'].startPort || 'lisbon';
+      setTimeout(() => checkAndTriggerStory(startPId), 360);
     }
   }
 
@@ -3626,8 +4362,9 @@
   // 顶部导航栏
   document.getElementById('navMap').onclick = () => {
     const wasModal = isModalOpen();
-    closePort();
+    closeTownView();
     document.getElementById('journalModal').classList.remove('open');
+    document.getElementById('huntModal').classList.remove('open');
     document.getElementById('crewModal').classList.remove('open');
     if (!wasModal) {
       cam.follow = false;
@@ -3637,12 +4374,12 @@
     }
   };
   document.getElementById('navPort').onclick = () => {
-    if (nearbyTarget && nearbyTarget.type === 'port') openPort(nearbyTarget.item, 'market');
-    else openPort(selectedPort || PORTS[0], 'market');
+    if (nearbyTarget && nearbyTarget.type === 'port') openPort(nearbyTarget.item, null);
+    else openPort(selectedPort || PORTS[0], null);
   };
   document.getElementById('navMarket').onclick = () => openPort((nearbyTarget && nearbyTarget.type === 'port') ? nearbyTarget.item : (selectedPort || PORTS[0]), 'market');
   document.getElementById('navShip').onclick = () => openPort((nearbyTarget && nearbyTarget.type === 'port') ? nearbyTarget.item : (selectedPort || PORTS[0]), 'shipyard');
-  document.getElementById('navBattle').onclick = () => { closePort(); document.getElementById('crewModal').classList.remove('open'); document.getElementById('journalModal').classList.remove('open'); startNavalBattle(); };
+  document.getElementById('navBattle').onclick = () => { closeTownView(); document.getElementById('crewModal').classList.remove('open'); document.getElementById('journalModal').classList.remove('open'); openBattleHuntModal(); };
   document.getElementById('navCrew').onclick = openCrewModal;
   document.getElementById('btnCloseCrew').onclick = () => document.getElementById('crewModal').classList.remove('open');
   document.getElementById('navJournal').onclick = openJournal;
@@ -3661,7 +4398,7 @@
 
   // 右侧面板按钮
   document.getElementById('btnSailToPort').onclick = () => { if (selectedPort) planSeaRouteToPort(selectedPort); };
-  document.getElementById('btnEnterPort').onclick = () => { if (selectedPort) openPort(selectedPort, 'market'); };
+  document.getElementById('btnEnterPort').onclick = () => { if (selectedPort) openPort(selectedPort, null); };
 
   // 港口弹窗按钮
   document.getElementById('btnLeavePort').onclick = closePort;
