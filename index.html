@@ -655,6 +655,66 @@
   }
 
   
+  
+  /* ==================== 9. 开局 4 主角选择界面 ==================== */
+  #charSelectModal {
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    background: rgba(8, 12, 22, 0.84);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  #charSelectModal.open { display: flex; }
+  #charSelectCard {
+    width: min(860px, 96vw);
+    max-height: 92vh;
+    background: linear-gradient(180deg, #2e1f14 0%, #1c130c 100%);
+    border: 2.5px solid #ddb56c;
+    border-radius: 8px;
+    box-shadow: 0 20px 56px rgba(0,0,0,0.85);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .char-pick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 14px;
+    overflow-y: auto;
+  }
+  .char-pick-item {
+    display: flex;
+    gap: 12px;
+    background: #2b1e14;
+    border: 2px solid #7d5932;
+    border-radius: 6px;
+    padding: 11px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    align-items: center;
+  }
+  .char-pick-item:hover, .char-pick-item.selected {
+    border-color: #f8da8c;
+    background: #3d2a1b;
+    transform: translateY(-1px);
+  }
+  .char-pick-item img {
+    width: 86px; height: 86px;
+    border-radius: 6px;
+    border: 2px solid #d9b26a;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  @media (max-width: 720px) {
+    .char-pick-grid { grid-template-columns: 1fr; gap: 9px; padding: 10px; }
+    .char-pick-item img { width: 72px; height: 72px; }
+  }
+
   /* ==================== 8. 像素海战战场系统 ==================== */
   #battleModal {
     z-index: 110;
@@ -939,6 +999,7 @@
         <button class="wood-btn" id="btnZoomIn">＋</button>
         <button class="wood-btn" id="btnZoomOut">－</button>
         <button class="wood-btn" id="btnZoomWorld">🌍 全局海图</button>
+        <button class="wood-btn gold" id="btnSpeedMult">⚡ 1x</button>
       </div>
       <div id="mapCoordsBox">
         <div>层级：<span id="hudZoom">1.3</span></div>
@@ -1059,6 +1120,24 @@
 </div>
 
 
+
+
+<!-- ==================== 9. 开局选择你的传奇主角 ==================== -->
+<div id="charSelectModal">
+  <div id="charSelectCard">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#382517; border-bottom:1.5px solid #9e7742;">
+      <div>
+        <div style="font-family:'Songti SC',serif; font-size:18px; font-weight:800; color:#fff2cc; letter-spacing:2px;">⛵ 选择你的传奇航海家</div>
+        <div style="font-size:12px; color:#d8be92; margin-top:2px;">每位主角拥有专属母港、初始资金与船队天赋，其余角色可在航程中招募同行</div>
+      </div>
+      <button class="wood-btn" id="btnCloseCharSelect">返回</button>
+    </div>
+    <div class="char-pick-grid" id="charPickGrid"></div>
+    <div style="padding:10px 16px; background:#23170e; border-top:1px solid #6b4b28; display:flex; justify-content:flex-end; gap:10px;">
+      <button class="wood-btn gold" id="btnConfirmChar" style="padding:9px 26px; font-size:14px; min-height:42px;">⛵ 以此身份扬帆起航</button>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== 8. 像素海战战场弹窗 ==================== -->
 <div id="battleModal" class="modal-backdrop">
@@ -1370,9 +1449,17 @@
     lin: {
       id: 'lin', name: '林清婉', role: '大明江南丝绸海商 · 首席会计长',
       art: 'char_lin', bonus: '陶朱商道：全港口买入价 -8%，卖出价 +10%',
-      bio: '乘福船西来的江南女海商，温婉敏锐，深谙丝绸、香料与琉璃的跨海商道。'
+      bio: '乘福船西来的江南女海商，温婉敏锐，深谙丝绸、香料与琉璃的跨海商道。',
+      startPort: 'quanzhou', startGold: 2200,
+      introLine: '刺桐港千帆竞发！我林清婉将以大明青花瓷与丝茶为舟，打通连接东亚与欧洲的黄金商道！'
     }
   };
+  CHARACTERS.alfonso.startPort = 'lisbon';   CHARACTERS.alfonso.startGold = 1600;
+  CHARACTERS.alfonso.introLine = '四月的海风吹过特茹河口，我阿方索将从里斯本起航，解开黄金星盘的七海之谜！';
+  CHARACTERS.claudia.startPort = 'venice';   CHARACTERS.claudia.startGold = 1800;
+  CHARACTERS.claudia.introLine = '圣马可的钟声在晨雾中回荡。我克劳迪娅将凭星象与季风，从威尼斯扬帆绘制新的世界海图！';
+  CHARACTERS.barbossa.startPort = 'seville'; CHARACTERS.barbossa.startGold = 1500;
+  CHARACTERS.barbossa.introLine = '哈哈哈！老子巴博萨又回到大海上了！塞维利亚的火炮装满，哪个海盗敢挡道就轰沉他！';
 
   const STORY_CHAPTERS = [
     {
@@ -1659,37 +1746,42 @@
   const MusicEngine = (() => {
     let enabled = false;
     let mode = 'sea';
+    let currentPlaying = null;
     let sfxCtx = null;
 
-    const seaAudio = new Audio('audio/sea_theme.mp3');
-    seaAudio.loop = true;
-    seaAudio.volume = 0;
+    const tracks = {
+      sea: new Audio('audio/sea_theme.mp3'),
+      port: new Audio('audio/port_theme.mp3')
+    };
+    tracks.sea.loop = true;
+    tracks.port.loop = true;
+    tracks.sea.preload = 'auto';
+    tracks.port.preload = 'auto';
 
-    const portAudio = new Audio('audio/port_theme.mp3');
-    portAudio.loop = true;
-    portAudio.volume = 0;
-
-    let fadeTimer = null;
-    function crossfadeTo(targetMode) {
-      if (!enabled) return;
-      const active = targetMode === 'port' ? portAudio : seaAudio;
-      const other  = targetMode === 'port' ? seaAudio  : portAudio;
-      active.play().catch(() => {});
-      if (fadeTimer) clearInterval(fadeTimer);
-      fadeTimer = setInterval(() => {
-        const aVol = Math.min(0.65, active.volume + 0.05);
-        const oVol = Math.max(0, other.volume - 0.05);
-        active.volume = aVol;
-        other.volume = oVol;
-        if (oVol <= 0.01 && !other.paused) other.pause();
-        if (aVol >= 0.65 && oVol <= 0.01) {
-          clearInterval(fadeTimer);
-          fadeTimer = null;
-        }
-      }, 60);
+    function stopAll() {
+      Object.values(tracks).forEach(a => {
+        try { a.pause(); } catch (e) {}
+      });
+      currentPlaying = null;
     }
 
-    function playTone(freq, dur, vol = 0.06, delay = 0) {
+    function playTrack(targetMode) {
+      if (!enabled) return;
+      if (currentPlaying === targetMode && !tracks[targetMode].paused) return;
+      // 严格互斥：先立刻暂停所有其他轨道，杜绝 iOS/Android 任何叠音干扰！
+      Object.entries(tracks).forEach(([k, a]) => {
+        if (k !== targetMode) {
+          try { a.pause(); } catch (e) {}
+        }
+      });
+      const active = tracks[targetMode];
+      try { active.volume = 0.65; } catch (e) {}
+      const p = active.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      currentPlaying = targetMode;
+    }
+
+    function playTone(freq, dur, vol = 0.05, delay = 0) {
       if (!enabled) return;
       try {
         if (!sfxCtx) {
@@ -1710,30 +1802,33 @@
       } catch (e) {}
     }
 
+    // 页面切后台自动静音，回前台恢复，避免手机锁屏/切微信串音
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAll();
+      else if (enabled) playTrack(mode);
+    });
+
     return {
       start() {
         enabled = true;
-        crossfadeTo(mode);
+        playTrack(mode);
         return true;
       },
       toggle() {
         if (enabled) {
           enabled = false;
-          if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
-          seaAudio.pause(); portAudio.pause();
-          seaAudio.volume = 0; portAudio.volume = 0;
+          stopAll();
           return false;
         }
         return this.start();
       },
       setMode(m) {
-        if (mode === m) return;
         mode = m;
-        if (enabled) crossfadeTo(mode);
+        if (enabled) playTrack(mode);
       },
-      sfxCoin() { playTone(659.25, 0.22, 0.07); playTone(987.77, 0.34, 0.06, 0.08); },
-      sfxDiscovery() { [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(f, 0.6, 0.07, i * 0.09)); },
-      sfxCannon() { playTone(95, 0.35, 0.11); }
+      sfxCoin() { playTone(659.25, 0.2, 0.06); playTone(987.77, 0.3, 0.05, 0.07); },
+      sfxDiscovery() { [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(f, 0.55, 0.06, i * 0.08)); },
+      sfxCannon() { playTone(95, 0.32, 0.10); }
     };
   })();
 
@@ -1746,11 +1841,13 @@
   let currentPort = null;
 
   // 视角相机（支持缩放与拖拽平移）
+  let sailSpeedMult = 1;
   const cam = { x: 200, y: 400, zoom: 2.6, follow: true, dragging: false, dragMoved: false, lx: 0, ly: 0 };
 
-  function createInitialState() {
-    const startP = PORTS[0];
-    const [sx, sy] = geoToMap(startP.lon - 1.2, startP.lat - 0.6);
+  function createInitialState(protagonistId = 'alfonso') {
+    const hero = CHARACTERS[protagonistId] || CHARACTERS.alfonso;
+    const startP = PORTS.find(p => p.id === hero.startPort) || PORTS[0];
+    const [sx, sy] = geoToMap(startP.lon - 0.9, startP.lat - 0.5);
     const market = {};
     PORTS.forEach(p => {
       market[p.id] = {};
@@ -1769,7 +1866,8 @@
       timeOfDay: 0.44,
       windAngle: -Math.PI * 0.2,
       windPower: 0.7,
-      gold: 1500,
+      protagonist: protagonistId,
+      gold: hero.startGold || 1600,
       fame: 0,
       shipId: 0,
       hp: 100,
@@ -1778,13 +1876,15 @@
       cargo: {},
       discoveries: [],
       storyStep: 0,
-      crew: ['alfonso'],
-      visitedPorts: ['lisbon'],
+      totalProfit: 0,
+      boom: { portId: 'venice', goodId: 'porcelain' },
+      crew: [protagonistId],
+      visitedPorts: [startP.id],
       market,
       ship: { x: sx, y: sy, angle: 0.15, speedKnots: 0, route: [], destName: '' },
       eventCooldown: 30,
       logs: [
-        { text: '1502年4月，你在里斯本港升起白帆，开启横跨欧非地中海的蔚蓝航程。', cls: 'gold' },
+        { text: `1502年4月，${hero.name}在【${startP.name}】升起白帆，开启环游七大洲四大洋的蔚蓝航程！`, cls: 'gold' },
         { text: '提示：点击任意港口或海面即可规划蓝色虚线航线，双指捏合或滚轮可缩放海图。', cls: 'teal' }
       ]
     };
@@ -2238,35 +2338,122 @@
     updateSidePanel();
   }
 
+  
+  // =========================================================================
+  // 7.1 专业金融定价引擎（严格买卖点差防同港套利 + 林清婉商道折扣 + 流行暴涨行情）
+  // =========================================================================
+  function getPortQuote(portId, gid) {
+    const pMarket = state.market[portId] && state.market[portId][gid];
+    const baseMid = pMarket ? pMarket.price : GOODS[gid].base;
+    const isBoom = state.boom && state.boom.portId === portId && state.boom.goodId === gid;
+    const mid = isBoom ? Math.round(baseMid * 1.48) : baseMid;
+
+    // 真实交易所存在 6% 买卖点差（买入略高于中间价，卖出略低于中间价，杜绝原地刷钱）
+    const hasLin = (state.crew && state.crew.includes('lin')) || state.protagonist === 'lin';
+    const buySpread  = hasLin ? 1.01 : 1.04; // 林清婉省下进货税
+    const sellSpread = hasLin ? 0.99 : 0.95; // 林清婉提高出货议价（但仍严格 < buySpread，绝不出现同港套利！）
+    const buyPrice  = Math.max(12, Math.round(mid * buySpread));
+    const sellPrice = Math.max(10, Math.min(buyPrice - 1, Math.round(mid * sellSpread)));
+    return { mid, buyPrice, sellPrice, isBoom };
+  }
+
+  function getCargoValuation() {
+    let val = 0, cost = 0;
+    Object.entries(state.cargo).forEach(([gid, c]) => {
+      if (c && c.qty > 0) {
+        const refPort = currentPort ? currentPort.id : (selectedPort ? selectedPort.id : 'lisbon');
+        const q = getPortQuote(refPort, gid);
+        val += c.qty * q.sellPrice;
+        cost += c.qty * c.avgCost;
+      }
+    });
+    return { val: Math.round(val), cost: Math.round(cost), pnl: Math.round(val - cost) };
+  }
+
   function renderMarketTab(body) {
     const pMarket = state.market[currentPort.id];
     const spec = getShipSpec();
     const free = spec.cargo - getCargoCount();
+    const cv = getCargoValuation();
+    const totalPnlColor = cv.pnl > 0 ? '#8ff5be' : (cv.pnl < 0 ? '#ff9682' : '#d8c5a0');
+    const totalPnlSign = cv.pnl > 0 ? '+' : '';
+    const netWorth = state.gold + cv.val;
+    const boomPort = state.boom ? PORTS.find(p => p.id === state.boom.portId) : null;
+    const boomGood = state.boom ? GOODS[state.boom.goodId] : null;
+
     let html = `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:13px;">
-        <div>杜卡特金币：<b style="color:#ffe082;">${state.gold.toLocaleString()}</b> · 剩余舱位：<b style="color:#8fe3e8;">${free}</b> / ${spec.cargo}</div>
-        <button class="wood-btn gold" id="btnSellAll">💰 一键卖出全部货物</button>
+      <div style="background:#291d14; border:1px solid #8a6439; border-radius:5px; padding:10px 12px; margin-bottom:10px; font-size:12px; display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span>💰 现金 <b style="color:#ffe082;">${state.gold.toLocaleString()}</b></span>
+          <span>📦 货舱估值 <b style="color:#96e3f2;">${cv.val.toLocaleString()}</b></span>
+          <span>📈 持仓盈亏 <b style="color:${totalPnlColor};">${totalPnlSign}${cv.pnl.toLocaleString()}</b></span>
+          <span>🏦 净资产 <b style="color:#ffedc0;">${netWorth.toLocaleString()}</b></span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="color:#d6be92;">剩余舱位 <b style="color:#8fe3e8;">${free}</b>/${spec.cargo} · 累计贸易盈利 <b style="color:${(state.totalProfit||0)>=0?'#8ff5be':'#ff9682'};">${(state.totalProfit||0)>=0?'+':''}${(state.totalProfit||0).toLocaleString()}</b></span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="wood-btn sea" id="btnProfitRoutes">📊 暴利航线</button>
+            <button class="wood-btn gold" id="btnSellAll" ${getCargoCount() < 1 ? 'disabled' : ''}>💰 一键卖出 (${totalPnlSign}${cv.pnl})</button>
+          </div>
+        </div>
+        ${boomPort && boomGood ? `<div style="color:#ffd878; font-size:11.5px; border-top:1px dashed #634627; padding-top:5px;">🔥 全球商情快报：【${boomPort.name}】正在高价抢购 ${boomGood.icon}${boomGood.name}（+48% 暴涨！）</div>` : ''}
+        <div id="profitRoutesBox" style="display:none; border-top:1px solid #6b4b28; padding-top:7px; margin-top:2px;"></div>
       </div>
       <div class="trade-grid">
     `;
-    Object.keys(GOODS).forEach(gid => {
+
+    // 排序：优先把玩家持有货物和本港特产/流行暴涨排在最前面，买卖一目了然！
+    const sortedGids = Object.keys(GOODS).sort((a, b) => {
+      const oa = (state.cargo[a] && state.cargo[a].qty > 0) ? 3 : 0;
+      const ob = (state.cargo[b] && state.cargo[b].qty > 0) ? 3 : 0;
+      const sa = currentPort.specialty.includes(a) ? 2 : (currentPort.demand.includes(a) ? 1 : 0);
+      const sb = currentPort.specialty.includes(b) ? 2 : (currentPort.demand.includes(b) ? 1 : 0);
+      return (ob + sb) - (oa + sa);
+    });
+
+    sortedGids.forEach(gid => {
       const g = GOODS[gid], m = pMarket[gid];
-      const hasLin = state.crew && state.crew.includes('lin');
-      const buyP = hasLin ? Math.max(10, Math.round(m.price * 0.92)) : m.price;
-      const sellP = hasLin ? Math.round(m.price * 1.10) : m.price;
+      const q = getPortQuote(currentPort.id, gid);
       const owned = state.cargo[gid] ? state.cargo[gid].qty : 0;
       const avg = state.cargo[gid] ? Math.round(state.cargo[gid].avgCost) : 0;
       const isSpec = currentPort.specialty.includes(gid), isDem = currentPort.demand.includes(gid);
-      const tag = isSpec ? `<span class="pill cheap">特产低价</span>` : (isDem ? `<span class="pill high">热销高价</span>` : `<span class="pill">平价</span>`);
-      const hint = owned > 0 ? `<span>库存 ${m.stock} · <b style="color:${m.price >= avg ? '#95f2c6' : '#ffa08e'};">均${avg}</b></span>` : `<span>库存 ${m.stock}</span>`;
+
+      // 计算买入时的相对基准折扣（帮助判断值不值得买！）
+      const vsBasePct = Math.round(((q.buyPrice - g.base) / g.base) * 100);
+      const buyEval = vsBasePct <= -18
+        ? `<span style="color:#8ff5be;">低估${vsBasePct}%</span>`
+        : (vsBasePct >= 25 ? `<span style="color:#ffa08e;">偏贵+${vsBasePct}%</span>` : `<span style="color:#cbb58d;">基准${vsBasePct>=0?'+':''}${vsBasePct}%</span>`);
+
+      // 计算持有时的单件 & 总预估盈亏（精确到每一杜卡特与收益率%）
+      let pnlBadge = '';
+      if (owned > 0) {
+        const unitPnl = q.sellPrice - avg;
+        const totPnl = unitPnl * owned;
+        const pct = avg > 0 ? Math.round((unitPnl / avg) * 100) : 100;
+        const col = totPnl >= 0 ? '#8ff5be' : '#ff9682';
+        const sgn = totPnl >= 0 ? '+' : '';
+        pnlBadge = `<div style="font-size:11.5px; background:rgba(16,12,8,0.65); padding:3px 6px; border-radius:3px; display:flex; justify-content:space-between; color:${col};">
+          <span>持仓 ${owned} (均成本 ${avg})</span>
+          <b>预估 ${sgn}${totPnl} (${sgn}${pct}%)</b>
+        </div>`;
+      }
+
+      const tag = q.isBoom
+        ? `<span class="pill high" style="border-color:#ffd766; color:#fff2a8;">🔥 暴涨+48%</span>`
+        : (isSpec ? `<span class="pill cheap">特产低价</span>` : (isDem ? `<span class="pill high">热销高价</span>` : `<span class="pill">平价</span>`));
+
       html += `
-        <div class="good-card">
+        <div class="good-card" style="${owned > 0 ? 'border-color:#d8b268;' : ''}">
           <div class="good-top"><span class="good-name">${g.icon} ${g.name}</span>${tag}</div>
-          <div class="good-meta"><span>买<b style="color:#ffe296;">${buyP}</b> / 卖<b style="color:#95f2c6;">${sellP}</b></span><span>持有 <b>${owned}</b></span>${hint}</div>
+          <div class="good-meta">
+            <span>买 <b style="color:#ffe296;">${q.buyPrice}</b> · 卖 <b style="color:#95f2c6;">${q.sellPrice}</b></span>
+            <span>库存 ${m.stock} · ${buyEval}</span>
+          </div>
+          ${pnlBadge}
           <div class="good-actions">
-            <button class="wood-btn" data-buy="${gid}" data-qty="1" ${m.stock < 1 || free < 1 || state.gold < buyP ? 'disabled' : ''}>买1</button>
-            <button class="wood-btn" data-buy="${gid}" data-qty="10" ${m.stock < 1 || free < 1 || state.gold < buyP ? 'disabled' : ''}>买10</button>
-            <button class="wood-btn sea" data-sell="${gid}" ${owned < 1 ? 'disabled' : ''}>全卖</button>
+            <button class="wood-btn" data-buy="${gid}" data-qty="1" ${m.stock < 1 || free < 1 || state.gold < q.buyPrice ? 'disabled' : ''}>买1</button>
+            <button class="wood-btn" data-buy="${gid}" data-qty="10" ${m.stock < 1 || free < 1 || state.gold < q.buyPrice ? 'disabled' : ''}>买10</button>
+            <button class="wood-btn sea" data-sell="${gid}" ${owned < 1 ? 'disabled' : ''}>${owned > 0 ? '全卖' : '无持仓'}</button>
           </div>
         </div>
       `;
@@ -2274,44 +2461,93 @@
     html += `</div>`;
     body.innerHTML = html;
 
+    body.querySelector('#btnProfitRoutes').onclick = () => {
+      const box = body.querySelector('#profitRoutesBox');
+      if (box.style.display === 'block') { box.style.display = 'none'; return; }
+      const opps = [];
+      Object.keys(GOODS).forEach(gid => {
+        if ((pMarket[gid]?.stock || 0) < 1) return;
+        const buyQ = getPortQuote(currentPort.id, gid);
+        PORTS.forEach(dest => {
+          if (dest.id === currentPort.id) return;
+          const sellQ = getPortQuote(dest.id, gid);
+          const diff = sellQ.sellPrice - buyQ.buyPrice;
+          if (diff > 18) {
+            opps.push({ gid, dest, buyP: buyQ.buyPrice, sellP: sellQ.sellPrice, diff, pct: Math.round((diff / buyQ.buyPrice) * 100) });
+          }
+        });
+      });
+      opps.sort((a, b) => b.pct - a.pct);
+      const top3 = opps.slice(0, 3);
+      box.innerHTML = `<div style="font-size:11.5px; color:#f2cf88; font-weight:700; margin-bottom:5px;">📊 从【${currentPort.name}】出发最暴利航线推荐：</div>` +
+        (top3.length ? top3.map(o => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:4px 6px; background:#1c130c; border:1px solid #5c3f21; border-radius:3px; margin-bottom:4px; font-size:11.5px;">
+            <span>${GOODS[o.gid].icon}<b>${GOODS[o.gid].name}</b> (买${o.buyP}) → <b>${o.dest.name}</b> (卖${o.sellP}) <b style="color:#8ff5be; white-space:nowrap;">+${o.diff}/件 (+${o.pct}%)</b></span>
+            <button class="wood-btn sea" data-navdest="${o.dest.id}" style="padding:3px 8px; font-size:11px; min-height:28px;">航向</button>
+          </div>
+        `).join('') : '<div style="color:#b8a07a;">暂无明显跨港差价。</div>');
+      box.querySelectorAll('[data-navdest]').forEach(b => {
+        b.onclick = () => {
+          const dp = PORTS.find(p => p.id === b.dataset.navdest);
+          if (dp) { closePort(); selectedPort = dp; planSeaRouteToPort(dp); }
+        };
+      });
+      box.style.display = 'block';
+    };
+
     body.querySelector('#btnSellAll').onclick = () => {
-      let total = 0;
+      let totalRev = 0, totalCost = 0;
       Object.keys(state.cargo).forEach(gid => {
         const c = state.cargo[gid];
-        if (c && c.qty > 0) { total += c.qty * ((state.crew && state.crew.includes('lin')) ? Math.round(pMarket[gid].price * 1.10) : pMarket[gid].price); pMarket[gid].stock += c.qty; delete state.cargo[gid]; }
+        if (c && c.qty > 0) {
+          const q = getPortQuote(currentPort.id, gid);
+          totalRev += c.qty * q.sellPrice;
+          totalCost += c.qty * c.avgCost;
+          pMarket[gid].stock += c.qty;
+          delete state.cargo[gid];
+        }
       });
-      if (total > 0) {
-        state.gold += total; MusicEngine.sfxCoin();
-        addLog(`在${currentPort.name}售出全部货物，收入 ${total.toLocaleString()} 金币！`, 'gold');
-        renderMarketTab(body); updateSidePanel();
+      if (totalRev > 0) {
+        const profit = Math.round(totalRev - totalCost);
+        state.gold += totalRev;
+        state.totalProfit = (state.totalProfit || 0) + profit;
+        MusicEngine.sfxCoin();
+        addLog(`在${currentPort.name}清仓卖出，回收 ${totalRev.toLocaleString()} 金（净盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金）！`, profit >= 0 ? 'gold' : 'rose');
+        renderMarketTab(body); updateSidePanel(); saveGame();
       }
     };
+
     body.querySelectorAll('[data-buy]').forEach(btn => {
       btn.onclick = () => {
         const gid = btn.dataset.buy, req = Number(btn.dataset.qty), m = pMarket[gid];
-        const hasLinB = state.crew && state.crew.includes('lin');
-        const buyPrice = hasLinB ? Math.max(10, Math.round(m.price * 0.92)) : m.price;
-        const qty = Math.min(req, m.stock, spec.cargo - getCargoCount(), Math.floor(state.gold / buyPrice));
+        const q = getPortQuote(currentPort.id, gid);
+        const qty = Math.min(req, m.stock, spec.cargo - getCargoCount(), Math.floor(state.gold / q.buyPrice));
         if (qty <= 0) return;
-        state.gold -= qty * buyPrice; m.stock -= qty;
+        state.gold -= qty * q.buyPrice; m.stock -= qty;
         if (!state.cargo[gid]) state.cargo[gid] = { qty: 0, avgCost: 0 };
         const prev = state.cargo[gid];
-        prev.avgCost = (prev.avgCost * prev.qty + buyPrice * qty) / (prev.qty + qty);
+        prev.avgCost = (prev.avgCost * prev.qty + q.buyPrice * qty) / (prev.qty + qty);
         prev.qty += qty;
         MusicEngine.sfxCoin();
-        addLog(`在${currentPort.name}购入 ${GOODS[gid].name} ×${qty}，花费 ${(qty * buyPrice).toLocaleString()} 金币。`, 'teal');
+        addLog(`购入 ${GOODS[gid].name} ×${qty}（单价 ${q.buyPrice}，花费 ${(qty * q.buyPrice).toLocaleString()} 金）。`, 'teal');
         renderMarketTab(body); updateSidePanel(); saveGame();
       };
     });
+
     body.querySelectorAll('[data-sell]').forEach(btn => {
       btn.onclick = () => {
         const gid = btn.dataset.sell, c = state.cargo[gid];
         if (!c || c.qty <= 0) return;
-        const hasLinS = state.crew && state.crew.includes('lin');
-        const rev = c.qty * (hasLinS ? Math.round(pMarket[gid].price * 1.10) : pMarket[gid].price);
-        state.gold += rev; pMarket[gid].stock += c.qty; delete state.cargo[gid];
-        MusicEngine.sfxCoin(); addLog(`卖出 ${GOODS[gid].name}，获得 ${rev.toLocaleString()} 金币。`, 'gold');
-        renderMarketTab(body); updateSidePanel();
+        const q = getPortQuote(currentPort.id, gid);
+        const rev = c.qty * q.sellPrice;
+        const profit = Math.round(rev - c.qty * c.avgCost);
+        state.gold += rev;
+        state.totalProfit = (state.totalProfit || 0) + profit;
+        pMarket[gid].stock += c.qty;
+        delete state.cargo[gid];
+        MusicEngine.sfxCoin();
+        addLog(`卖出 ${GOODS[gid].name}，收入 ${rev.toLocaleString()} 金（盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金）！`, profit >= 0 ? 'gold' : 'rose');
+        renderMarketTab(body); updateSidePanel(); saveGame();
       };
     });
   }
@@ -2443,6 +2679,12 @@
   }
 
   function fluctuateMarkets() {
+    if (Math.random() < 0.35) {
+      const rp = PORTS[Math.floor(Math.random() * PORTS.length)];
+      const rg = rp.demand[Math.floor(Math.random() * rp.demand.length)] || 'porcelain';
+      state.boom = { portId: rp.id, goodId: rg };
+      addLog(`🔥 商情快报：【${rp.name}】正在高价抢购 ${GOODS[rg].icon}${GOODS[rg].name}（+48%）！`, 'gold');
+    }
     PORTS.forEach(p => {
       Object.keys(GOODS).forEach(gid => {
         const m = state.market[p.id][gid];
@@ -2481,7 +2723,8 @@
       return;
     }
     state.discoveries.push(disc.id);
-    state.gold += disc.reward; state.fame += disc.fame;
+    const discGold = Math.round(disc.reward * (state.protagonist === 'alfonso' ? 1.3 : 1.0));
+    state.gold += discGold; state.fame += disc.fame;
     MusicEngine.sfxDiscovery();
     addLog(`✨ 伟大发现！【${disc.name}】赏金 +${disc.reward} 金币！`, 'gold');
     showEventModal({
@@ -2660,10 +2903,17 @@
       btnEl.style.display = 'none';
     } else if (step === 0) {
       titleEl.textContent = '✨ ' + STORY_CHAPTERS[0].title;
-      descEl.textContent = '在里斯本港开启你的大航海物语。';
-      btnEl.style.display = 'block';
-      btnEl.textContent = '📖 触发序章剧情';
-      btnEl.onclick = () => checkAndTriggerStory('lisbon');
+      if (state.protagonist && state.protagonist !== 'alfonso') {
+        descEl.textContent = '自由经商积累资金，或扬帆前往【里斯本港】开启黄金星盘主线。';
+        btnEl.style.display = 'block';
+        btnEl.textContent = '🧭 航向 里斯本港';
+        btnEl.onclick = () => { const lp = PORTS[0]; selectedPort = lp; planSeaRouteToPort(lp); };
+      } else {
+        descEl.textContent = '在里斯本港开启你的大航海物语。';
+        btnEl.style.display = 'block';
+        btnEl.textContent = '📖 触发序章剧情';
+        btnEl.onclick = () => checkAndTriggerStory('lisbon');
+      }
     } else {
       const targetPortId = prevChap.nextPort;
       const targetPort = PORTS.find(p => p.id === targetPortId);
@@ -2843,7 +3093,7 @@
     const spec = getShipSpec();
     if (win) {
       const mult = boarded ? 1.65 : 1.0;
-      const goldGain = Math.round(battle.enemy.reward * mult);
+      const goldGain = Math.round(battle.enemy.reward * mult * ((state.protagonist === 'barbossa' || battle.hasBarb) ? 1.25 : 1.0));
       const fameGain = Math.round(battle.enemy.fame * mult);
       state.gold += goldGain;
       state.fame += fameGain;
@@ -2853,7 +3103,9 @@
       const lootQty = Math.min(free, boarded ? 8 : 4);
       if (lootQty > 0) {
         if (!state.cargo[lootGid]) state.cargo[lootGid] = { qty: 0, avgCost: 0 };
-        state.cargo[lootGid].qty += lootQty;
+        const prevL = state.cargo[lootGid];
+        prevL.avgCost = (prevL.avgCost * prevL.qty) / (prevL.qty + lootQty);
+        prevL.qty += lootQty;
       }
       MusicEngine.sfxDiscovery();
       const lootMsg = lootQty > 0 ? `并缴获 ${GOODS[lootGid].icon}${GOODS[lootGid].name} ×${lootQty}！` : '';
@@ -3234,14 +3486,14 @@
       state.ship.angle = Math.atan2(iy, ix);
       const windBonus = 1 + Math.cos(state.ship.angle - state.windAngle) * state.windPower * 0.25;
       const claudiaBonus = (state.crew && state.crew.includes('claudia')) ? 1.15 : 1.0;
-      const speed = 34 * getShipSpec().speed * claudiaBonus * windBonus * (state.supply > 0 ? 1 : 0.45);
+      const speed = 34 * getShipSpec().speed * claudiaBonus * windBonus * sailSpeedMult * (state.supply > 0 ? 1 : 0.45);
       state.ship.speedKnots = speed / 3.4;
 
       const nx = state.ship.x + ix * speed * dt;
       const ny = state.ship.y + iy * speed * dt;
       if (isWaterMap(nx, state.ship.y)) state.ship.x = nx;
       if (isWaterMap(state.ship.x, ny)) state.ship.y = ny;
-      state.supply = Math.max(0, state.supply - dt * 0.42);
+      state.supply = Math.max(0, state.supply - dt * 0.36 * Math.sqrt(sailSpeedMult));
 
       state.eventCooldown -= dt;
       if (state.eventCooldown <= 0 && !nearbyTarget) {
@@ -3285,8 +3537,10 @@
     document.getElementById('btnTitleAudio').textContent = on ? '🔊 音乐' : '🔇 音乐';
   }
 
-  function enterGame(useSaved) {
-    state = (useSaved && saved) ? saved : createInitialState();
+  function enterGame(useSaved, heroId = 'alfonso') {
+    state = (useSaved && saved) ? saved : createInitialState(heroId);
+    const startPortObj = PORTS.find(p => p.id === (CHARACTERS[state.protagonist]?.startPort || 'lisbon')) || PORTS[0];
+    selectedPort = startPortObj;
     // 兼容旧存档：补齐新增的全球港口与新特产行情，以及校准坐标
     if (!state.market) state.market = {};
     PORTS.forEach(p => {
@@ -3309,10 +3563,55 @@
     cam.x = state.ship.x; cam.y = state.ship.y; cam.zoom = 2.6; cam.follow = true;
     syncAudioBtns(MusicEngine.start());
     renderLogs(); checkNearby(); updateSidePanel(); saveGame();
-    if ((state.storyStep || 0) === 0) setTimeout(() => checkAndTriggerStory('lisbon'), 380);
+    if ((state.storyStep || 0) === 0) {
+      if (!state.protagonist || state.protagonist === 'alfonso') {
+        setTimeout(() => checkAndTriggerStory('lisbon'), 380);
+      } else {
+        const hero = CHARACTERS[state.protagonist];
+        setTimeout(() => {
+          playDialogueSequence({
+            chapterTitle: `序章 · ${hero.name}的起航`,
+            lines: [
+              { who: state.protagonist, text: hero.introLine },
+              { who: state.protagonist, text: '听说在葡萄牙的【里斯本港】流传着“黄金星盘”的传说——无论是先就近经商致富，还是扬帆西去里斯本开启主线，七大洲的航路都在我们脚下！' }
+            ]
+          });
+        }, 380);
+      }
+    }
   }
 
-  document.getElementById('btnStartNew').onclick = () => enterGame(false);
+  let pickedHeroId = 'alfonso';
+  function openCharSelect() {
+    const grid = document.getElementById('charPickGrid');
+    grid.innerHTML = Object.values(CHARACTERS).map(c => {
+      const sp = PORTS.find(p => p.id === c.startPort) || PORTS[0];
+      return `
+        <div class="char-pick-item ${pickedHeroId === c.id ? 'selected' : ''}" data-hero="${c.id}">
+          <img src="${ART[c.art]}" alt="${c.name}" />
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:15px; font-weight:800; color:#ffefc4;">${c.name}</div>
+            <div style="font-size:11.5px; color:#d8b882; margin:2px 0;">${c.role}</div>
+            <div style="font-size:11.5px; color:#95f2c6; margin:3px 0; font-weight:600;">✦ ${c.bonus}</div>
+            <div style="font-size:11px; color:#e6d6b5;">母港：<b>${sp.name}</b> · 初始资金：<b style="color:#ffe082;">${(c.startGold||1600).toLocaleString()} 金</b></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    grid.querySelectorAll('.char-pick-item').forEach(el => {
+      el.onclick = () => {
+        pickedHeroId = el.dataset.hero;
+        grid.querySelectorAll('.char-pick-item').forEach(x => x.classList.toggle('selected', x.dataset.hero === pickedHeroId));
+      };
+    });
+    document.getElementById('charSelectModal').classList.add('open');
+  }
+  document.getElementById('btnStartNew').onclick = openCharSelect;
+  document.getElementById('btnCloseCharSelect').onclick = () => document.getElementById('charSelectModal').classList.remove('open');
+  document.getElementById('btnConfirmChar').onclick = () => {
+    document.getElementById('charSelectModal').classList.remove('open');
+    enterGame(false, pickedHeroId);
+  };
   document.getElementById('btnContinue').onclick = () => enterGame(true);
   document.getElementById('btnTitleAudio').onclick = () => syncAudioBtns(MusicEngine.toggle());
   document.getElementById('btnAudio').onclick = () => syncAudioBtns(MusicEngine.toggle());
@@ -3353,6 +3652,11 @@
   document.getElementById('btnCenterShip').onclick = () => { cam.follow = true; cam.zoom = 2.6; };
   document.getElementById('btnZoomIn').onclick = () => { cam.zoom = Math.min(4.8, cam.zoom * 1.28); updateSidePanel(); };
   document.getElementById('btnZoomOut').onclick = () => { cam.zoom = Math.max(0.15, cam.zoom * 0.78); updateSidePanel(); };
+  document.getElementById('btnSpeedMult').onclick = () => {
+    sailSpeedMult = sailSpeedMult === 1 ? 2 : (sailSpeedMult === 2 ? 4 : 1);
+    document.getElementById('btnSpeedMult').textContent = `⚡ ${sailSpeedMult}x`;
+    addLog(`航速倍率已切换为 ${sailSpeedMult}x。`, 'teal');
+  };
   document.getElementById('btnZoomWorld').onclick = () => { cam.follow = false; cam.x = MAP_W * 0.50; cam.y = MAP_H * 0.48; cam.zoom = Math.max(0.155, Math.min(0.62, (mapCanvas.getBoundingClientRect().width - 12) / MAP_W)); updateSidePanel(); };
 
   // 右侧面板按钮
