@@ -2082,14 +2082,18 @@
     body.querySelectorAll('[data-buy]').forEach(btn => {
       btn.onclick = () => {
         const gid = btn.dataset.buy, req = Number(btn.dataset.qty), m = pMarket[gid];
-        const qty = Math.min(req, m.stock, spec.cargo - getCargoCount(), Math.floor(state.gold / buyP));
+        const hasLinB = state.crew && state.crew.includes('lin');
+        const buyPrice = hasLinB ? Math.max(10, Math.round(m.price * 0.92)) : m.price;
+        const qty = Math.min(req, m.stock, spec.cargo - getCargoCount(), Math.floor(state.gold / buyPrice));
         if (qty <= 0) return;
-        state.gold -= qty * buyP; m.stock -= qty;
+        state.gold -= qty * buyPrice; m.stock -= qty;
         if (!state.cargo[gid]) state.cargo[gid] = { qty: 0, avgCost: 0 };
         const prev = state.cargo[gid];
-        prev.avgCost = (prev.avgCost * prev.qty + buyP * qty) / (prev.qty + qty);
+        prev.avgCost = (prev.avgCost * prev.qty + buyPrice * qty) / (prev.qty + qty);
         prev.qty += qty;
-        MusicEngine.sfxCoin(); renderMarketTab(body); updateSidePanel();
+        MusicEngine.sfxCoin();
+        addLog(`在${currentPort.name}购入 ${GOODS[gid].name} ×${qty}，花费 ${(qty * buyPrice).toLocaleString()} 金币。`, 'teal');
+        renderMarketTab(body); updateSidePanel(); saveGame();
       };
     });
     body.querySelectorAll('[data-sell]').forEach(btn => {
@@ -2730,6 +2734,21 @@
 
   function enterGame(useSaved) {
     state = (useSaved && saved) ? saved : createInitialState();
+    // 兼容旧存档：补齐新增的全球港口与新特产行情，以及校准坐标
+    if (!state.market) state.market = {};
+    PORTS.forEach(p => {
+      if (!state.market[p.id]) state.market[p.id] = {};
+      Object.keys(GOODS).forEach(gid => {
+        if (!state.market[p.id][gid]) {
+          const mult = p.specialty.includes(gid) ? (0.60 + Math.random() * 0.14) : (p.demand.includes(gid) ? (1.42 + Math.random() * 0.28) : (0.90 + Math.random() * 0.24));
+          state.market[p.id][gid] = {
+            price: Math.round(GOODS[gid].base * mult),
+            stock: p.specialty.includes(gid) ? 32 + Math.floor(Math.random() * 18) : 6 + Math.floor(Math.random() * 10)
+          };
+        }
+      });
+    });
+    if (!state.crew) state.crew = ['alfonso'];
     state.started = true;
     document.getElementById('titleScreen').style.display = 'none';
     document.getElementById('gameShell').classList.add('visible');
