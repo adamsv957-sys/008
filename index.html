@@ -1963,14 +1963,29 @@
     let currentPlaying = null;
     let sfxCtx = null;
 
-    const tracks = {
-      sea: new Audio('audio/sea_theme.mp3'),
-      port: new Audio('audio/port_theme.mp3')
+    const TRACK_META = {
+      sea:       { src: 'audio/sea_theme.mp3',       title: '蔚蓝星海圆舞曲 · 远洋航路' },
+      europe:    { src: 'audio/port_europe.mp3',     title: '里斯本夕阳法朵 · 西欧港湾' },
+      venice:    { src: 'audio/port_venice.mp3',     title: '威尼斯贡多拉船歌 · 运河水城' },
+      ming:      { src: 'audio/port_ming.mp3',       title: '刺桐丝竹雅乐 · 大明东亚' },
+      oriental:  { src: 'audio/port_oriental.mp3',   title: '伊斯坦布尔香料市集 · 异域风情' },
+      athens:    { src: 'audio/port_athens.mp3',     title: '爱琴海蓝顶民谣 · 古典地中海' },
+      caribbean: { src: 'audio/port_caribbean.mp3',  title: '哈瓦那海风钢鼓 · 加勒比热浪' },
+      battle:    { src: 'audio/battle_theme.mp3',    title: '怒海炮火进行曲 · 舰队海战' },
+      port:      { src: 'audio/port_europe.mp3',     title: '里斯本夕阳法朵 · 西欧港湾' }
     };
-    tracks.sea.loop = true;
-    tracks.port.loop = true;
-    tracks.sea.preload = 'auto';
-    tracks.port.preload = 'auto';
+    const tracks = {};
+
+    function getAudio(key) {
+      const k = TRACK_META[key] ? key : 'sea';
+      if (!tracks[k]) {
+        const a = new Audio(TRACK_META[k].src);
+        a.loop = true;
+        a.preload = 'auto';
+        tracks[k] = a;
+      }
+      return tracks[k];
+    }
 
     function stopAll() {
       Object.values(tracks).forEach(a => {
@@ -1981,18 +1996,19 @@
 
     function playTrack(targetMode) {
       if (!enabled) return;
-      if (currentPlaying === targetMode && !tracks[targetMode].paused) return;
+      const k = TRACK_META[targetMode] ? targetMode : 'sea';
+      const active = getAudio(k);
+      if (currentPlaying === k && !active.paused) return;
       // 严格互斥：先立刻暂停所有其他轨道，杜绝 iOS/Android 任何叠音干扰！
-      Object.entries(tracks).forEach(([k, a]) => {
-        if (k !== targetMode) {
-          try { a.pause(); } catch (e) {}
+      Object.entries(tracks).forEach(([tk, a]) => {
+        if (tk !== k) {
+          try { a.pause(); a.currentTime = 0; } catch (e) {}
         }
       });
-      const active = tracks[targetMode];
-      try { active.volume = 0.65; } catch (e) {}
+      try { active.volume = 0.68; } catch (e) {}
       const p = active.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
-      currentPlaying = targetMode;
+      currentPlaying = k;
     }
 
     function playTone(freq, dur, vol = 0.05, delay = 0) {
@@ -2037,8 +2053,11 @@
         return this.start();
       },
       setMode(m) {
-        mode = m;
+        mode = TRACK_META[m] ? m : 'sea';
         if (enabled) playTrack(mode);
+      },
+      getTitle(m) {
+        return (TRACK_META[m || mode] || TRACK_META.sea).title;
       },
       sfxCoin() { playTone(659.25, 0.2, 0.06); playTone(987.77, 0.3, 0.05, 0.07); },
       sfxDiscovery() { [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(f, 0.55, 0.06, i * 0.08)); },
@@ -2881,13 +2900,13 @@
     currentPort = port;
     selectedPort = port;
     state.ship.route = [];
-    MusicEngine.setMode('port');
     if (!state.visitedPorts.includes(port.id)) {
       state.visitedPorts.push(port.id);
       state.fame += 40;
       addLog(`首次抵达【${port.name}】，名声 +40！`, 'gold');
     }
     const tKey = getTownMapKey(port);
+    MusicEngine.setMode(tKey);
     const layout = TOWN_LAYOUTS[tKey] || TOWN_LAYOUTS.europe;
     const natKey = getPortNationKey(port);
 
@@ -2896,7 +2915,7 @@
       { name: '港口商贩', shirt: '#d97b38', hat: '#f0d599', chat: `“欢迎来到${port.name}！这里的${GOODS[port.specialty[0]].name}品质全海域数一数二！”` },
       { name: '老水手',   shirt: '#3973a8', hat: '#c94335', chat: `“听说最近全球商情波动很大，去交易所点『暴利航线』能一眼看穿发财路子！”` },
       { name: `${natKey}卫兵`, shirt: '#5e6c82', hat: '#d6b46c', chat: `“这里是${natKey}管辖的良港。若想提升爵位与繁荣度，去总督府投资最划算！”` },
-      { name: '吟游诗人', shirt: '#8f4a7a', hat: '#f2c978', chat: `“听着海风与鲁特琴，每一座港湾都藏着属于航海家的浪漫传奇啊……”` },
+      { name: '吟游诗人', shirt: '#8f4a7a', hat: '#f2c978', chat: `“听着海风与当地乐声，每一座港湾都藏着属于航海家的浪漫传奇啊……”` },
       { name: '情报贩子', shirt: '#3a6e54', hat: '#2b241d', chat: `“嘘……想发横财？海上挂起骷髅黑旗就能劫掠各国商船，不过小心被总督通缉哦！”` }
     ];
     const npcs = npcRoles.map((r, idx) => ({
@@ -2919,7 +2938,7 @@
     };
 
     document.getElementById('townNameTxt').textContent = `${port.name} · ${NATION_FLAGS[natKey]} ${natKey}`;
-    document.getElementById('townSubTxt').textContent = `${port.desc}`;
+    document.getElementById('townSubTxt').textContent = `🎵 ${MusicEngine.getTitle(tKey)}`;
     document.getElementById('townNpcBubble').style.display = 'none';
     document.getElementById('townOverlay').classList.add('open');
     resizeTownCanvas();
@@ -3759,6 +3778,7 @@
       `我方火力：${battle.playerGuns}门${hasBarb ? '(巴博萨+15)' : ''} · 敌方：${tmpl.guns}门${hasClau ? ' · 克劳迪娅闪避+' : ''}`;
     document.getElementById('btLog').textContent = `🏴‍☠️ 遭遇【${tmpl.name}】！海风呼啸，炮手已就位，请下达指令！`;
     document.getElementById('battleModal').classList.add('open');
+    MusicEngine.setMode('battle');
     updateBattleUI();
   }
 
@@ -4092,6 +4112,7 @@
     document.getElementById('btBtnFlee').textContent = '⛵ 顺风撤离';
     battle = null;
     document.getElementById('battleModal').classList.remove('open');
+    MusicEngine.setMode('sea');
     updateSidePanel(); saveGame();
   };
 
