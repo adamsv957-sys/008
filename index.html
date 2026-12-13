@@ -2135,80 +2135,129 @@
     return { txt: '通缉仇敌 (+25%重税)', col: '#ff8573' };
   }
 
-  // 4 位主角电影级跌宕起伏、感人又有趣的专属多章互动剧情（含 4 幕 32-bit 剧情 CG + 分支选项奖励！）
+  // 4 位主角电影级 7 章史诗长篇剧本（共 28 章！跌宕起伏、笑中带泪、全章配 32-bit 剧情 CG 与互动分支抉择！）
   const PROTAGONIST_STORIES = {
     alfonso: [
       {
         idx: 0, title: '阿方索篇 ① · 暴雨夜的残破星盘', triggerPort: 'lisbon', nextPort: 'seville', cg: 'cg_storm_oath',
-        objective: '前往【塞维利亚港】，探访黄金塔下曾与父亲并肩作战的老炮手。', joinChar: 'claudia', rewardGold: 320, rewardFame: 70,
+        objective: '前往【塞维利亚港】，探访黄金塔下曾与父亲并肩作战的老炮手。', joinChar: 'claudia', rewardGold: 360, rewardFame: 70,
         lines: [
-          { who: 'alfonso', text: '三年前那个雷暴之夜，父亲的旗舰消失在好望角黑雾里，海浪只冲回这半枚刻满奇异星文的古黄铜星盘……' },
-          { who: 'alfonso', text: '“阿方索，真正的航路不在王室的羊皮纸上，而在星辰坠海的地方。”——爸，我今天终于攒够钱买下第一艘船了！' },
-          { who: 'claudia', text: '慢着！前面那位一脸悲壮、差点踩进鱼篓里的葡萄牙小哥，你手里拿的……是美第奇失窃百年的【黄金星盘】？！' },
-          { who: 'alfonso', text: '咳！我才没踩进鱼篓！而且这是我父亲留给我的遗物，才不是偷的！' },
-          { who: 'claudia', text: '噗嗤——别炸毛啦。你看我胸前的蓝宝石星坠，和你的星盘严丝合缝呢。我叫克劳迪娅，被威尼斯债主追得没地方去，不如收我当大副，我帮你找父亲，你管我饭，成交？',
+          { who: 'alfonso', text: '三年前那个雷暴之夜，父亲的旗舰消失在好望角黑雾里，滔天巨浪只冲回这半枚刻满奇异星文的古黄铜星盘……' },
+          { who: 'alfonso', text: '母亲临终前拉着我的手说：“阿方索，别恨大海，你父亲留下的光，还在海平线那头亮着。”——爸，今天我终于攒够钱买下第一艘船了！' },
+          { who: 'claudia', text: '慢着！前面那位一脸悲壮、差点踩进咸鱼篓里的葡萄牙小哥！你手里拿的……是美第奇家族失窃百年的【黄金星盘】？！' },
+          { who: 'alfonso', text: '咳！我才没踩进鱼篓！而且这是我父亲用命留给我的遗物，才不是偷的！' },
+          { who: 'claudia', text: '（凑近端详，忽然轻声叹气）……对不起，上面还有干涸的盐霜和刀痕。你看我胸前的蓝宝石星坠，和你的星盘严丝合缝。' },
+          { who: 'claudia', text: '我叫克劳迪娅，为了逃婚从威尼斯溜出来。收我当大副吧——我替你测星找父亲，你管我饭，咱们做七海最棒的搭档，成交？',
             choices: [
-              { label: '⛵ 成交！但你得负责把全船航速提上去！', gold: 120, reply: '哈哈爽快！有本小姐测星领航，顺风航速直接 +15%！还顺手把私房钱 120 金充公当伙食费啦！' },
-              { label: '🍷 先去酒馆喝一杯，再谈怎么分宝藏！', fame: 30, reply: '哟，挺懂浪漫嘛阿方索船长！名声 +30！走，下一站【塞维利亚港】，听说你父亲的旧友就在那儿！' }
+              { label: '⛵ 成交！从今天起我们一起追寻父亲的星光！', fame: 40, reply: '克劳迪娅眼睛弯成月牙：“说好了不许反悔哦！有本小姐测星领航，顺风航速直接 +15%！名声 +40！”' },
+              { label: '💰 管饭可以，但你得把私房钱拿出来当启动资金！', gold: 160, reply: '克劳迪娅鼓起腮帮：“哼，精明的小船长！呐，160 金充公！下一站【塞维利亚港】！”' }
             ]
           }
         ]
       },
       {
-        idx: 1, title: '阿方索篇 ② · 酒馆大闹与红头巾炮神', triggerPort: 'seville', nextPort: 'venice', cg: 'cg_tavern_banquet',
-        objective: '穿越直布罗陀海峡前往【威尼斯港】，寻找百年星图古卷与东方来客。', joinChar: 'barbossa', rewardGold: 560, rewardFame: 100,
+        idx: 1, title: '阿方索篇 ② · 黄金塔酒馆与挡炮的誓言', triggerPort: 'seville', nextPort: 'venice', cg: 'cg_tavern_banquet',
+        objective: '穿越直布罗陀海峡前往【威尼斯港】，寻找百年星图古卷与东方来客。', joinChar: 'barbossa', rewardGold: 580, rewardFame: 100,
         lines: [
-          { who: 'barbossa', text: '（砰！酒杯重重砸在桌上）谁？！谁他娘的敢把老子珍藏的朗姆酒换成柠檬水？！' },
-          { who: 'claudia', text: '嘘，阿方索，那就是传说中单枪匹马炮轰过七艘海盗船的巴博萨……呃，他好像喝醉了正把酒馆老板当海盗抓。' },
-          { who: 'alfonso', text: '巴博萨前辈！您认得这半枚黄铜星盘吗？我是老瓦尔加斯船长的儿子阿方索！' },
-          { who: 'barbossa', text: '（瞬间酒醒，眼眶微红）……老瓦尔加斯的儿子？臭小子，当年要不是你爹在风暴里替我挡了那一炮，老子早喂鲨鱼了！' },
-          { who: 'barbossa', text: '下半枚星盘的秘密藏在【威尼斯港】！海上恶狼多得很，以后我巴博萨就住你船上了——不过每天必须管够朗姆酒！',
+          { who: 'barbossa', text: '（砰！木酒杯重重砸在桌上）谁？！谁他娘的敢把老子珍藏的牙买加朗姆酒换成柠檬水？！' },
+          { who: 'claudia', text: '嘘，阿方索，那就是传说中单枪匹马炮轰过七艘海盗船的红头巾炮神巴博萨……呃，他好像喝醉了正把扫地大叔当海盗抓。' },
+          { who: 'alfonso', text: '巴博萨前辈！请看看这半枚黄铜星盘——我是老瓦尔加斯船长的儿子，阿方索！' },
+          { who: 'barbossa', text: '（酒意瞬间散尽，粗糙的大手微微发抖）……老瓦尔加斯的儿子？你都长这么高了……' },
+          { who: 'barbossa', text: '（压低声音，眼眶通红）臭小子，你爹不是莽夫。当年黑帆舰队围攻商船队，是他故意挂起灯火把敌人引向风暴，临别前把最后一只救生艇让给了我……' },
+          { who: 'barbossa', text: '下半枚星盘的秘密藏在【威尼斯港】！以后我巴博萨就住你船上了——谁敢动老瓦尔加斯的儿子一根汗毛，老子轰他上天！',
             choices: [
-              { label: '🍺 朗姆酒管够！全舰火炮就交给前辈了！', fame: 40, reply: '哈哈哈痛快！有我巴博萨在，炮战火力直接 +15 门！谁敢惹老瓦尔加斯的儿子，老子轰他上天！' },
-              { label: '💰 管酒可以，但酒馆砸坏的桌子得你赔！', gold: 200, reply: '切！比你爹还抠门！呐，这 200 金私房钱拿去，咱们启航去威尼斯！' }
+              { label: '🍺 敬父亲与前辈的生死情义！朗姆酒管够！', fame: 50, reply: '巴博萨大笑抹了把眼角：“哈哈哈痛快！有老子在，炮战火力 +15 门！全速驶向威尼斯！”' },
+              { label: '💰 前辈先别激动，酒馆砸坏的桌子谁赔呀？', gold: 220, reply: '巴博萨咧嘴笑：“哈哈跟你爹一样爱操心！这 220 金拿去赔桌子，剩下的买火药！”' }
             ]
           }
         ]
       },
       {
-        idx: 2, title: '阿方索篇 ③ · 万灯映海的东方之约', triggerPort: 'venice', nextPort: 'alexandria', cg: 'cg_ming_lantern',
+        idx: 2, title: '阿方索篇 ③ · 运河万灯与东方知音', triggerPort: 'venice', nextPort: 'alexandria', cg: 'cg_ming_lantern',
         objective: '南下东地中海抵达【亚历山大港】，拼合黄金星盘揭开父亲失踪真相！', joinChar: 'lin', rewardGold: 950, rewardFame: 150,
         lines: [
-          { who: 'claudia', text: '圣马可书库的密档居然被一位东方女子先一步借走了！快看运河码头，她正在放一盏好美的金色天灯！' },
-          { who: 'lin', text: '（轻声叹息）“海内存知己，天涯若比邻”……先父曾言，当年在好望角救起过一位手持黄铜星盘的葡萄牙老船长。' },
-          { who: 'alfonso', text: '什么？！姑娘请留步！您说的是我父亲？！他还活着吗？！' },
-          { who: 'lin', text: '（转身微笑）小女子大明泉州林清婉。令尊当年重伤漂流至东非，被我大明宝船所救，他托我将另一半星盘密匙藏于【亚历山大港】灯塔下，只盼有朝一日与儿子重逢于蔚蓝七海。' },
-          { who: 'alfonso', text: '（眼眶湿润）父亲……真的还活着！清婉姑娘，谢谢你跨越半个地球带来这个消息！',
+          { who: 'claudia', text: '圣马可书库的百年密档居然被一位东方女子先借走了！快看运河码头，她正在夜色里放一盏会发光的金色天灯！' },
+          { who: 'lin', text: '（轻抚天灯低语）“海内存知己，天涯若比邻”……先父曾言，三年前在好望角狂涛中，曾救起一位宁死也不肯松开黄铜星盘的葡萄牙老船长。' },
+          { who: 'alfonso', text: '（猛地冲上前，声音发颤）姑娘请留步！您刚才说……在好望角救起的葡萄牙老船长？！他还活着吗？！' },
+          { who: 'lin', text: '（转身含笑行礼）小女子大明泉州林清婉。令尊当年身受重伤漂流至东非，被我大明宝船救下。他说自己不能连累家人，只把另一半星盘密匙托付于【亚历山大港】古灯塔下。' },
+          { who: 'alfonso', text: '（泪水夺眶而出，紧紧攥住星盘）父亲……原来您真的还在人世！清婉姑娘，谢谢你跨越半个地球带来这束光！',
             choices: [
-              { label: '🏮 一起放一盏天灯，祈愿七海重逢！', fame: 60, reply: '天灯随海风缓缓升空，四人并肩仰望星空。林清婉轻笑：“清婉愿入伙替船队打理商道，咱们同去亚历山大港！”' },
-              { label: '⚓ 立刻扬帆全速奔赴亚历山大！', gold: 300, reply: '林清婉点头：“心急的船长最可爱了，这 300 金作丝路盘缠，即刻启程！”' }
+              { label: '🏮 与清婉共放一盏天灯，祈愿父子七海重逢！', fame: 60, reply: '万盏灯影映在威尼斯运河上。林清婉轻笑：“清婉愿入伙打理商道，陪阿方索船长找回父亲！”' },
+              { label: '⚓ 刻不容缓！立刻扬帆全速奔赴亚历山大！', gold: 320, reply: '林清婉点头：“心急的孝子最动人了。这 320 金作补给盘缠，咱们同去亚历山大港！”' }
             ]
           }
         ]
       },
       {
-        idx: 3, title: '阿方索篇 终章 · 七海拂晓的传奇舰队', triggerPort: 'alexandria', nextPort: 'capetown', cg: 'cg_final_armada',
-        objective: '带着完整黄金星盘远征【好望角港】与七大洲，谱写属于你的传奇！', joinChar: null, rewardGold: 4800, rewardFame: 500,
+        idx: 3, title: '阿方索篇 ④ · 亚历山大灯塔下的半页血书', triggerPort: 'alexandria', nextPort: 'capetown', cg: 'cg_storm_oath',
+        objective: '绕行非洲西岸南下【好望角港】，追寻父亲留下的风暴漂流瓶！', joinChar: null, rewardGold: 1400, rewardFame: 200,
         lines: [
-          { who: 'alfonso', text: '金光闪耀！两半黄金星盘在亚历山大灯塔的黎明中严丝合缝，投射出一整幅贯穿大西洋、好望角、印度洋直到大明泉州的璀璨星图！' },
-          { who: 'barbossa', text: '哈哈哈哈！臭小子，你爹要是看见你如今率领大舰队乘风破浪，肯定比喝了十桶陈年朗姆还骄傲！' },
-          { who: 'claudia', text: '葡萄牙王室与威尼斯议会联合颁布了 4,800 杜卡特皇家重赏！阿方索，不管去哪片海，我们都陪你闯到底！' },
-          { who: 'lin', text: '黎明已至，风帆正满——愿我们的八艘传奇舰队，将东西方的星光连成一片！' }
+          { who: 'claudia', text: '灯塔基石下的暗格打开了！里面是另一半黄金星盘，还有一封被海水浸得发黄的信……' },
+          { who: 'alfonso', text: '（轻声念出信纸上的字迹）“吾儿阿方索：当你读到这封信时，想必已经长成比我更出色的船长。当年我把真正的东方航图藏进了好望角礁湾，若你还记得小时候我教你的木哨声……”' },
+          { who: 'barbossa', text: '（狠狠捶了下石墙）混蛋老瓦尔加斯！一个人扛了三年追杀，连个信都不敢寄回家，就怕把海盗引去里斯本！' },
+          { who: 'lin', text: '令尊的爱深沉如海。如今两半星盘合璧，已标出【好望角港】的秘密航道——阿方索，我们陪你一起南下，把父亲接回家！',
+            choices: [
+              { label: '🧭 无论好望角风浪多大，我一定要带爸爸回家！', fame: 80, reply: '四人把手叠在发光的星盘上：“全舰起锚，目标非洲最南端——好望角港！”' },
+              { label: '💰 先在亚历山大把货舱装满高利香料再远征！', gold: 450, reply: '克劳迪娅竖起大拇指：“有理智的船长才能走得更远！我帮你谈妥了 450 金商队补贴！”' }
+            ]
+          }
+        ]
+      },
+      {
+        idx: 4, title: '阿方索篇 ⑤ · 好望角惊涛与童年木哨', triggerPort: 'capetown', nextPort: 'calicut', cg: 'cg_storm_oath',
+        objective: '横渡辽阔印度洋前往香料之都【卡利卡特港】，打听大明宝船旧讯！', joinChar: null, rewardGold: 2000, rewardFame: 260,
+        lines: [
+          { who: 'barbossa', text: '抓紧船舷！好望角的“咆哮西风带”名不虚传，浪头比主桅杆还高！' },
+          { who: 'claudia', text: '左满舵十五度！风眼里有一座小小的灯塔礁石——阿方索，礁石缝里卡着一只封蜡铜瓶！' },
+          { who: 'alfonso', text: '（跳进齐腰浪花捞起铜瓶，手掌被礁石划破也浑然不觉）……里面是一只雕着海鸥的小木哨！是我七岁生日时，爸爸亲手刻给我的那只！' },
+          { who: 'alfonso', text: '（吹响木哨，清越的哨声竟穿透了雷鸣）纸条上写着：“伤愈后随大明义商东行，已赴印度【卡利卡特港】候风归乡。”' },
+          { who: 'lin', text: '（微笑拭泪）哨声所至，风暴皆散。看，云层裂开了——好望角的彩虹正指引着我们驶向印度洋！',
+            choices: [
+              { label: '🌈 吹响木哨向父亲致意！全速横渡印度洋！', fame: 100, reply: '全船水手齐声欢呼！彩虹映照在白帆上，士气飙升，名声 +100！' },
+              { label: '⛵ 在好望角加固船体、补充淡水再出发！', gold: 500, reply: '巴博萨拍拍船舷：“稳扎稳打！好望角总督还送了 500 金远洋补给奖赏！”' }
+            ]
+          }
+        ]
+      },
+      {
+        idx: 5, title: '阿方索篇 ⑥ · 印度洋月下灯市与旧船重逢', triggerPort: 'calicut', nextPort: 'quanzhou', cg: 'cg_tavern_banquet',
+        objective: '穿越马六甲海峡直抵东方大明【泉州刺桐港】，迎来跨越半个地球的重逢！', joinChar: null, rewardGold: 2800, rewardFame: 320,
+        lines: [
+          { who: 'claudia', text: '卡利卡特的香料夜市好热闹呀！可是满街都是商船，要怎么找老瓦尔加斯船长呢？' },
+          { who: 'barbossa', text: '（突然僵在码头边，指着一艘停泊在月光下的破旧卡拉维尔帆船）……那是“海鸥号”！船首那道被我当年不小心砍出来的剑痕还在！' },
+          { who: 'lin', text: '码头老管事说，那位白发苍苍的葡萄牙老船长半个月前刚搭着大明商船去了我的故乡【泉州刺桐港】——他说要在刺桐花开的地方，看一眼东方最美的港口，再回里斯本。' },
+          { who: 'alfonso', text: '（抚摸着父亲旧船的木栏，露出了三年来最灿烂的笑容）只差最后一程了……爸，这次换儿子乘风破浪来接您回家！',
+            choices: [
+              { label: '🔥 全舰满帆！向着东方大明泉州刺桐港进发！', fame: 120, reply: '巴博萨高举朗姆酒：“干了这杯，咱们去大明把老瓦尔加斯扛回船上！”' },
+              { label: '📦 满载印度胡椒运去大明，给父亲一个大惊喜！', gold: 650, reply: '林清婉笑吟吟：“卡利卡特商会预付了 650 金定金，这趟绝对名利双收！”' }
+            ]
+          }
+        ]
+      },
+      {
+        idx: 6, title: '阿方索篇 终章 · 刺桐花开处的白发重逢', triggerPort: 'quanzhou', nextPort: null, cg: 'cg_final_armada',
+        objective: '阿方索 7 章史诗圆满通关！父子重逢，全七海任你自由驰骋！', joinChar: null, rewardGold: 6800, rewardFame: 700,
+        lines: [
+          { who: 'lin', text: '（指着夕阳与万盏天灯交织的刺桐古渡）阿方索，你看那个坐在石阶上、正用小刀削着木船的白发老人……' },
+          { who: 'alfonso', text: '（深吸一口气，举起怀里的海鸥木哨，轻轻吹响了那段童年的旋律）——哔——哔哔——' },
+          { who: 'alfonso', text: '老人手里的木船“啪嗒”一声掉在地上。他转过身，满脸风霜的眼眶瞬间红了：“……阿方索？我的孩子……你真的找到星辰坠海的地方了……”' },
+          { who: 'barbossa', text: '（背过身偷偷抹眼泪，嘴硬地大喊）咳咳！泉州的海风怎么这么呛眼睛！老瓦尔加斯，你儿子现在可是横跨七海的大船长了！' },
+          { who: 'claudia', text: '葡萄牙王室与大明市舶司共同颁下 6,800 杜卡特盛典重赏！阿方索，故事没有结束——这片蔚蓝七海，永远属于我们！' }
         ]
       }
     ],
     claudia: [
       {
         idx: 0, title: '克劳迪娅篇 ① · 落跑大小姐的星象密约', triggerPort: 'venice', nextPort: 'athens', cg: 'cg_tavern_banquet',
-        objective: '逃出联姻牢笼！南下爱琴海前往【雅典港】破译帕特农神庙星碑。', joinChar: 'alfonso', rewardGold: 360, rewardFame: 80,
+        objective: '逃出联姻牢笼！南下爱琴海前往【雅典港】破译帕特农神庙星碑。', joinChar: 'alfonso', rewardGold: 380, rewardFame: 80,
         lines: [
-          { who: 'claudia', text: '“淑女只该留在宫殿绣花”？笑话！家族银行被奸商掏空，长老们居然想把我嫁给七十岁的盐税官抵债！' },
-          { who: 'claudia', text: '昨晚我顺走了祖父留下的《星象密约》，翻墙跳上了大运河的商船——只要找到古希腊星图宝藏，我就能亲手重振美第奇家族！' },
-          { who: 'alfonso', text: '呃……小姐，你刚才跳下来的时候，正好把我的罗盘踩成了两半……' },
-          { who: 'claudia', text: '咳咳！算你走运，本小姐可是全威尼斯最天才的航海星象师！你替我掌舵去【雅典港】，赚到的钱分你三成，罗盘赔你十个！',
+          { who: 'claudia', text: '“淑女只该留在宫殿绣花、嫁给权贵替家族还债”？笑话！奸商掏空了美第奇银行，长老们居然想把我嫁给七十岁的盐税官！' },
+          { who: 'claudia', text: '昨晚我剪短了拖地礼服，顺走祖父留下的《星象密约》翻墙跳上大运河商船——我要靠自己的双手赚回十倍家业，让所有瞧不起女人的人闭嘴！' },
+          { who: 'alfonso', text: '（从甲板麻袋堆里爬出来，揉着脑袋）呃……小姐，你刚才翻墙跳下来的时候，正好把我的黄铜罗盘踩成了两半……' },
+          { who: 'claudia', text: '咳咳！算你走运，本小姐可是全威尼斯最天才的星象航海家！你替我掌舵去【雅典港】，赚到的利润分你三成，罗盘赔你十个！',
             choices: [
-              { label: '🧭 三成太少，但看在你懂星象的份上成交！', gold: 150, reply: '阿方索大笑：“哈哈，那这 150 金先当修船定金！出发去爱琴海！”' },
-              { label: '🌊 陪大小姐私奔闯七海，听起来太酷了！', fame: 40, reply: '克劳迪娅脸一红：“谁、谁说这是私奔了！这是伟大的商业远征！快开船！”' }
+              { label: '🧭 陪大小姐掀翻旧规矩！这趟航程太酷了！', fame: 45, reply: '克劳迪娅脸一红又扬起下巴：“哼，算你有眼光！全速南下爱琴海，名声 +45！”' },
+              { label: '💰 先付 160 金罗盘赔偿费，再谈合作！', gold: 160, reply: '克劳迪娅利落丢出一袋金币：“160 金拿好！跟我干，以后让你数钱数到手软！”' }
             ]
           }
         ]
@@ -2217,87 +2266,184 @@
         idx: 1, title: '克劳迪娅篇 ② · 爱琴海蓝顶下的东方茶香', triggerPort: 'athens', nextPort: 'istanbul', cg: 'cg_ming_lantern',
         objective: '北上博斯普鲁斯海峡抵达【伊斯坦布尔港】，寻找奥斯曼天文台秘卷。', joinChar: 'lin', rewardGold: 720, rewardFame: 120,
         lines: [
-          { who: 'claudia', text: '帕特农神庙的落日余晖穿过石柱，正好指向东北方的【伊斯坦布尔港】！可是我的钱袋已经快见底了……' },
-          { who: 'lin', text: '姑娘请饮一杯武夷岩茶定定神。方才见你仅凭星影便算出黄金角，这般奇才岂能被几枚金币困住？' },
-          { who: 'lin', text: '我乃大明商女林清婉，正在寻找能合作打通地中海的盟友。你我联手，一个观星破浪、一个执掌商道，岂不快哉？',
+          { who: 'claudia', text: '帕特农神庙的落日余晖穿过雪白石柱，正好指向东北方的【伊斯坦布尔港】！可恶，威尼斯奸商冻结了我的汇票，钱袋已经见底了……' },
+          { who: 'lin', text: '姑娘请饮一杯武夷岩茶定定神。方才见你仅凭日影便算出黄金航角，这般奇女子岂能被区区几枚金币困住？' },
+          { who: 'claudia', text: '你是……来自东方大明的船长？！你也在被家族长老反对出海吗？' },
+          { who: 'lin', text: '（相视而笑）天下世俗待女子皆同，唯有大海从不问出身。你我联手，一个观星破浪、一个执掌商道，叫世人看看女子也能驰骋七海！',
             choices: [
-              { label: '🍵 敬东方佳人！咱们一起称霸地中海商道！', gold: 260, reply: '林清婉嫣然一笑：“好气魄！先奉上 260 金入股资金，同赴伊斯坦布尔！”' },
-              { label: '✨ 你的茶好香，教我大明《牵星图》吧！', fame: 50, reply: '林清婉点头：“一言为定，东西方星术合璧，定能名震七海！”' }
+              { label: '🍵 敬天下所有不屈的女孩！咱们结为姐妹盟友！', fame: 60, reply: '林清婉举杯轻碰：“一言为定！东西方双璧合流，同赴伊斯坦布尔！”' },
+              { label: '💰 立刻签下地中海丝绸联营契约！', gold: 280, reply: '林清婉嫣然一笑：“林氏商号先注资 280 金入股，保证稳赚不赔！”' }
             ]
           }
         ]
       },
       {
-        idx: 2, title: '克劳迪娅篇 ③ · 暴雨惊涛中的逆转掌舵', triggerPort: 'istanbul', nextPort: 'alexandria', cg: 'cg_storm_oath',
-        objective: '冲破黑帆海盗伏击，前往【亚历山大港】寻回失落的古代浑天仪！', joinChar: 'barbossa', rewardGold: 1050, rewardFame: 160,
+        idx: 2, title: '克劳迪娅篇 ③ · 金角湾暴雨的逆转掌舵', triggerPort: 'istanbul', nextPort: 'alexandria', cg: 'cg_storm_oath',
+        objective: '冲破黑帆追兵，南下【亚历山大港】寻回失落的古代黄金浑天仪！', joinChar: 'barbossa', rewardGold: 1050, rewardFame: 160,
         lines: [
-          { who: 'barbossa', text: '喂！美第奇家的丫头！金角湾外头埋伏了三条黑帆鬣狗，就等着抢你手里的秘卷呢！' },
-          { who: 'claudia', text: '暴风雨要来了，普通船根本不敢出海……但我算过气旋风眼！满帆冲进风暴边缘，反而能甩掉所有追兵！' },
-          { who: 'barbossa', text: '（瞪大眼睛，随即爆笑）哈哈哈！好一个疯丫头，比老子年轻时还敢赌命！算我巴博萨一个，老子替你架炮开路，杀向【亚历山大港】！' }
+          { who: 'barbossa', text: '喂！美第奇家的丫头！金角湾外头埋伏了三条威尼斯奸商雇的黑帆鬣狗，就等着抓你回去逼婚呢！' },
+          { who: 'alfonso', text: '而且海上正刮起十级雷暴，咱们前后夹击怎么办？！' },
+          { who: 'claudia', text: '（眼神熠熠生辉，亲手握住舵轮）他们不敢进风暴——但我算过气旋风眼！满帆切入风暴边缘借顺风甩开追兵，直接杀向【亚历山大港】！' },
+          { who: 'barbossa', text: '（先是一愣，随即拍腿狂笑）哈哈哈！好一个疯丫头，比老子年轻时还敢赌命！算我巴博萨入伙，老子替你架炮轰碎那帮奸商狗腿子！',
+            choices: [
+              { label: '⛈️ 满帆冲进暴风眼！让追兵吃海浪去吧！', fame: 70, reply: '战船如银燕掠过巨浪，追兵望风溃散！巴博萨竖起大拇指：“这辈子跟定你了！”' },
+              { label: '⚔️ 顺手抢光追兵补给箱再走！', gold: 350, reply: '巴博萨哈哈大笑：“够狠！顺手捞了 350 金战利品！”' }
+            ]
+          }
         ]
       },
       {
-        idx: 3, title: '克劳迪娅篇 终章 · 蔚蓝星图女王加冕', triggerPort: 'alexandria', nextPort: null, cg: 'cg_final_armada',
-        objective: '克劳迪娅主线圆满通关！全七海任你自由经商与探索！', joinChar: null, rewardGold: 5200, rewardFame: 550,
+        idx: 3, title: '克劳迪娅篇 ④ · 亚历山大古卷与家族真相', triggerPort: 'alexandria', nextPort: 'lisbon', cg: 'cg_ming_lantern',
+        objective: '西行【里斯本港】参加王室香料拍卖会，当众击碎奸商的吞并阴谋！', joinChar: null, rewardGold: 1500, rewardFame: 210,
         lines: [
-          { who: 'claudia', text: '古代亚历山大图书馆的黄金浑天仪终于重见天日！当初嘲笑我、逼我联姻的债主们，如今全在威尼斯码头排队求着合作呢！' },
-          { who: 'alfonso', text: '威尼斯总督亲自颁下 5,200 杜卡特重赏与【海上星辰女王】勋章！克劳迪娅，下一个奇迹在哪片海？' }
+          { who: 'claudia', text: '在亚历山大古图书馆地窖里，我们不仅找到了黄金浑天仪，还翻出了十年前的旧账本……' },
+          { who: 'claudia', text: '（指尖发抖）原来祖父根本不是经营不善！是那个逼我联姻的盐税官，串通海盗劫走了美第奇的三艘香料大船，才逼死了我父亲！' },
+          { who: 'alfonso', text: '（轻轻握住她颤抖的手）别怕，克劳迪娅。现在你不再是一个人了。' },
+          { who: 'lin', text: '那奸商下个月将在【里斯本港】举行王室大拍卖，企图彻底变卖美第奇老宅。我们带着黄金浑天仪与东方珍宝杀回去，让他当众身败名裂！',
+            choices: [
+              { label: '🔥 为父亲讨回公道！全速杀向里斯本！', fame: 85, reply: '克劳迪娅擦干眼泪，眼神无比坚定：“谢谢你们……这一次，我绝不会再逃跑！”' },
+              { label: '💎 暗中收购埃及香料，在拍卖场绝杀对手！', gold: 480, reply: '林清婉点头：“绝妙商战！先赚下 480 金军资！”' }
+            ]
+          }
+        ]
+      },
+      {
+        idx: 4, title: '克劳迪娅篇 ⑤ · 里斯本拍卖场的惊天逆转', triggerPort: 'lisbon', nextPort: 'havana', cg: 'cg_tavern_banquet',
+        objective: '横渡大西洋抵达【哈瓦那港】，烧毁旧婚约，追寻新大陆的自由之风！', joinChar: null, rewardGold: 2200, rewardFame: 280,
+        lines: [
+          { who: 'claudia', text: '“一万杜卡特？不好意思，美第奇老宅我出两万——顺便把您勾结海盗的原始账本呈给葡萄牙总督过目！”' },
+          { who: 'barbossa', text: '哈哈哈哈！你们看见那老奸商脸色变得跟发霉奶酪一样绿了吗？！卫兵拖走他的时候假发都掉地上了！' },
+          { who: 'claudia', text: '（看着失而复得的家族印章，长舒一口气）老宅赎回来了……可不知为什么，我心里最舍不得的，却是和大家在甲板上吹海风的日子。' },
+          { who: 'alfonso', text: '那就别停下呀！大西洋彼岸的【哈瓦那港】正吹着最自由的信风，去看看新大陆的日落吧！',
+            choices: [
+              { label: '⛵ 说得对！星辰大海才是我的归宿！', fame: 100, reply: '众人举杯欢呼：“横渡大西洋，向着新大陆加勒比扬帆！”' },
+              { label: '💰 先领走王室退还的家族赔偿金！', gold: 650, reply: '克劳迪娅笑靥如花：“650 金赔偿入账！请全船吃顿大餐！”' }
+            ]
+          }
+        ]
+      },
+      {
+        idx: 5, title: '克劳迪娅篇 ⑥ · 加勒比海崖的自由焰火', triggerPort: 'havana', nextPort: 'venice', cg: 'cg_storm_oath',
+        objective: '率领传奇商队凯旋归返故乡【威尼斯港】，加冕海上星辰女王！', joinChar: null, rewardGold: 2900, rewardFame: 340,
+        lines: [
+          { who: 'claudia', text: '站在哈瓦那莫罗要塞的海崖上，我把那张曾让我噩梦连连的联姻婚约，折成纸船放进了加勒比海的夕阳里。' },
+          { who: 'lin', text: '看着它随金色海浪远去，是不是觉得整个人都轻盈起来了？' },
+          { who: 'claudia', text: '（迎着海风张开双臂，眼角含泪却笑得无比灿烂）嗯！以前我以为自由是逃离威尼斯；现在我明白了，真正的自由，是强大到可以昂首挺胸地回去！' },
+          { who: 'barbossa', text: '说得好！走，咱们挂满礼旗杀回【威尼斯港】，让全城贵族排着队向星辰女王行礼！' }
+        ]
+      },
+      {
+        idx: 6, title: '克劳迪娅篇 终章 · 蔚蓝星辰女王加冕', triggerPort: 'venice', nextPort: null, cg: 'cg_final_armada',
+        objective: '克劳迪娅 7 章史诗圆满通关！全七海任你自由经商与探索！', joinChar: null, rewardGold: 7000, rewardFame: 720,
+        lines: [
+          { who: 'claudia', text: '圣马可广场的钟声响彻水城！当年嘲笑我的长老们如今全都低下了头，威尼斯总督亲手为我戴上了【海上星辰女王】金桂冠！' },
+          { who: 'alfonso', text: '总督府还颁下 7,000 杜卡特盛典嘉奖！女王陛下，接下来打算留在宫殿里当大银行家吗？' },
+          { who: 'claudia', text: '（俏皮地把桂冠歪戴在头上，拉起阿方索的手跑向码头）才不要呢！账本交给管家，我的旗舰已经在运河口升起白帆啦——伙伴们，下一片未知海域出发！' }
         ]
       }
     ],
     barbossa: [
       {
         idx: 0, title: '巴博萨篇 ① · 落魄海盗王的复仇誓言', triggerPort: 'seville', nextPort: 'algiers', cg: 'cg_tavern_banquet',
-        objective: '出击北非【阿尔及尔港】，追查背叛旧部夺走旗舰与藏宝图的“黑胡子”！', joinChar: 'alfonso', rewardGold: 350, rewardFame: 80,
+        objective: '出击北非【阿尔及尔港】，追查背叛旧部夺走旗舰与藏宝图的“黑胡子”！', joinChar: 'alfonso', rewardGold: 360, rewardFame: 80,
         lines: [
-          { who: 'barbossa', text: '呸！十年前老子在加勒比救了那条叫“黑胡子”的野狗，结果上个月他趁我醉酒，把我的大舰和宝藏图全卷跑了，只给我留了条漏水的破船！' },
-          { who: 'barbossa', text: '酒馆老板还敢笑我？等老子东山再起，不管是清剿海盗还是挂起骷髅黑旗，都要让七海重新记住巴博萨的名字！' },
-          { who: 'alfonso', text: '巴博萨前辈，您的船底补丁我已经帮您钉好了！虽然我是正经航海学院毕业的，但实在看不得叛徒逍遥法外——让我当您的舵手吧！',
+          { who: 'barbossa', text: '呸！十年前老子在加勒比救了那条叫“黑胡子”的野狗，结果上个月他趁我醉酒，把我的大舰、金库和藏宝图全卷跑了，只给我留了条漏水的破帆船！' },
+          { who: 'barbossa', text: '连酒馆老板都敢笑我“过气老海盗”？等老子东山再起，一定要让七海重新记住红胡子巴博萨的炮声！' },
+          { who: 'alfonso', text: '巴博萨前辈，您船底的裂缝我已经通宵帮您钉好木板、刷完沥青了！虽然我是正经航海学院毕业的，但实在看不得叛徒逍遥法外——让我当您的舵手吧！' },
+          { who: 'barbossa', text: '（愣了半晌，猛拍阿方索肩膀）臭小子，你身上有股老子年轻时的傻劲儿！走，第一站杀向北非【阿尔及尔港】！',
             choices: [
-              { label: '🏴‍☠️ 哈哈好小子！别被我带坏当了海盗王！', fame: 40, reply: '阿方索大笑：“只要心怀正义，挂什么旗我都不怕！第一站杀向北非【阿尔及尔港】！”' },
-              { label: '💰 先借我 150 金买火药，抢回宝藏十倍还你！', gold: 150, reply: '阿方索爽快掏出钱袋：“成交！150 金全投火药库，准备开炮！”' }
+              { label: '🏴‍☠️ 哈哈好小子！别被老子带坏当了海盗王！', fame: 45, reply: '阿方索大笑：“只要心怀义气，挂什么旗我都不怕！名声 +45！”' },
+              { label: '💰 先借我 160 金买黑火药，抢回宝藏十倍还你！', gold: 160, reply: '阿方索爽快掏出钱袋：“160 金全投火药库，让叛徒尝尝齐射的滋味！”' }
             ]
           }
         ]
       },
       {
-        idx: 1, title: '巴博萨篇 ② · 暴风海峡的生死并肩', triggerPort: 'algiers', nextPort: 'canary', cg: 'cg_storm_oath',
+        idx: 1, title: '巴博萨篇 ② · 暴风海峡与讨债千金', triggerPort: 'algiers', nextPort: 'canary', cg: 'cg_storm_oath',
         objective: '冲出直布罗陀抵达大西洋【加那利港】，借信风横渡大西洋追击加勒比！', joinChar: 'claudia', rewardGold: 700, rewardFame: 130,
         lines: [
-          { who: 'barbossa', text: '黑胡子那混蛋果然逃回加勒比老巢了！可今晚的直布罗陀暴风能把战列舰劈成两半……' },
-          { who: 'claudia', text: '谁说劈成两半？把主帆收三分，顺着西南侧风切过去就能安然出港！——顺便一提，黑胡子也抢了我们美第奇商会的金船，算我克劳迪娅入伙讨债！' },
-          { who: 'barbossa', text: '哈哈哈！一个正经学院派、一个威尼斯千金，居然跟着老海盗追杀叛徒！走，去【加那利港】补满朗姆酒，横渡大西洋！' }
+          { who: 'barbossa', text: '阿尔及尔的线人说，黑胡子那混蛋逃回加勒比老巢了！可今晚直布罗陀海峡的飓风能把战列舰劈成两半……' },
+          { who: 'claudia', text: '谁说劈成两半？把主帆收三分，顺着西南侧风斜切就能冲出去！——顺便一提，黑胡子顺路抢了我们美第奇商会的金船，算我克劳迪娅入伙讨债！' },
+          { who: 'barbossa', text: '哈哈哈！一个正经学院派、一个威尼斯娇小姐，居然跟着落魄老海盗追杀叛徒！好，去【加那利港】补满朗姆酒，横渡大西洋！',
+            choices: [
+              { label: '🌊 欢迎美第奇小姐！顺风航道就交给你了！', fame: 60, reply: '克劳迪娅自信一笑：“包在我身上！航速直接拉满！”' },
+              { label: '💰 讨回金船咱们三七分账，我七你三！', gold: 260, reply: '克劳迪娅白他一眼：“想得美，五五分！先给你 260 金修炮！”' }
+            ]
+          }
         ]
       },
       {
-        idx: 2, title: '巴博萨篇 ③ · 大西洋彼岸的东方盟友', triggerPort: 'canary', nextPort: 'havana', cg: 'cg_ming_lantern',
-        objective: '横渡北大西洋直取加勒比明珠【哈瓦那港】，与黑胡子做最终了断！', joinChar: 'lin', rewardGold: 1150, rewardFame: 180,
+        idx: 2, title: '巴博萨篇 ③ · 加那利孤岛的往事泪光', triggerPort: 'canary', nextPort: 'havana', cg: 'cg_ming_lantern',
+        objective: '横渡北大西洋直取加勒比明珠【哈瓦那港】，与黑胡子正面交锋！', joinChar: 'lin', rewardGold: 1150, rewardFame: 180,
         lines: [
-          { who: 'lin', text: '巴博萨船长，别来无恙。黑胡子在加勒比截了我们大明商帮一船青花瓷，清婉愿出资资助您的舰队，助您一举踏平叛徒老巢【哈瓦那港】！' },
-          { who: 'barbossa', text: '（难得正经地摘帽行礼）林姑娘，老子这辈子没服过几个商人，你是头一个！等夺回宝船，老子亲自放万盏天灯给你们庆功！' }
+          { who: 'alfonso', text: '前辈，半夜怎么一个人坐在礁石上对着一枚生锈的海军勋章发呆？' },
+          { who: 'barbossa', text: '（沉默良久，苦笑一声）……二十年前，老子其实不是海盗，是王国舰队的炮术长。那年港口闹瘟疫，总督下令炮轰载满难民的船不许靠岸，老子一怒之下把炮口调转轰了总督的官船……' },
+          { who: 'barbossa', text: '从那天起，老子就成了悬赏通缉的海盗王。黑胡子以为我抢船是为了金子，他永远不懂——老子这辈子，只抢为富不仁的混蛋！' },
+          { who: 'lin', text: '（提着一盏温暖灯笼走来）巴博萨船长的侠义，清婉早已听闻。黑胡子劫了我大明一船青花瓷，清婉愿入伙助您一举踏平【哈瓦那港】叛徒老巢！',
+            choices: [
+              { label: '🏮 铁汉也有侠骨柔肠！咱们共赴哈瓦那！', fame: 80, reply: '巴博萨难得正经地摘帽行礼：“这辈子没服过几个人，你们三个算老子过命的家人！”' },
+              { label: '💎 谢林老板慷慨军资，保证把青花瓷一件不落夺回来！', gold: 400, reply: '林清婉微笑奉上 400 金：“有巴博萨船长出马，清婉一百个放心！”' }
+            ]
+          }
         ]
       },
       {
-        idx: 3, title: '巴博萨篇 终章 · 七海无冕之王', triggerPort: 'havana', nextPort: null, cg: 'cg_final_armada',
-        objective: '巴博萨主线圆满通关！全七海任你自由纵横！', joinChar: null, rewardGold: 5800, rewardFame: 580,
+        idx: 3, title: '巴博萨篇 ④ · 哈瓦那夜袭与血战陷阱', triggerPort: 'havana', nextPort: 'veracruz', cg: 'cg_storm_oath',
+        objective: '追击重伤溃逃的黑胡子至墨西哥湾【韦拉克鲁斯港】，展开背水一战！', joinChar: null, rewardGold: 1650, rewardFame: 230,
         lines: [
-          { who: 'barbossa', text: '哈哈哈哈！黑胡子的黑旗终于沉进加勒比海底了！看着莫罗要塞的礼炮和满舱 5,800 杜卡特金银……老子好像突然明白，比宝藏更值钱的，是甲板上这群过命的兄弟！' },
-          { who: 'claudia', text: '哟，铁血老海盗居然还会煽情啦？快举杯吧，七海霸主巴博萨船长！' }
+          { who: 'barbossa', text: '黑胡子！老子回来了！把我的旗舰和林姑娘的青花瓷统统吐出来！' },
+          { who: 'claudia', text: '小心！莫罗要塞的岸防炮是陷阱——黑胡子故意放火烧船想把我们封在港湾里！' },
+          { who: 'barbossa', text: '（狂笑一声，亲自点燃主炮引信）想烧死老子？门都没有！全体右满舵，顺着火船炸开的缺口冲出去，追杀他到【韦拉克鲁斯港】！' },
+          { who: 'lin', text: '阿方索稳住主帆，我已算好暗礁水道——哪怕前面是火海，我们也一起闯过去！' }
+        ]
+      },
+      {
+        idx: 4, title: '巴博萨篇 ⑤ · 黄金海湾的舍身挡炮', triggerPort: 'veracruz', nextPort: 'rio', cg: 'cg_storm_oath',
+        objective: '黑胡子已伏诛，护送重伤的巴博萨南下【里约热内卢港】休养！', joinChar: null, rewardGold: 2400, rewardFame: 300,
+        lines: [
+          { who: 'alfonso', text: '前辈小心！黑胡子旗舰临沉前发射了最后一发链弹——直冲我们的舵台来了！！' },
+          { who: 'barbossa', text: '（一把将阿方索推开，用厚实的肩背硬生生挡住了飞溅的碎木与炮片）……臭小子，你以后还要当大航海家呢，怎么能伤在这儿……' },
+          { who: 'barbossa', text: '（强忍剧痛大吼）全舰听令——齐射！！把叛徒的骷髅旗送进海底！！' },
+          { who: 'claudia', text: '（眼泪直流，冲过去替他包扎）巴博萨你个大傻瓜！黑胡子沉了，我们赢了……快！全速南下【里约热内卢港】找最好的医生！',
+            choices: [
+              { label: '❤️ 死老头不许睡！我们还要一起喝十桶朗姆酒呢！', fame: 110, reply: '巴博萨虚弱地咧嘴一笑：“哭什么……老子命硬着呢，死不了……”' },
+              { label: '💰 把缴获的 500 金全买最好的疗伤草药！', gold: 500, reply: '林清婉取出大明金疮药：“有我在，一定保巴博萨船长平安无恙！”' }
+            ]
+          }
+        ]
+      },
+      {
+        idx: 5, title: '巴博萨篇 ⑥ · 南大西洋的篝火夜话', triggerPort: 'rio', nextPort: 'lisbon', cg: 'cg_tavern_banquet',
+        objective: '伤愈启程，横渡大西洋重返欧洲【里斯本港】，迎接迟到二十年的清白！', joinChar: null, rewardGold: 3000, rewardFame: 360,
+        lines: [
+          { who: 'barbossa', text: '（半夜醒来，看见阿方索、克劳迪娅和林清婉全都趴在病床边睡着了，桌上还温着一壶大明热茶与半瓶朗姆）' },
+          { who: 'barbossa', text: '（这个纵横七海二十年从未掉过一滴泪的铁血老海盗，此刻竟红着眼眶，悄悄用袖子擦了擦脸）……老子漂了半辈子，总算有家了啊。' },
+          { who: 'alfonso', text: '（迷迷糊糊醒来）前辈你醒啦！好消息——当年被你救下的难民们联名上书，葡萄牙与西班牙联合撤销了你的通缉令，请你回【里斯本港】接受平反授勋！' },
+          { who: 'barbossa', text: '哈哈哈！二十年的冤屈终于洗清了！走，回欧洲喝个痛快！' }
+        ]
+      },
+      {
+        idx: 6, title: '巴博萨篇 终章 · 七海无冕之王', triggerPort: 'lisbon', nextPort: null, cg: 'cg_final_armada',
+        objective: '巴博萨 7 章史诗圆满通关！七海无冕之王，自由纵横四海！', joinChar: null, rewardGold: 7200, rewardFame: 740,
+        lines: [
+          { who: 'barbossa', text: '哈哈哈哈！总督大人，感谢您的平反勋章和 7,200 杜卡特皇家抚恤金——不过这伯爵爵位嘛，老子可不要！' },
+          { who: 'claudia', text: '咦？为什么不要呀，这可是多少人梦寐以求的贵族头衔呢！' },
+          { who: 'barbossa', text: '（戴上红羽三角帽，大步跃上旗舰甲板迎风大笑）礼服太紧，宫殿太闷！我的王座永远在摇晃的甲板上，在和你们一起闯过的每一片蔚蓝大海里！起锚！！' }
         ]
       }
     ],
     lin: [
       {
-        idx: 0, title: '林清婉篇 ① · 刺桐万灯与亡父密信', triggerPort: 'quanzhou', nextPort: 'malacca', cg: 'cg_ming_lantern',
+        idx: 0, title: '林清婉篇 ① · 刺桐万灯与亡父青花密信', triggerPort: 'quanzhou', nextPort: 'malacca', cg: 'cg_ming_lantern',
         objective: '满载大明青花瓷与江南丝茶，南下东南亚黄金咽喉【马六甲港】！', joinChar: 'claudia', rewardGold: 420, rewardFame: 85,
         lines: [
-          { who: 'lin', text: '泉州刺桐港的万盏灯火又亮了。爹，女儿拆开了您临终前封在青花梅瓶里的密信——您说七十年前郑和宝船留下的半卷《西洋通商图》，就散落在万里海路彼端。' },
-          { who: 'lin', text: '族中长老皆笑我一介女子妄想重启远洋商道。可若无人扬帆，大明丝瓷的清辉岂能照遍四海？今晚放完这盏祈福天灯，我便启航！' },
-          { who: 'claudia', text: '（捧着一盏天灯跑来，气喘吁吁）林姑娘等等我！我从威尼斯千里迢迢来大明找丝绸货源，结果钱袋被贼偷了，连船票都买不起……' },
-          { who: 'claudia', text: '我会画全欧洲最准的海图、还会砍价！求林大老板收留我当大副，咱们第一站先满载青花瓷南下【马六甲港】大赚一笔吧！',
+          { who: 'lin', text: '泉州刺桐港的万盏花灯又亮了。爹，女儿拆开了您临终前封在青花梅瓶里的密信——您说七十年前郑和宝船留下的《西洋通商总图》，残卷散落在万里丝路彼端。' },
+          { who: 'lin', text: '族中长老皆笑我一介女子妄想重启远洋商道，连船行钥匙都要收走。可若无人扬帆，大明丝瓷的清辉岂能照遍四海？今晚放完这盏祈福天灯，我便启航！' },
+          { who: 'claudia', text: '（捧着一盏天灯跑来，气喘吁吁）林姑娘等等我！我从威尼斯千里迢迢来大明寻找丝绸货源，结果钱袋被贼偷了，连船票都买不起……' },
+          { who: 'claudia', text: '我会画全欧洲最准的海图、还会讨价还价！求林大老板收留我当大副，咱们第一站先满载青花瓷南下【马六甲港】大赚一笔吧！',
             choices: [
-              { label: '🏮 欢迎登船！送你一盏天灯共赴万里丝路！', fame: 50, reply: '克劳迪娅感动得眼眶发亮：“太美了！从今天起我就是林老板最忠实的西洋大副！名声 +50！”' },
-              { label: '💰 收留可以，但到了马六甲得帮我多卖两成价！', gold: 180, reply: '克劳迪娅拍胸脯：“小菜一碟！我先教船员西洋记账法，立刻多省出 180 金本钱！”' }
+              { label: '🏮 欢迎登船！送你一盏天灯共赴万里丝路！', fame: 50, reply: '克劳迪娅感动得眼眶发亮：“大明的天灯好美！从今天起我就是林老板最忠实的西洋大副！名声 +50！”' },
+              { label: '💰 收留可以，但到了马六甲得帮我多卖两成价！', gold: 180, reply: '克劳迪娅拍胸脯：“小菜一碟！我先教船员西洋复式记账法，立刻多省出 180 金本钱！”' }
             ]
           }
         ]
@@ -2306,12 +2452,12 @@
         idx: 1, title: '林清婉篇 ② · 马六甲茶香收服老海盗', triggerPort: 'malacca', nextPort: 'calicut', cg: 'cg_tavern_banquet',
         objective: '穿越马六甲海峡进入印度洋，抵达香料之都【卡利卡特港】！', joinChar: 'barbossa', rewardGold: 850, rewardFame: 140,
         lines: [
-          { who: 'barbossa', text: '哼！听说来了艘装满大明青花瓷的肥羊船？老子正缺钱买酒……咦？这杯冒着热气的琥珀色液体是什么，比朗姆酒还提神？！' },
-          { who: 'lin', text: '（从容斟茶）此乃大明武夷大红袍。巴博萨船长既爱财又重义，与其在海峡里风餐露宿打劫，不如替我的宝船护航去印度【卡利卡特港】，工钱比海盗赏金高三倍，如何？' },
-          { who: 'barbossa', text: '（一口闷干热茶，拍案大笑）哈哈哈！林老板这格局，老子服了！以后谁敢碰大明宝船一根桅杆，老子 15 门重炮伺候！',
+          { who: 'barbossa', text: '哼！听说来了艘装满大明青花瓷的肥羊船？老子正缺钱买酒……咦？这杯冒着热气的琥珀色液体是什么，香气直冲天灵盖，比朗姆酒还提神？！' },
+          { who: 'lin', text: '（从容斟茶，不卑不亢）此乃大明武夷大红袍。巴博萨船长既重义气又通炮术，与其在海峡风餐露宿落草，不如替我的宝船护航去印度【卡利卡特港】，工钱比海盗赏金高三倍，如何？' },
+          { who: 'barbossa', text: '（一口闷干热茶，拍案狂笑）哈哈哈！林老板这胸襟与格局，老子活了半辈子头一回服气！以后谁敢碰大明宝船一根桅杆，老子 15 门重炮轰他进海底！',
             choices: [
-              { label: '🍵 敬巴博萨炮长！以后每顿管够好茶与美酒！', fame: 50, reply: '巴博萨哈哈大笑：“这笔买卖血赚！出发去卡利卡特换顶级香料！”' },
-              { label: '⚔️ 先签军令状，少打沉一艘海盗扣一壶酒！', gold: 240, reply: '巴博萨咧嘴一笑：“成交！先预支 240 金战备赏金给弟兄们！”' }
+              { label: '🍵 敬巴博萨炮长！以后每顿管够好茶与美酒！', fame: 55, reply: '巴博萨哈哈大笑：“这笔买卖血赚！出发去卡利卡特换顶级香料！”' },
+              { label: '⚔️ 先签军令状，少打沉一艘海盗扣一壶酒！', gold: 260, reply: '巴博萨咧嘴一笑：“成交！先预支 260 金战备赏金给弟兄们！”' }
             ]
           }
         ]
@@ -2320,18 +2466,60 @@
         idx: 2, title: '林清婉篇 ③ · 印度洋狂涛中的星盘微光', triggerPort: 'calicut', nextPort: 'alexandria', cg: 'cg_storm_oath',
         objective: '跨越阿拉伯海西行至【亚历山大港】，叩开欧洲地中海大门！', joinChar: 'alfonso', rewardGold: 1300, rewardFame: 200,
         lines: [
-          { who: 'alfonso', text: '狂风掀起了十米巨浪！前方那艘大明宝船的舵绳断了——快！把我的葡萄牙快船靠过去，替他们顶住侧浪！' },
-          { who: 'lin', text: '（迎风立于船头，衣袂翻飞）多谢这位异国船长仗义相救！方才风暴中我听见你高喊“星辰指引航路”，莫非你也是追寻七海之梦的同道中人？' },
-          { who: 'alfonso', text: '（擦去脸上海水微笑）在下阿方索！林姑娘的胆识令我震撼——我对红海与地中海航道了如指掌，请让我护送大明宝船直抵【亚历山大港】！' }
+          { who: 'alfonso', text: '印度洋季风骤变，十米巨浪打断了前方那艘大明宝船的舵绳——快！把我的葡萄牙快船靠过去，替他们顶住侧浪！' },
+          { who: 'lin', text: '（迎风立于船头，青衫猎猎）多谢这位异国船长舍身相救！方才风暴中我听见你高喊“星辰指引航路”，莫非你也是追寻七海之梦的同道中人？' },
+          { who: 'alfonso', text: '（抹去脸上海水，露出阳光微笑）在下阿方索！林姑娘临危不乱的胆识令我震撼——我对红海与地中海航道了如指掌，请让我护送大明宝船直抵【亚历山大港】！' },
+          { who: 'claudia', text: '哇！这下大明牵星术和西洋星盘术合璧啦，连风暴都拦不住我们！',
+            choices: [
+              { label: '🌟 感谢阿方索船长！请共掌宝船星盘西行！', fame: 75, reply: '阿方索郑重行礼：“能与大明宝船同行，是我的毕生荣幸！”' },
+              { label: '📦 在卡利卡特满载胡椒肉桂，直供地中海！', gold: 380, reply: '林清婉笑意盈盈：“卡利卡特商王赠礼 380 金，西行大吉！”' }
+            ]
+          }
         ]
       },
       {
-        idx: 3, title: '林清婉篇 终章 · 万国宝船共赴拂晓', triggerPort: 'alexandria', nextPort: 'venice', cg: 'cg_final_armada',
-        objective: '最终抵达水城【威尼斯港】，完成大明至欧洲的传奇丝路史诗！', joinChar: null, rewardGold: 6200, rewardFame: 620,
+        idx: 3, title: '林清婉篇 ④ · 尼罗河畔的青花奇缘', triggerPort: 'alexandria', nextPort: 'athens', cg: 'cg_tavern_banquet',
+        objective: '北上爱琴海抵达【雅典港】，在中秋月圆夜共赴思乡之约！', joinChar: null, rewardGold: 1800, rewardFame: 250,
         lines: [
-          { who: 'lin', text: '（遥望黎明海面，泪光微闪）爹，您看到了吗？大明宝船的硬帆，如今与西洋战舰并肩乘风破浪，穿过马六甲、卡利卡特、亚历山大，一直驶向了威尼斯！' },
-          { who: 'claudia', text: '整座地中海都在传颂大明女商神林清婉的传奇！各国商帮联合奉上 6,200 杜卡特盛典红利！' },
-          { who: 'barbossa', text: '哈哈！明天咱们凑齐八艘传奇大舰，再去闯一闯新大陆加勒比，把大红袍卖给全世界的海盗吧！' }
+          { who: 'claudia', text: '糟糕！亚历山大的垄断商帮联合抬高关税，不准我们的东方商船卸货！' },
+          { who: 'lin', text: '（从容捧出一对天青釉青花龙纹瓶）商道从来不是你死我活。请转告总督：大明宝船带来的不仅是瓷器与丝茶，更是让整座港口翻倍繁荣的万年商路。' },
+          { who: 'barbossa', text: '哈哈！你没看见那帮守财奴一见到青花瓷眼睛都直了，不仅当场免税，还抢着要和林老板签十年通商契约！' },
+          { who: 'lin', text: '（望向北方澄澈的爱琴海）商路既通，下一站去【雅典港】吧——算算日子，离大明的中秋节不远了呢。' }
+        ]
+      },
+      {
+        idx: 4, title: '林清婉篇 ⑤ · 爱琴海中秋的满船花灯', triggerPort: 'athens', nextPort: 'venice', cg: 'cg_ming_lantern',
+        objective: '西行亚得里亚海抵达水城【威尼斯港】，让大明宝船惊艳全欧洲！', joinChar: null, rewardGold: 2400, rewardFame: 310,
+        lines: [
+          { who: 'lin', text: '（独自坐在雅典码头石阶上，望着圆月轻轻叹息）离家万里，不知泉州老宅的桂花开了没有……爹，女儿好想您。' },
+          { who: 'claudia', text: '（突然捂住她的眼睛）林老板不许偷看！一、二、三——睁开眼睛！！' },
+          { who: 'alfonso', text: '我们偷偷学着你的样子，扎了整整一百盏丝绸花灯挂满了桅杆！虽然画的兔子有点像肥海鸥，但——中秋快乐，清婉！' },
+          { who: 'barbossa', text: '（笨拙地端来一盘烤得焦黑的月饼）咳！照着食谱烤的，别嫌弃啊林老板！' },
+          { who: 'lin', text: '（捧着温热的月饼，泪水终于滑落脸颊，却笑得比月光还温柔）……谢谢你们。有你们在身边，哪怕远隔万里，甲板就是我的家。',
+            choices: [
+              { label: '🏮 与伙伴共赏满船花灯，铭记今夜温柔！', fame: 110, reply: '爱琴海的夜风载着欢笑与灯影飘向远方，全船士气满溢，名声 +110！' },
+              { label: '🍵 煮一锅桂花甜茶慰劳大家，明日进军威尼斯！', gold: 520, reply: '雅典学士被这幕东方温情打动，赠予 520 金丝路文化贺礼！' }
+            ]
+          }
+        ]
+      },
+      {
+        idx: 5, title: '林清婉篇 ⑥ · 水城威尼斯的东方惊鸿', triggerPort: 'venice', nextPort: 'quanzhou', cg: 'cg_final_armada',
+        objective: '带着西洋挚友与万国商契荣归故里【泉州刺桐港】，完成传世丝路史诗！', joinChar: null, rewardGold: 3200, rewardFame: 380,
+        lines: [
+          { who: 'claudia', text: '快看大运河两岸！整座威尼斯的市民都跑出来欢呼了——从未见过如此宏伟优雅的大明宝船！' },
+          { who: 'lin', text: '威尼斯总督亲手交出了失散七十年的最后半卷《西洋通商总图》！原来郑和先辈当年留下的，并非征服的兵书，而是一卷写满“万国通商、四海一家”的和平海图。' },
+          { who: 'alfonso', text: '清婉，从泉州到威尼斯，你真的用一条柔韧的丝绸之路，把东西方连在了一起！' },
+          { who: 'lin', text: '（轻握完整的海图，望向东方黎明）走吧，伙伴们——跟我一起荣归【泉州刺桐港】，让我带你们看看真正的大明盛景！' }
+        ]
+      },
+      {
+        idx: 6, title: '林清婉篇 终章 · 万国宝船归帆刺桐港', triggerPort: 'quanzhou', nextPort: null, cg: 'cg_final_armada',
+        objective: '林清婉 7 章史诗圆满通关！万国宝船，四海通商，自由驰骋七海！', joinChar: null, rewardGold: 7500, rewardFame: 760,
+        lines: [
+          { who: 'lin', text: '（礼炮齐鸣，泉州刺桐港万民相迎，昔日反对的族老们全都含泪躬身迎接）爹，您看到了吗？女儿没有辜负您的遗愿——大明宝船与西洋伙伴并肩归帆，四海丝路重焕荣光！' },
+          { who: 'claudia', text: '大明市舶司与欧洲商盟联合奉上 7,500 杜卡特盛典红利！林大老板，现在全世界的港口都在抢你的青花瓷和大红袍呢！' },
+          { who: 'barbossa', text: '哈哈！明天咱们凑齐八艘无敌大舰，再去闯一闯新大陆加勒比，把大明茶香飘遍地球的每一个角落！' }
         ]
       }
     ]
@@ -5556,6 +5744,7 @@
     battle.busyTimer = 0;
     updateBattleUI();
     const spec = getShipSpec();
+    const logEl = document.getElementById('btLog');
     if (win) {
       if (battle.enemy && battle.enemy.npcRef) battle.enemy.npcRef.respawn = 45;
       const mult = boarded ? 1.65 : 1.0;
@@ -5565,39 +5754,91 @@
       const fameGain = Math.round(baseFame * mult);
       state.gold += goldGain;
       state.fame += fameGain;
+      state.supply = Math.min(state.maxSupply, state.supply + 18);
       state.battlesWon = (state.battlesWon || 0) + 1;
-      checkProofsUnlock();
       // 缴获货物（严格兼容 loot 与 lootGood，绝不报错卡死！）
       const rawLoot = battle.enemy.loot || battle.enemy.lootGood || 'spice';
       const lootGid = GOODS[rawLoot] ? rawLoot : 'spice';
       const free = Math.max(0, spec.cargo - getCargoCount());
-      const lootQty = Math.min(free, boarded ? 8 : 4);
+      const lootQty = Math.min(free, boarded ? 8 : 5);
       if (lootQty > 0) {
         if (!state.cargo[lootGid]) state.cargo[lootGid] = { qty: 0, avgCost: 0 };
         const prevL = state.cargo[lootGid];
         prevL.avgCost = (prevL.avgCost * prevL.qty) / (prevL.qty + lootQty);
         prevL.qty += lootQty;
       }
+      // 俘获敌舰入队奖励（接舷 55% / 炮战 28% 概率免费俘获一艘战船编入舰队！）
+      const fl = getFleet();
+      let capturedShipName = '';
+      if (fl.length < MAX_FLEET && Math.random() < (boarded ? 0.55 : 0.28)) {
+        const capId = battle.enemy.maxHp >= 180 ? 2 : (battle.enemy.maxHp >= 120 ? 1 : 0);
+        fl.push(capId);
+        state.maxSupply = 100 + fl.length * 40;
+        state.hp += Math.round(SHIPS[capId].maxHp * 0.5);
+        capturedShipName = SHIPS[capId].name;
+      }
+      checkProofsUnlock();
       MusicEngine.sfxVictory();
-      const lootMsg = (lootQty > 0 && GOODS[lootGid]) ? `并缴获 ${GOODS[lootGid].icon}${GOODS[lootGid].name} ×${lootQty}！` : '';
-      document.getElementById('btLog').innerHTML =
-        `<b style="color:#ffe28c;">🎉 ${boarded ? '接舷白刃大捷！' : '海战完胜！'}</b> 击溃【${battle.enemy.name}】，获得 <b>${goldGain.toLocaleString()} 杜卡特</b> 与 <b>+${fameGain} 名声</b>${lootMsg}`;
+
+      const items = [
+        `💰 +${goldGain.toLocaleString()}金`,
+        `🌟 +${fameGain}名声`,
+        `💧 补给+18`
+      ];
+      if (lootQty > 0 && GOODS[lootGid]) items.push(`📦 ${GOODS[lootGid].icon}${GOODS[lootGid].name}×${lootQty}`);
+      if (capturedShipName) items.push(`⛵ 俘获【${capturedShipName}】入队!`);
+
+      let dipTxt = '';
       if (battle.enemy.isMerchant && battle.enemy.nation && state.nations && state.nations[battle.enemy.nation]) {
-        state.nations[battle.enemy.nation].rep = Math.max(-100, state.nations[battle.enemy.nation].rep - 25);
-        state.notoriety = (state.notoriety || 0) + 25;
-        addLog(`🏴‍☠️ 劫掠【${battle.enemy.name}】得手！掠夺 ${goldGain.toLocaleString()} 金${lootMsg}（${battle.enemy.nation}友好-25，恶名+25）`, 'rose');
+        state.nations[battle.enemy.nation].rep = Math.max(-100, state.nations[battle.enemy.nation].rep - 30);
+        state.notoriety = (state.notoriety || 0) + 30;
+        dipTxt = `🏴‍☠️ ${battle.enemy.nation}友好-30 · 恶名+30`;
+        addLog(`🏴‍☠️ 劫掠【${battle.enemy.name}】大获全胜！${items.join(' · ')}（${dipTxt}）`, 'rose');
       } else {
         const nearNat = selectedPort ? getPortNationKey(selectedPort) : '葡萄牙';
-        if (state.nations && state.nations[nearNat]) state.nations[nearNat].rep = Math.min(100, state.nations[nearNat].rep + 8);
-        addLog(`⚔️ 清剿海盗大捷！击败${battle.enemy.name}，赢得 ${goldGain.toLocaleString()} 金${lootMsg}（${nearNat}友好+8）`, 'gold');
+        if (state.nations && state.nations[nearNat]) state.nations[nearNat].rep = Math.min(100, state.nations[nearNat].rep + 12);
+        dipTxt = `🏛️ ${nearNat}友好+12`;
+        addLog(`⚔️ 清剿海盗大捷！击败【${battle.enemy.name}】：${items.join(' · ')}（${dipTxt}）`, 'gold');
       }
+      logEl.innerHTML =
+        `<div style="color:#ffe28c; font-weight:800; margin-bottom:3px;">🏆 ${boarded ? '接舷白刃大捷！' : '海战完胜！'} 击溃【${battle.enemy.name}】</div>` +
+        `<div style="color:#c8ffe0; font-size:11.5px; line-height:1.5;">${items.join(' · ')} · <span style="color:#ffd896;">${dipTxt}</span></div>`;
     } else {
-      const lost = Math.min(state.gold, 180);
-      state.gold -= lost;
-      state.hp = Math.max(15, Math.round(spec.maxHp * 0.2));
-      document.getElementById('btLog').innerHTML =
-        `<b style="color:#ff9c8a;">⚠️ 旗舰重创突围！</b> 损失 ${lost} 金币后借顺风脱离战场，请尽快前往港口修缮船体。`;
-      addLog(`海战失利，旗舰受损后突围（损失 ${lost} 金币）。`, 'rose');
+      // 真实战败惩罚：现金赔损 18%（220~1800金）、35% 货物沉海、补给 -25、名声 -30、3艘以上损毁1艘护卫舰
+      const lostGold = Math.min(state.gold, Math.max(220, Math.min(1800, Math.round(state.gold * 0.18))));
+      state.gold = Math.max(0, state.gold - lostGold);
+      const lostFame = Math.min(state.fame, 30);
+      state.fame = Math.max(0, state.fame - lostFame);
+      state.supply = Math.max(10, state.supply - 25);
+      state.hp = Math.max(18, Math.round(spec.maxHp * 0.20));
+
+      let lostCargoCount = 0;
+      Object.keys(state.cargo).forEach(gid => {
+        const c = state.cargo[gid];
+        if (c && c.qty > 0) {
+          const drop = Math.max(1, Math.floor(c.qty * 0.35));
+          c.qty -= drop;
+          lostCargoCount += drop;
+          if (c.qty <= 0) delete state.cargo[gid];
+        }
+      });
+
+      let sunkShipName = '';
+      const fl = getFleet();
+      if (fl.length >= 3) {
+        const removedId = fl.pop();
+        sunkShipName = (SHIPS[removedId] || SHIPS[0]).name;
+        state.maxSupply = 100 + fl.length * 40;
+      }
+
+      const losses = [`💸 -${lostGold.toLocaleString()}金`, `🌟 -${lostFame}名声`, `💧 补给-25`];
+      if (lostCargoCount > 0) losses.push(`📦 ${lostCargoCount}箱货物沉海`);
+      if (sunkShipName) losses.push(`💥 护卫舰【${sunkShipName}】战沉`);
+      MusicEngine.sfxAlert();
+      logEl.innerHTML =
+        `<div style="color:#ff9c8a; font-weight:800; margin-bottom:3px;">💀 海战溃败 · 旗舰重创突围！</div>` +
+        `<div style="color:#ffd2c8; font-size:11.5px; line-height:1.5;">战损惩罚：${losses.join(' · ')}（请速回港修船！）</div>`;
+      addLog(`💀 海战失利突围！战损：${losses.join(' · ')}`, 'rose');
     }
     updateSidePanel(); saveGame();
     battle.auto = false;
