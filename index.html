@@ -732,6 +732,34 @@
     gap: 10px;
     z-index: 12;
   }
+  #townDpad {
+    position: absolute;
+    left: 12px; bottom: 14px;
+    width: 114px; height: 114px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 3px;
+    z-index: 11;
+    user-select: none;
+    touch-action: none;
+  }
+  #townDpad button {
+    background: rgba(30, 20, 12, 0.82);
+    border: 1.5px solid #c9a15c;
+    border-radius: 6px;
+    color: #ffe9b8;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+  #townDpad button:active { background: rgba(168, 102, 28, 0.95); transform: scale(0.94); }
+  #townDpad .dp-empty { visibility: hidden; pointer-events: none; }
+  .fleet-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .fleet-slot { background: #261a11; border: 1.5px solid #7d5b33; border-radius: 5px; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .fleet-slot.flagship { border-color: #f0c975; background: linear-gradient(180deg, #352315 0%, #24170e 100%); }
   .nation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
   .nation-card { background: #2b1e14; border: 1px solid #7d5932; border-radius: 4px; padding: 9px; font-size: 12px; }
   .pirate-flag-on {
@@ -1176,6 +1204,17 @@
       </div>
       <button class="wood-btn gold" id="btnTownSailOut" style="min-height:38px;">⛵ 扬帆出海</button>
     </div>
+    <div id="townDpad">
+      <div class="dp-empty"></div>
+      <button data-dir="up" aria-label="上">▲</button>
+      <div class="dp-empty"></div>
+      <button data-dir="left" aria-label="左">◄</button>
+      <div class="dp-empty"></div>
+      <button data-dir="right" aria-label="右">►</button>
+      <div class="dp-empty"></div>
+      <button data-dir="down" aria-label="下">▼</button>
+      <div class="dp-empty"></div>
+    </div>
     <div id="townNpcBubble">
       <span id="townNpcText"></span>
       <button class="wood-btn gold" id="btnTownInteract" style="display:none; padding:5px 10px; font-size:12px;">进入</button>
@@ -1202,6 +1241,18 @@
       <button class="wood-btn" id="btnHuntToggleFlag">🏴‍☠️ 升起骷髅黑旗</button>
     </div>
     <div id="huntList" style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- ==================== 12. 海上舰队实时遭遇弹窗（打 / 抢 / 致意 / 逃跑） ==================== -->
+<div id="encounterModal" class="modal-backdrop">
+  <div id="eventCard" style="width:min(460px, 94vw);">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <h2 id="encTitle" style="font-size:16.5px; color:#ffe9b0;">⛵ 海上舰队遭遇</h2>
+      <span id="encBadge" class="pill">公海</span>
+    </div>
+    <div id="encBody" style="font-size:13px; color:#eddcb9; line-height:1.65; background:#1b120b; border:1px solid #6b4b28; border-radius:5px; padding:10px 12px;"></div>
+    <div id="encActions" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;"></div>
   </div>
 </div>
 
@@ -2103,10 +2154,12 @@
       gold: hero.startGold || 1600,
       fame: 0,
       shipId: 0,
+      fleet: [0],
       hp: 100,
       supply: 100,
       maxSupply: 100,
       cargo: {},
+      openedChests: {},
       discoveries: [],
       storyStep: 0,
       totalProfit: 0,
@@ -2125,11 +2178,11 @@
       crew: [protagonistId],
       visitedPorts: [startP.id],
       market,
-      ship: { x: sx, y: sy, angle: 0.15, speedKnots: 0, route: [], destName: '' },
+      ship: { x: sx, y: sy, angle: 0.15, speedKnots: 0, route: [], destName: '', destPortId: null, trail: [] },
       eventCooldown: 30,
       logs: [
         { text: `1502年4月，${hero.name}在【${startP.name}】升起白帆，开启环游七大洲四大洋的蔚蓝航程！`, cls: 'gold' },
-        { text: '提示：点击任意港口或海面即可规划蓝色虚线航线，双指捏合或滚轮可缩放海图。', cls: 'teal' }
+        { text: '提示：点击海面各国舰队/海盗可选择接战、劫掠或规避；造船厂最多可组建 8 艘船的庞大舰队！', cls: 'teal' }
       ]
     };
   }
@@ -2141,7 +2194,29 @@
   function loadGame() {
     try { const r = localStorage.getItem(SAVE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
   }
-  function getShipSpec() { return SHIPS[state.shipId]; }
+  const MAX_FLEET = 8;
+  function getFleet() {
+    if (!state) return [0];
+    if (!Array.isArray(state.fleet) || state.fleet.length === 0) state.fleet = [state.shipId || 0];
+    return state.fleet;
+  }
+  function getShipSpec() {
+    const fl = getFleet();
+    const flag = SHIPS[fl[0]] || SHIPS[0];
+    let cargo = 0, maxHp = 0, guns = 0, spdSum = 0;
+    fl.forEach(id => {
+      const s = SHIPS[id] || SHIPS[0];
+      cargo += s.cargo; maxHp += s.maxHp; guns += s.guns; spdSum += s.speed;
+    });
+    return {
+      id: fl[0],
+      name: fl.length > 1 ? `${flag.name}等${fl.length}艘舰队` : flag.name,
+      flagName: flag.name,
+      count: fl.length,
+      cargo, maxHp, guns,
+      speed: Math.max(0.85, spdSum / fl.length)
+    };
+  }
   function getCargoCount() { return Object.values(state.cargo).reduce((s, c) => s + c.qty, 0); }
   function addLog(text, cls = '') {
     state.logs.unshift({ text, cls });
@@ -2255,20 +2330,38 @@
     const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
     const [mx, my] = screenToMap(sx, sy);
 
-    // 1. 检查是否点击了某个港口徽章
-    for (const p of PORTS) {
-      const [px, py] = geoToMap(p.lon, p.lat);
-      const [psx, psy] = mapToScreen(px, py);
-      if (Math.hypot(sx - psx, sy - psy) < 22) {
-        selectedPort = p;
-        updateSidePanel();
+    // 1. 检查是否点击了海面上的他国舰队或海盗船队
+    for (const npc of npcShips) {
+      if (npc.respawn > 0) continue;
+      const fwd = npc.t <= 1;
+      const pos = evalRoute(npc.pts, fwd ? npc.t : 2 - npc.t);
+      const [nsx, nsy] = mapToScreen(pos.x, pos.y);
+      if (Math.hypot(sx - nsx, sy - nsy) < 26) {
+        openSeaEncounter(npc);
         return;
       }
     }
-    // 2. 否则在海面上直接设定蓝色虚线航线
+
+    // 2. 检查是否点击了某个港口徽章（近处直接进像素城镇，远处立刻规划航线扬帆前往！）
+    for (const p of PORTS) {
+      const [px, py] = geoToMap(p.lon, p.lat);
+      const [psx, psy] = mapToScreen(px, py);
+      if (Math.hypot(sx - psx, sy - psy) < 24) {
+        selectedPort = p;
+        updateSidePanel();
+        if (Math.hypot(state.ship.x - px, state.ship.y - py) < 34) {
+          openPort(p, null);
+        } else {
+          planSeaRouteToPort(p);
+        }
+        return;
+      }
+    }
+    // 3. 否则在海面上直接设定蓝色虚线航线
     if (isWaterMap(mx, my)) {
       state.ship.route = [[mx, my]];
       state.ship.destName = '指定海域';
+      state.ship.destPortId = null;
       cam.follow = true;
       updateSidePanel();
     }
@@ -2290,19 +2383,99 @@
     pts.push([tx, ty]);
     state.ship.route = pts;
     state.ship.destName = port.name;
+    state.ship.destPortId = port.id;
     cam.follow = true;
     addLog(`已规划前往【${port.name}】的航线，扬帆起航！`, 'teal');
     updateSidePanel();
   }
 
-  // NPC 商船队（严格海上航路）
+  // 14 支全球海域实时巡航舰队（7 支各国商船/护航舰队 + 7 支海盗舰队，均可点击或靠近触发遭遇战！）
   const npcShips = [
-    { pts: [[-10.2, 38.4], [-10.0, 36.6], [-7.8, 36.2], [-6.6, 36.4]], t: 0.25, speed: 0.015 },
-    { pts: [[5.4, 42.9], [7.2, 43.3], [8.8, 43.9]],                    t: 0.55, speed: 0.020 },
-    { pts: [[12.9, 44.8], [15.5, 42.4], [18.8, 39.8], [21.5, 36.5], [23.5, 37.3]], t: 0.35, speed: 0.009 },
-    { pts: [[24.0, 37.0], [26.8, 35.0], [29.6, 31.8]],                t: 0.70, speed: 0.012 },
-    { pts: [[1.6, 51.3], [2.8, 51.8], [3.9, 52.3]],                   t: 0.40, speed: 0.024 },
+    { id:'pt_convoy', name:'葡萄牙皇家商队', nation:'葡萄牙', isPirate:false, ships:3, maxHp:130, guns:26, bounty:520, lootGood:'wine',      flag:'#2e8b57', pts:[[-11.2,38.2],[-10.6,36.2],[-8.0,35.8],[-6.6,36.2]], t:0.20, speed:0.011, cd:0, respawn:0 },
+    { id:'barbary_1', name:'北非巴巴里海盗', nation:'海盗',   isPirate:true,  ships:2, maxHp:95,  guns:20, bounty:380, lootGood:'spice',     flag:'#1a1414', pts:[[-4.5,36.2],[0.8,37.2],[5.5,37.8],[9.5,38.2]],       t:0.45, speed:0.013, cd:0, respawn:0 },
+    { id:'ven_silk',  name:'威尼斯丝绸商队', nation:'威尼斯', isPirate:false, ships:3, maxHp:145, guns:28, bounty:620, lootGood:'glass',     flag:'#c9382b', pts:[[13.4,44.2],[15.8,42.0],[18.8,39.5],[22.0,36.8]],    t:0.35, speed:0.010, cd:0, respawn:0 },
+    { id:'ott_cors',  name:'奥斯曼红海海盗', nation:'海盗',   isPirate:true,  ships:3, maxHp:140, guns:30, bounty:540, lootGood:'carpet',    flag:'#1a1414', pts:[[24.5,36.8],[27.0,34.8],[29.8,32.2]],                t:0.65, speed:0.012, cd:0, respawn:0 },
+    { id:'eng_north', name:'英格兰北海商队', nation:'英格兰', isPirate:false, ships:2, maxHp:115, guns:24, bounty:460, lootGood:'wool',      flag:'#2a63a8', pts:[[1.4,51.2],[2.8,51.8],[4.2,52.4]],                   t:0.40, speed:0.018, cd:0, respawn:0 },
+    { id:'es_gold',   name:'西班牙黄金大帆船',nation:'西班牙',isPirate:false, ships:4, maxHp:220, guns:46, bounty:980, lootGood:'gold_ore',  flag:'#d49b24', pts:[[-74.0,22.5],[-58.0,26.0],[-36.0,32.0],[-14.0,36.5]],t:0.30, speed:0.007, cd:0, respawn:0 },
+    { id:'carib_pir', name:'加勒比黑帆掠夺者',nation:'海盗',  isPirate:true,  ships:3, maxHp:155, guns:34, bounty:640, lootGood:'sugar',     flag:'#1a1414', pts:[[-84.0,23.5],[-76.5,20.5],[-68.0,17.5],[-79.0,15.5]],t:0.55, speed:0.011, cd:0, respawn:0 },
+    { id:'atl_king',  name:'大西洋红胡子海盗',nation:'海盗',  isPirate:true,  ships:4, maxHp:230, guns:48, bounty:960, lootGood:'gems',      flag:'#1a1414', pts:[[-22.0,34.0],[-18.0,26.0],[-20.0,15.0],[-16.0,24.0]],t:0.15, speed:0.009, cd:0, respawn:0 },
+    { id:'cape_pir',  name:'好望角风暴海盗', nation:'海盗',   isPirate:true,  ships:3, maxHp:180, guns:38, bounty:760, lootGood:'gold_ore',  flag:'#1a1414', pts:[[14.0,-34.5],[20.0,-36.8],[28.0,-34.0],[22.0,-37.5]],t:0.40, speed:0.010, cd:0, respawn:0 },
+    { id:'ind_spice', name:'奥斯曼印度洋舰队',nation:'奥斯曼',isPirate:false, ships:4, maxHp:210, guns:42, bounty:880, lootGood:'spice',     flag:'#8c2d3a', pts:[[55.0,16.0],[66.0,13.0],[74.5,10.5],[82.0,6.0]],     t:0.50, speed:0.009, cd:0, respawn:0 },
+    { id:'mal_pir',   name:'马六甲红旗海盗', nation:'海盗',   isPirate:true,  ships:3, maxHp:165, guns:36, bounty:680, lootGood:'spice',     flag:'#1a1414', pts:[[96.0,5.5],[101.5,1.8],[107.0,4.5],[112.0,10.0]],    t:0.60, speed:0.011, cd:0, respawn:0 },
+    { id:'ming_fl',   name:'大明宝船护航队', nation:'大明',   isPirate:false, ships:5, maxHp:280, guns:54, bounty:1280,lootGood:'porcelain', flag:'#c43222', pts:[[116.0,21.5],[120.5,24.5],[123.5,28.5],[127.0,31.5]],t:0.25, speed:0.009, cd:0, respawn:0 },
+    { id:'east_pir',  name:'东海倭寇快船队', nation:'海盗',   isPirate:true,  ships:2, maxHp:110, guns:22, bounty:440, lootGood:'silk',      flag:'#1a1414', pts:[[120.0,23.5],[124.0,26.5],[128.0,30.5],[123.0,25.0]],t:0.70, speed:0.013, cd:0, respawn:0 },
+    { id:'rio_merch', name:'葡萄牙南美银船队',nation:'葡萄牙',isPirate:false, ships:3, maxHp:165, guns:32, bounty:720, lootGood:'silver',    flag:'#2e8b57', pts:[[-41.0,-23.0],[-34.0,-15.0],[-31.0,-5.0],[-38.0,-18.0]],t:0.45,speed:0.009,cd:0,respawn:0 }
   ];
+
+  function openSeaEncounter(npc) {
+    if (!npc || npc.respawn > 0) return;
+    state.ship.route = [];
+    const spec = getShipSpec();
+    const isPir = npc.isPirate;
+    document.getElementById('encTitle').textContent = isPir ? `🏴‍☠️ 遭遇海盗舰队 · ${npc.name}` : `⛵ 遭遇他国舰队 · ${npc.name}`;
+    document.getElementById('encBadge').textContent = isPir ? `海盗 · ${npc.ships}艘` : `${NATION_FLAGS[npc.nation]||'🏳️'} ${npc.nation} · ${npc.ships}艘`;
+    document.getElementById('encBody').innerHTML = `
+      <div>对方规模：<b>${npc.ships} 艘战船</b> · 火力 <b>${npc.guns} 门炮</b> · 耐久 <b>${npc.maxHp}</b></div>
+      <div style="margin-top:4px;">我方舰队：<b>${spec.count} 艘战船</b>（总火力 <b>${spec.guns} 门炮</b> · 总耐久 <b>${Math.round(state.hp)}/${spec.maxHp}</b>）</div>
+      <div style="margin-top:6px; color:${isPir ? '#ffae8c' : '#9ee8c4'};">
+        ${isPir
+          ? `击溃海盗可获悬赏 <b>${npc.bounty} 金</b> 与 <b>${GOODS[npc.lootGood].icon}${GOODS[npc.lootGood].name}</b>，并提升附近国家友好度！`
+          : `这是【${npc.nation}】的合法船队。你可以鸣笛致意获取商情与友好度，也可以升起黑旗强行劫掠夺取 <b>${npc.bounty} 金</b> 与珍贵货物！`}
+      </div>
+    `;
+    const acts = document.getElementById('encActions');
+    acts.innerHTML = '';
+
+    if (isPir) {
+      const btnFight = document.createElement('button');
+      btnFight.className = 'wood-btn gold';
+      btnFight.textContent = '⚔️ 迎战剿匪';
+      btnFight.onclick = () => {
+        document.getElementById('encounterModal').classList.remove('open');
+        startNavalBattle(null, { name: npc.name, maxHp: npc.maxHp, guns: npc.guns, reward: npc.bounty, bounty: npc.bounty, fame: 70, ships: npc.ships, lootGood: npc.lootGood, isMerchant: false, npcRef: npc });
+      };
+      acts.appendChild(btnFight);
+    } else {
+      const btnGreet = document.createElement('button');
+      btnGreet.className = 'wood-btn sea';
+      btnGreet.textContent = '🤝 鸣笛致意';
+      btnGreet.onclick = () => {
+        document.getElementById('encounterModal').classList.remove('open');
+        npc.cd = 25;
+        if (state.nations && state.nations[npc.nation]) {
+          state.nations[npc.nation].rep = Math.min(100, state.nations[npc.nation].rep + 3);
+        }
+        const tipPort = PORTS.find(p => p.demand.includes(npc.lootGood)) || PORTS[0];
+        MusicEngine.sfxCoin();
+        addLog(`🤝 与【${npc.name}】鸣笛致意！${npc.nation}友好 +3，对方透露【${tipPort.name}】正高价收购${GOODS[npc.lootGood].name}！`, 'teal');
+        updateSidePanel(); saveGame();
+      };
+      acts.appendChild(btnGreet);
+
+      const btnRaid = document.createElement('button');
+      btnRaid.className = 'wood-btn pirate-flag-on';
+      btnRaid.textContent = '🏴‍☠️ 挂黑旗强行劫掠';
+      btnRaid.onclick = () => {
+        document.getElementById('encounterModal').classList.remove('open');
+        state.pirateMode = true;
+        syncPirateFlagBtn();
+        startNavalBattle(null, { name: npc.name, nation: npc.nation, maxHp: npc.maxHp, guns: npc.guns, reward: npc.bounty, bounty: npc.bounty, fame: 85, ships: npc.ships, lootGood: npc.lootGood, isMerchant: true, npcRef: npc });
+      };
+      acts.appendChild(btnRaid);
+    }
+
+    const btnFlee = document.createElement('button');
+    btnFlee.className = 'wood-btn';
+    btnFlee.textContent = isPir ? '💨 满帆规避（逃跑）' : '⛵ 擦肩而过';
+    btnFlee.onclick = () => {
+      document.getElementById('encounterModal').classList.remove('open');
+      npc.cd = 18;
+      addLog(isPir ? `💨 拉满顺风帆，成功甩开了【${npc.name}】！` : `⛵ 向【${npc.name}】挥手致意后继续航行。`, 'teal');
+    };
+    acts.appendChild(btnFlee);
+
+    document.getElementById('encounterModal').classList.add('open');
+  }
 
   function evalRoute(pts, u) {
     const n = pts.length - 1;
@@ -2313,43 +2486,56 @@
     return { x: ax + (bx - ax) * loc, y: ay + (by - ay) * loc, ang: Math.atan2(by - ay, bx - ax) };
   }
 
-  // 绘制精细小帆船（在高清海图上）
-  function drawMapShip(g, sx, sy, angle, isPlayer, nowSec) {
-    const bob = Math.sin(nowSec * 3.2 + sx * 0.04) * 1.4;
+  // 绘制精细小帆船（支持区分玩家旗舰/僚舰、各国彩旗商船、黑帆海盗船！）
+  function drawMapShip(g, sx, sy, angle, isPlayer, nowSec, opts = {}) {
+    const bob = Math.sin(nowSec * 3.2 + sx * 0.04 + (opts.phase || 0)) * 1.4;
     const dir = Math.cos(angle) < 0 ? -1 : 1;
+    const scale = opts.scale || (isPlayer ? 1.0 : 0.72);
+    const isPir = !!opts.isPirate;
+    const flagCol = opts.flag || (isPlayer ? (state.pirateMode ? '#1a1414' : '#c9382b') : '#3875b8');
     g.save();
     g.translate(sx, sy + bob);
     g.scale(dir, 1);
 
-    // 阴影与尾迹
+    // 阴影与白色浪花尾迹
+    g.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    g.beginPath(); g.ellipse(-9 * scale, 5 * scale, 8 * scale, 2.2 * scale, 0, 0, 6.28); g.fill();
     g.fillStyle = 'rgba(18, 42, 68, 0.32)';
-    g.beginPath(); g.ellipse(0, 6, isPlayer ? 13 : 9, 3.5, 0, 0, 6.28); g.fill();
+    g.beginPath(); g.ellipse(0, 6 * scale, 12 * scale, 3.2 * scale, 0, 0, 6.28); g.fill();
 
+    g.scale(scale, scale);
     // 木质船身
-    const s = isPlayer ? 1.0 : 0.72;
-    g.scale(s, s);
-    g.fillStyle = '#4e2c15';
+    g.fillStyle = isPir ? '#241a18' : '#4e2c15';
     g.beginPath();
     g.moveTo(-12, 1); g.lineTo(13, 1); g.lineTo(9, 6); g.lineTo(-10, 6); g.closePath(); g.fill();
-    g.fillStyle = '#995c2d';
+    g.fillStyle = isPir ? '#4a2b25' : '#995c2d';
     g.fillRect(-10, -1, 20, 3);
-    g.fillStyle = '#ecc262';
+    g.fillStyle = isPir ? '#c94538' : '#ecc262';
     g.fillRect(-9, 1, 18, 1.2);
 
-    // 桅杆与鼓风白帆
+    // 桅杆与鼓风帆
     g.fillStyle = '#3d2210';
     g.fillRect(-1, -18, 2, 18);
-    g.fillStyle = isPlayer ? '#fffaf0' : '#f2e6cf';
+    g.fillStyle = isPir ? '#2e2729' : (isPlayer ? '#fffaf0' : '#f4ead6');
     g.beginPath();
     g.moveTo(-6, -15); g.quadraticCurveTo(6, -13, 8, -3); g.lineTo(-6, -3); g.closePath(); g.fill();
-    g.strokeStyle = '#c4ae86'; g.lineWidth = 0.8; g.stroke();
+    g.strokeStyle = isPir ? '#6e5858' : '#c4ae86'; g.lineWidth = 0.8; g.stroke();
 
-    if (isPlayer) {
-      // 经典红十字纹章 + 红旗
+    // 船帆徽章与旗帜
+    if (isPir || (isPlayer && state.pirateMode)) {
+      g.fillStyle = '#f2e8dc';
+      g.fillRect(-1, -11, 4, 4);
+      g.fillStyle = '#181414';
+      g.fillRect(1, -19, 7, 3.5);
+    } else if (isPlayer) {
       g.fillStyle = '#c9382b';
       g.fillRect(0, -12, 2, 6);
       g.fillRect(-2, -10, 6, 2);
       g.fillRect(1, -19, 6, 2.5);
+    } else {
+      g.fillStyle = flagCol;
+      g.fillRect(1, -19, 6, 3);
+      g.fillRect(-1, -11, 3, 3);
     }
     g.restore();
   }
@@ -2381,7 +2567,7 @@
       mctx.beginPath(); mctx.arc(dx, dy, 2.6, 0, 6.28); mctx.fill();
     }
 
-    // 3. 蓝色虚线航线规划（完全对标图2！）
+    // 3. 蓝色虚线航线规划
     if (state.ship.route.length > 0) {
       mctx.save();
       mctx.strokeStyle = '#1b78d6';
@@ -2392,7 +2578,6 @@
       mctx.moveTo(state.ship.x, state.ship.y);
       for (const pt of state.ship.route) mctx.lineTo(pt[0], pt[1]);
       mctx.stroke();
-      // 终点锚点圆环
       const last = state.ship.route[state.ship.route.length - 1];
       mctx.setLineDash([]);
       mctx.fillStyle = '#1b78d6';
@@ -2402,7 +2587,7 @@
 
     mctx.restore();
 
-    // 4. 在高清屏幕空间绘制圆形像素港口徽章、港名、NPC商船与玩家旗舰（保证任何缩放下都清晰锐利！）
+    // 4. 在高清屏幕空间绘制圆形像素港口徽章与港名
     for (const p of PORTS) {
       const [mx, my] = geoToMap(p.lon, p.lat);
       const [sx, sy] = mapToScreen(mx, my);
@@ -2417,11 +2602,9 @@
       const rad = isSel ? 16 : (isUltraWide ? (world7.includes(p.id) ? 9 : 4) : (isGlobalZoom ? (majorIds.includes(p.id) ? 11 : 6) : 14));
       const badge = badgeImgs[getPortArtKey(p.style)];
 
-      // 柔和投影
       mctx.fillStyle = 'rgba(20, 32, 48, 0.35)';
       mctx.beginPath(); mctx.arc(sx, sy + 2, rad + 1, 0, 6.28); mctx.fill();
 
-      // 圆形裁剪绘入高清 AI 像素港口徽章！
       mctx.save();
       mctx.beginPath(); mctx.arc(sx, sy, rad, 0, 6.28); mctx.closePath(); mctx.clip();
       if (badge && badge.complete) {
@@ -2431,7 +2614,6 @@
       }
       mctx.restore();
 
-      // 金色/高亮圆环边框
       mctx.strokeStyle = isSel ? '#fff3a8' : '#d6a95c';
       mctx.lineWidth = isSel ? 3 : 2;
       mctx.beginPath(); mctx.arc(sx, sy, rad, 0, 6.28); mctx.stroke();
@@ -2448,19 +2630,71 @@
       }
     }
 
-    // NPC 商船
+    // 5. 全球 14 支实时航行的他国商船队与海盗舰队（按真实船数编队显示 + 悬浮名牌，点击可遭遇！）
     for (const npc of npcShips) {
+      if (npc.respawn > 0) continue;
       const fwd = npc.t <= 1;
       const pos = evalRoute(npc.pts, fwd ? npc.t : 2 - npc.t);
       const [sx, sy] = mapToScreen(pos.x, pos.y);
-      if (sx > -30 && sx < W + 30 && sy > -30 && sy < H + 30) {
-        drawMapShip(mctx, sx, sy, pos.ang + (fwd ? 0 : Math.PI), false, nowSec);
+      if (sx < -45 || sx > W + 45 || sy < -45 || sy > H + 45) continue;
+      const heading = pos.ang + (fwd ? 0 : Math.PI);
+      const showCount = Math.min(3, npc.ships);
+      for (let i = showCount - 1; i >= 0; i--) {
+        const back = i * 13;
+        const side = i === 0 ? 0 : (i % 2 === 1 ? -6 : 6);
+        const ox = -Math.cos(heading) * back - Math.sin(heading) * side;
+        const oy = -Math.sin(heading) * back + Math.cos(heading) * side;
+        drawMapShip(mctx, sx + ox, sy + oy, heading, false, nowSec, {
+          isPirate: npc.isPirate,
+          flag: npc.flag,
+          scale: i === 0 ? 0.78 : 0.62,
+          phase: i * 1.1
+        });
+      }
+      if (cam.zoom >= 0.75) {
+        mctx.font = 'bold 10px "PingFang SC", sans-serif';
+        mctx.textAlign = 'center';
+        const tag = `${npc.isPirate ? '🏴‍☠️' : (NATION_FLAGS[npc.nation]||'⛵')}${npc.name}(${npc.ships}艘)`;
+        const tw = mctx.measureText(tag).width + 8;
+        mctx.fillStyle = npc.isPirate ? 'rgba(65,14,14,0.82)' : 'rgba(20,34,54,0.80)';
+        mctx.fillRect(sx - tw / 2, sy - 27, tw, 13);
+        mctx.fillStyle = npc.isPirate ? '#ffb8ad' : '#e8f4ff';
+        mctx.fillText(tag, sx, sy - 17);
       }
     }
 
-    // 玩家旗舰
+    // 6. 玩家真实多船舰队编队（1艘就画1艘，最多8艘排成宏伟尾随航列！）
+    const fl = getFleet();
     const [psx, psy] = mapToScreen(state.ship.x, state.ship.y);
-    drawMapShip(mctx, psx, psy, state.ship.angle, true, nowSec);
+    const trail = state.ship.trail || [];
+    for (let i = fl.length - 1; i >= 1; i--) {
+      let fx, fy, fang = state.ship.angle;
+      const tIdx = i * 5;
+      if (trail.length > tIdx) {
+        const pt = trail[trail.length - 1 - tIdx];
+        const [tsx, tsy] = mapToScreen(pt.x, pt.y);
+        const side = (i % 2 === 1 ? -1 : 1) * (5 + Math.floor(i / 2) * 3);
+        fx = tsx - Math.sin(pt.a) * side;
+        fy = tsy + Math.cos(pt.a) * side;
+        fang = pt.a;
+      } else {
+        const back = i * 16;
+        const side = (i % 2 === 1 ? -1 : 1) * (6 + Math.floor(i / 2) * 4);
+        fx = psx - Math.cos(state.ship.angle) * back - Math.sin(state.ship.angle) * side;
+        fy = psy - Math.sin(state.ship.angle) * back + Math.cos(state.ship.angle) * side;
+      }
+      drawMapShip(mctx, fx, fy, fang, true, nowSec, { scale: 0.76, phase: i * 0.9 });
+    }
+    // 旗舰在最前方领航
+    drawMapShip(mctx, psx, psy, state.ship.angle, true, nowSec, { scale: 1.02 });
+    if (fl.length > 1) {
+      mctx.font = 'bold 10px sans-serif'; mctx.textAlign = 'center';
+      const ftag = `⛵ ${fl.length}艘舰队`;
+      const tw = mctx.measureText(ftag).width + 8;
+      mctx.fillStyle = 'rgba(32,20,10,0.85)'; mctx.fillRect(psx - tw / 2, psy - 30, tw, 13);
+      mctx.strokeStyle = '#f0c86e'; mctx.lineWidth = 1; mctx.strokeRect(psx - tw / 2, psy - 30, tw, 13);
+      mctx.fillStyle = '#ffe99c'; mctx.fillText(ftag, psx, psy - 20);
+    }
   }
 
   // =========================================================================
@@ -2878,7 +3112,7 @@
   function getTownImg(key) {
     if (!townImgs[key]) {
       const im = new Image();
-      im.src = `towns/${key}.webp`;
+      im.src = `towns/${key}.webp?v=50`;
       townImgs[key] = im;
     }
     return townImgs[key];
@@ -2886,20 +3120,31 @@
 
   // 6 张真实地标城镇的精准建筑交互坐标（对应每张图里的真实交易所/总督府/酒馆/造船厂/码头位置！）
   const TOWN_LAYOUTS = {
-    europe:    { spawn:[510,590], spots:[ {id:'market',label:'⚖️ 交易所',x:365,y:310}, {id:'gov',label:'🏛️ 总督府',x:1110,y:285}, {id:'tavern',label:'🍺 海员酒馆',x:680,y:510}, {id:'shipyard',label:'🔨 造船厂',x:1210,y:560}, {id:'dock',label:'⚓ 码头补给',x:490,y:670} ] },
-    ming:      { spawn:[640,565], spots:[ {id:'gov',label:'🏛️ 市舶司衙门',x:220,y:345}, {id:'market',label:'⚖️ 丝瓷行会',x:540,y:390}, {id:'tavern',label:'🍺 江南茶楼',x:920,y:365}, {id:'shipyard',label:'🔨 福船船坞',x:1220,y:455}, {id:'dock',label:'⚓ 刺桐码头',x:520,y:620} ] },
-    venice:    { spawn:[640,610], spots:[ {id:'gov',label:'🏛️ 圣马可总督府',x:1030,y:330}, {id:'market',label:'⚖️ 琉璃集市',x:850,y:560}, {id:'tavern',label:'🍺 运河酒馆',x:820,y:645}, {id:'shipyard',label:'🔨 威尼斯兵工厂',x:1185,y:615}, {id:'dock',label:'⚓ 贡多拉码头',x:580,y:680} ] },
-    oriental:  { spawn:[720,575], spots:[ {id:'gov',label:'🏛️ 苏丹宫殿',x:240,y:280}, {id:'market',label:'⚖️ 大巴扎香料市',x:540,y:455}, {id:'tavern',label:'🍺 异域茶馆',x:935,y:485}, {id:'shipyard',label:'🔨 三角帆船坞',x:1245,y:595}, {id:'dock',label:'⚓ 法罗斯灯塔港',x:365,y:620} ] },
-    athens:    { spawn:[670,585], spots:[ {id:'gov',label:'🏛️ 卫城神庙广场',x:520,y:200}, {id:'market',label:'⚖️ 爱琴海集市',x:855,y:420}, {id:'tavern',label:'🍺 蓝顶海边酒馆',x:485,y:545}, {id:'shipyard',label:'🔨 木质船坞',x:1050,y:585}, {id:'dock',label:'⚓ 蔚蓝码头',x:670,y:680} ] },
-    caribbean: { spawn:[760,575], spots:[ {id:'gov',label:'🏛️ 莫罗海岸要塞',x:280,y:250}, {id:'market',label:'⚖️ 砂糖白银市集',x:810,y:410}, {id:'tavern',label:'🍺 朗姆酒馆',x:620,y:540}, {id:'shipyard',label:'🔨 加勒比船坞',x:660,y:680}, {id:'dock',label:'⚓ 殖民地码头',x:1080,y:620} ] },
+    europe:    { spawn:[510,590], spots:[ {id:'market',label:'⚖️ 交易所',x:365,y:310}, {id:'gov',label:'🏛️ 总督府',x:1110,y:285}, {id:'tavern',label:'🍺 海员酒馆',x:680,y:510}, {id:'shipyard',label:'🔨 造船厂',x:1210,y:560}, {id:'dock',label:'⚓ 码头补给',x:490,y:670} ], chests:[[210,490],[890,340],[1310,670]] },
+    ming:      { spawn:[640,565], spots:[ {id:'gov',label:'🏛️ 市舶司衙门',x:220,y:345}, {id:'market',label:'⚖️ 丝瓷行会',x:540,y:390}, {id:'tavern',label:'🍺 江南茶楼',x:920,y:365}, {id:'shipyard',label:'🔨 福船船坞',x:1220,y:455}, {id:'dock',label:'⚓ 刺桐码头',x:520,y:620} ], chests:[[340,540],[780,290],[1120,640]] },
+    venice:    { spawn:[640,610], spots:[ {id:'gov',label:'🏛️ 圣马可总督府',x:1030,y:330}, {id:'market',label:'⚖️ 琉璃集市',x:850,y:560}, {id:'tavern',label:'🍺 运河酒馆',x:820,y:645}, {id:'shipyard',label:'🔨 威尼斯兵工厂',x:1185,y:615}, {id:'dock',label:'⚓ 贡多拉码头',x:580,y:680} ], chests:[[310,520],[760,360],[1260,440]] },
+    oriental:  { spawn:[720,575], spots:[ {id:'gov',label:'🏛️ 苏丹宫殿',x:240,y:280}, {id:'market',label:'⚖️ 大巴扎香料市',x:540,y:455}, {id:'tavern',label:'🍺 异域茶馆',x:935,y:485}, {id:'shipyard',label:'🔨 三角帆船坞',x:1245,y:595}, {id:'dock',label:'⚓ 法罗斯灯塔港',x:365,y:620} ], chests:[[190,510],[740,340],[1140,420]] },
+    athens:    { spawn:[670,585], spots:[ {id:'gov',label:'🏛️ 卫城神庙广场',x:520,y:200}, {id:'market',label:'⚖️ 爱琴海集市',x:855,y:420}, {id:'tavern',label:'🍺 蓝顶海边酒馆',x:485,y:545}, {id:'shipyard',label:'🔨 木质船坞',x:1050,y:585}, {id:'dock',label:'⚓ 蔚蓝码头',x:670,y:680} ], chests:[[280,440],[980,310],[1220,660]] },
+    caribbean: { spawn:[760,575], spots:[ {id:'gov',label:'🏛️ 莫罗海岸要塞',x:280,y:250}, {id:'market',label:'⚖️ 砂糖白银市集',x:810,y:410}, {id:'tavern',label:'🍺 朗姆酒馆',x:620,y:540}, {id:'shipyard',label:'🔨 加勒比船坞',x:660,y:680}, {id:'dock',label:'⚓ 殖民地码头',x:1080,y:620} ], chests:[[380,480],[960,310],[1240,560]] },
   };
 
   let townState = null;
+  const dpadState = { up: false, down: false, left: false, right: false };
+  document.querySelectorAll('#townDpad button[data-dir]').forEach(btn => {
+    const dir = btn.dataset.dir;
+    const on = e => { e.preventDefault(); dpadState[dir] = true; };
+    const off = e => { e.preventDefault(); dpadState[dir] = false; };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointerleave', off);
+    btn.addEventListener('pointercancel', off);
+  });
 
   function openTownView(port) {
     currentPort = port;
     selectedPort = port;
     state.ship.route = [];
+    state.ship.destPortId = null;
     if (!state.visitedPorts.includes(port.id)) {
       state.visitedPorts.push(port.id);
       state.fame += 40;
@@ -2909,14 +3154,15 @@
     MusicEngine.setMode(tKey);
     const layout = TOWN_LAYOUTS[tKey] || TOWN_LAYOUTS.europe;
     const natKey = getPortNationKey(port);
+    if (!state.openedChests) state.openedChests = {};
 
     // 生成 5 位当地特色巡逻像素 NPC
     const npcRoles = [
       { name: '港口商贩', shirt: '#d97b38', hat: '#f0d599', chat: `“欢迎来到${port.name}！这里的${GOODS[port.specialty[0]].name}品质全海域数一数二！”` },
-      { name: '老水手',   shirt: '#3973a8', hat: '#c94335', chat: `“听说最近全球商情波动很大，去交易所点『暴利航线』能一眼看穿发财路子！”` },
-      { name: `${natKey}卫兵`, shirt: '#5e6c82', hat: '#d6b46c', chat: `“这里是${natKey}管辖的良港。若想提升爵位与繁荣度，去总督府投资最划算！”` },
+      { name: '老水手',   shirt: '#3973a8', hat: '#c94335', chat: `“听说造船厂可以一口气组建最多 8 艘船的庞大舰队，出海横扫海盗！”` },
+      { name: `${natKey}卫兵`, shirt: '#5e6c82', hat: '#d6b46c', chat: `“这里是${natKey}管辖的良港。城里还藏着 3 个闪光宝箱，四处走走说不定能捡到宝！”` },
       { name: '吟游诗人', shirt: '#8f4a7a', hat: '#f2c978', chat: `“听着海风与当地乐声，每一座港湾都藏着属于航海家的浪漫传奇啊……”` },
-      { name: '情报贩子', shirt: '#3a6e54', hat: '#2b241d', chat: `“嘘……想发横财？海上挂起骷髅黑旗就能劫掠各国商船，不过小心被总督通缉哦！”` }
+      { name: '情报贩子', shirt: '#3a6e54', hat: '#2b241d', chat: `“嘘……海面上到处都是各国商船和海盗船队，直接点他们就能选择开战、劫掠或规避！”` }
     ];
     const npcs = npcRoles.map((r, idx) => ({
       ...r,
@@ -2928,20 +3174,29 @@
       wait: Math.random() * 2
     }));
 
+    // 生成本城 3 个可探索宝箱（走近或点击拾取金币/特产/名声！）
+    const chests = (layout.chests || [[300,500],[900,360],[1180,620]]).map((c, idx) => ({
+      id: `${port.id}_c${idx}`,
+      x: c[0], y: c[1],
+      opened: !!state.openedChests[`${port.id}_c${idx}`],
+      rewardType: idx === 0 ? 'gold' : (idx === 1 ? 'good' : 'fame')
+    }));
+
     townState = {
       port, tKey, layout,
       px: layout.spawn[0], py: layout.spawn[1],
       tx: null, ty: null, targetSpot: null,
       dir: 1, walkPhase: 0,
       camX: layout.spawn[0], camY: layout.spawn[1],
-      npcs
+      npcs, chests
     };
 
     document.getElementById('townNameTxt').textContent = `${port.name} · ${NATION_FLAGS[natKey]} ${natKey}`;
-    document.getElementById('townSubTxt').textContent = `🎵 ${MusicEngine.getTitle(tKey)}`;
+    document.getElementById('townSubTxt').textContent = `🎵 ${MusicEngine.getTitle(tKey)} · 方向键/点地面探索`;
     document.getElementById('townNpcBubble').style.display = 'none';
     document.getElementById('townOverlay').classList.add('open');
     resizeTownCanvas();
+    requestAnimationFrame(resizeTownCanvas);
     updateSidePanel(); saveGame();
     setTimeout(() => checkAndTriggerStory(port.id), 260);
   }
@@ -2949,6 +3204,7 @@
   function closeTownView() {
     townState = null;
     currentPort = null;
+    Object.keys(dpadState).forEach(k => dpadState[k] = false);
     document.getElementById('townOverlay').classList.remove('open');
     document.getElementById('portModal').classList.remove('open');
     MusicEngine.setMode('sea');
@@ -2976,7 +3232,7 @@
   }
   window.addEventListener('resize', resizeTownCanvas);
 
-  // 点击像素城镇地面、建筑招牌或 NPC：像素小人自动跑过去并触发互动！
+  // 点击像素城镇地面、宝箱、建筑招牌或 NPC：像素小人自动跑过去并触发互动！
   townCanvas.addEventListener('pointerdown', e => {
     if (!townState || document.getElementById('portModal').classList.contains('open')) return;
     const rect = townCanvas.getBoundingClientRect();
@@ -2999,7 +3255,7 @@
         return;
       }
     }
-    // 3. 点地面自由走动
+    // 3. 点地面或宝箱自由走动
     townState.tx = Math.max(60, Math.min(TOWN_W - 60, wx));
     townState.ty = Math.max(110, Math.min(TOWN_H - 60, wy));
     townState.targetSpot = null;
@@ -3093,13 +3349,13 @@
     const rect = townCanvas.getBoundingClientRect();
     const W = rect.width, H = rect.height;
 
-    // 1. 玩家键盘或点击自动行走
+    // 1. 玩家键盘、虚拟方向键或点击自动行走
     let vx = 0, vy = 0;
     if (!document.getElementById('portModal').classList.contains('open') && !document.getElementById('dialogueOverlay').classList.contains('open')) {
-      if (keys['KeyW'] || keys['ArrowUp']) vy -= 1;
-      if (keys['KeyS'] || keys['ArrowDown']) vy += 1;
-      if (keys['KeyA'] || keys['ArrowLeft']) vx -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) vx += 1;
+      if (keys['KeyW'] || keys['ArrowUp'] || dpadState.up) vy -= 1;
+      if (keys['KeyS'] || keys['ArrowDown'] || dpadState.down) vy += 1;
+      if (keys['KeyA'] || keys['ArrowLeft'] || dpadState.left) vx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight'] || dpadState.right) vx += 1;
       if (vx !== 0 || vy !== 0) { townState.tx = null; townState.ty = null; townState.targetSpot = null; }
       else if (townState.tx !== null) {
         const dx = townState.tx - townState.px, dy = townState.ty - townState.py;
@@ -3115,10 +3371,48 @@
     if (Math.hypot(vx, vy) > 0.05) {
       const len = Math.hypot(vx, vy);
       vx /= len; vy /= len;
-      townState.px = Math.max(40, Math.min(TOWN_W - 40, townState.px + vx * 185 * dt));
-      townState.py = Math.max(100, Math.min(TOWN_H - 45, townState.py + vy * 185 * dt));
+      townState.px = Math.max(40, Math.min(TOWN_W - 40, townState.px + vx * 195 * dt));
+      townState.py = Math.max(100, Math.min(TOWN_H - 45, townState.py + vy * 195 * dt));
       if (Math.abs(vx) > 0.1) townState.dir = vx > 0 ? 1 : -1;
       townState.walkPhase += dt;
+    }
+
+    // 1.5 走近城内宝箱自动开启拾取奖励！
+    if (townState.chests) {
+      for (const ch of townState.chests) {
+        if (!ch.opened && Math.hypot(townState.px - ch.x, townState.py - ch.y) < 34) {
+          ch.opened = true;
+          state.openedChests[ch.id] = true;
+          MusicEngine.sfxDiscovery();
+          if (ch.rewardType === 'gold') {
+            const g = 180 + Math.floor(Math.random() * 140);
+            state.gold += g;
+            showTownBubble(`🎁 发现城中隐藏宝箱！获得 ${g} 杜卡特金币！`, null);
+            addLog(`🎁 在【${townState.port.name}】探索拾得宝箱：+${g} 金币！`, 'gold');
+          } else if (ch.rewardType === 'good') {
+            const gid = townState.port.specialty[0] || 'spice';
+            const free = Math.max(0, getShipSpec().cargo - getCargoCount());
+            const qty = Math.min(free, 3);
+            if (qty > 0) {
+              if (!state.cargo[gid]) state.cargo[gid] = { qty: 0, avgCost: 0 };
+              const prev = state.cargo[gid];
+              prev.avgCost = (prev.avgCost * prev.qty) / (prev.qty + qty);
+              prev.qty += qty;
+              showTownBubble(`🎁 发现商队遗落秘箱！获得 ${GOODS[gid].icon}${GOODS[gid].name} ×${qty}！`, null);
+              addLog(`🎁 在【${townState.port.name}】拾得当地特产：${GOODS[gid].name} ×${qty}！`, 'gold');
+            } else {
+              state.gold += 220;
+              showTownBubble(`🎁 货舱已满，将秘箱折现获得 220 杜卡特！`, null);
+            }
+          } else {
+            state.fame += 35;
+            state.gold += 100;
+            showTownBubble(`🎁 发现古老航海手札！名声 +35，金币 +100！`, null);
+            addLog(`🎁 在【${townState.port.name}】发现古老航海手札：名声 +35！`, 'teal');
+          }
+          updateSidePanel(); saveGame();
+        }
+      }
     }
 
     // 2. NPC 悠闲巡逻
@@ -3150,6 +3444,21 @@
     const img = getTownImg(townState.tKey);
     if (img.complete && img.naturalWidth > 0) {
       tctx.drawImage(img, 0, 0, TOWN_W, TOWN_H);
+    }
+
+    // 绘制城内可探索闪光宝箱
+    if (townState.chests) {
+      for (const ch of townState.chests) {
+        if (ch.opened) continue;
+        const glow = 0.55 + Math.sin(nowSec * 5 + ch.x) * 0.35;
+        tctx.fillStyle = `rgba(255, 224, 102, ${(glow * 0.45).toFixed(2)})`;
+        tctx.beginPath(); tctx.arc(ch.x, ch.y - 6, 16, 0, 6.28); tctx.fill();
+        tctx.fillStyle = '#7c471b'; tctx.fillRect(ch.x - 10, ch.y - 12, 20, 13);
+        tctx.fillStyle = '#f2c75c'; tctx.fillRect(ch.x - 10, ch.y - 8, 20, 3);
+        tctx.fillRect(ch.x - 2, ch.y - 10, 4, 6);
+        tctx.font = 'bold 10px sans-serif'; tctx.textAlign = 'center';
+        tctx.fillStyle = '#fff5b8'; tctx.fillText('🎁秘宝', ch.x, ch.y - 16);
+      }
     }
 
     // 目标落脚点金色圆环
@@ -3360,48 +3669,108 @@
   }
 
   function renderShipyardTab(body) {
+    const fl = getFleet();
     const curSpec = getShipSpec();
-    const dmg = curSpec.maxHp - Math.round(state.hp);
-    const repairCost = Math.ceil(dmg * 2.5);
+    const dmg = Math.max(0, curSpec.maxHp - Math.round(state.hp));
+    const repairCost = Math.ceil(dmg * 1.8);
+
+    const rosterHtml = fl.map((sid, idx) => {
+      const s = SHIPS[sid] || SHIPS[0];
+      const sellVal = Math.round((s.cost > 0 ? s.cost : 800) * 0.55);
+      return `
+        <div class="fleet-slot ${idx === 0 ? 'flagship' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b style="font-size:12.5px; color:#ffe9b0;">${idx === 0 ? '👑 旗舰' : `⛵ ${idx + 1}号舰`}</b>
+            <span style="font-size:11px; color:#cbb692;">载${s.cargo} · 炮${s.guns}</span>
+          </div>
+          <div style="font-size:12px; color:#fff2d2;">${s.name}</div>
+          <div style="display:flex; gap:4px; margin-top:2px;">
+            ${idx > 0 ? `<button class="wood-btn" style="padding:3px 6px; font-size:11px; flex:1;" data-setflag="${idx}">设旗舰</button>` : ''}
+            ${fl.length > 1 ? `<button class="wood-btn" style="padding:3px 6px; font-size:11px; flex:1;" data-sellship="${idx}">卖 ${sellVal}金</button>` : '<span style="font-size:11px; color:#99886c;">主舰不可售</span>'}
+          </div>
+        </div>
+      `;
+    }).join('');
+
     let html = `
-      <div class="good-card" style="margin-bottom:12px; padding:12px;">
+      <div class="good-card" style="margin-bottom:10px; padding:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <div style="font-size:15px; font-weight:700; color:#ffe7ad;">当前旗舰：${curSpec.name}</div>
-            <div style="font-size:12px; color:#cbb692; margin-top:2px;">耐久 ${Math.round(state.hp)}/${curSpec.maxHp} · 载货 ${curSpec.cargo} · 航速 ${(curSpec.speed * 100).toFixed(0)}% · 火炮 ${curSpec.guns}门</div>
+            <div style="font-size:15px; font-weight:800; color:#ffe7ad;">⛵ 当前舰队编成：${fl.length} / ${MAX_FLEET} 艘</div>
+            <div style="font-size:12px; color:#cbb692; margin-top:2px;">总耐久 ${Math.round(state.hp)}/${curSpec.maxHp} · 总载货 ${curSpec.cargo} · 总火炮 ${curSpec.guns}门 · 航速 ${(curSpec.speed * 100).toFixed(0)}%</div>
           </div>
-          <button class="wood-btn gold" id="btnRepair" ${dmg <= 0 || state.gold < repairCost ? 'disabled' : ''}>🔨 修理船体 (${repairCost} 金)</button>
+          <button class="wood-btn gold" id="btnRepair" ${dmg <= 0 || state.gold < repairCost ? 'disabled' : ''}>🔨 全舰队修缮 (${repairCost} 金)</button>
         </div>
       </div>
+      <div class="fleet-roster">${rosterHtml}</div>
+      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">🔨 订造新船编入舰队（最多 ${MAX_FLEET} 艘，海面实景编队航行！）</div>
       <div class="trade-grid">
     `;
     SHIPS.forEach(s => {
-      const owned = state.shipId >= s.id;
+      const buyCost = s.cost > 0 ? s.cost : 800;
+      const canAdd = fl.length < MAX_FLEET && state.gold >= buyCost;
       html += `
         <div class="good-card">
-          <div class="good-top"><span class="good-name">⛵ ${s.name}</span><span class="pill ${owned ? 'cheap' : ''}">${state.shipId === s.id ? '当前座驾' : (owned ? '已超越' : s.cost.toLocaleString() + ' 金')}</span></div>
+          <div class="good-top"><span class="good-name">⛵ ${s.name}</span><span class="pill">${buyCost.toLocaleString()} 金</span></div>
           <div style="font-size:12px; color:#d8c6a3; line-height:1.5;">${s.desc}</div>
-          <div class="good-meta"><span>载货 ${s.cargo}</span><span>耐久 ${s.maxHp}</span><span>火炮 ${s.guns}</span></div>
-          <button class="wood-btn gold" data-ship="${s.id}" ${owned || state.gold < s.cost ? 'disabled' : ''}>${owned ? '已拥有' : '订造新船'}</button>
+          <div class="good-meta"><span>载货 +${s.cargo}</span><span>耐久 +${s.maxHp}</span><span>火炮 +${s.guns}</span></div>
+          <button class="wood-btn gold" data-addship="${s.id}" ${!canAdd ? 'disabled' : ''}>${fl.length >= MAX_FLEET ? '舰队已满 (8/8)' : '⛵ 购置编入舰队'}</button>
         </div>
       `;
     });
     html += `</div>`;
     body.innerHTML = html;
+
     body.querySelector('#btnRepair').onclick = () => {
       if (dmg <= 0 || state.gold < repairCost) return;
       state.gold -= repairCost; state.hp = curSpec.maxHp;
-      MusicEngine.sfxCoin(); addLog(`在${currentPort.name}修缮了船体。`, 'teal');
-      renderShipyardTab(body); updateSidePanel();
+      MusicEngine.sfxCoin(); addLog(`在${currentPort.name}修缮了全舰队船体！`, 'teal');
+      renderShipyardTab(body); updateSidePanel(); saveGame();
     };
-    body.querySelectorAll('[data-ship]').forEach(btn => {
+    body.querySelectorAll('[data-addship]').forEach(btn => {
       btn.onclick = () => {
-        const sid = Number(btn.dataset.ship), t = SHIPS[sid];
-        if (state.gold < t.cost) return;
-        state.gold -= t.cost; state.shipId = sid; state.hp = t.maxHp;
-        state.maxSupply = 100 + sid * 35; state.supply = state.maxSupply;
-        MusicEngine.sfxDiscovery(); addLog(`🎉 焕然一新！换乘全新旗舰【${t.name}】！`, 'gold');
-        renderShipyardTab(body); updateSidePanel();
+        const sid = Number(btn.dataset.addship), t = SHIPS[sid];
+        const buyCost = t.cost > 0 ? t.cost : 800;
+        if (fl.length >= MAX_FLEET || state.gold < buyCost) return;
+        state.gold -= buyCost;
+        fl.push(sid);
+        state.shipId = fl[0];
+        state.hp += t.maxHp;
+        state.maxSupply = 100 + fl.length * 40;
+        state.supply = Math.min(state.maxSupply, state.supply + 40);
+        MusicEngine.sfxDiscovery();
+        addLog(`🎉 新舰下水！【${t.name}】编入舰队，当前共 ${fl.length}/${MAX_FLEET} 艘战船！`, 'gold');
+        renderShipyardTab(body); updateSidePanel(); saveGame();
+      };
+    });
+    body.querySelectorAll('[data-setflag]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.setflag);
+        if (idx <= 0 || idx >= fl.length) return;
+        const [chosen] = fl.splice(idx, 1);
+        fl.unshift(chosen);
+        state.shipId = fl[0];
+        MusicEngine.sfxCoin();
+        addLog(`👑 已任命【${SHIPS[chosen].name}】为舰队新旗舰！`, 'gold');
+        renderShipyardTab(body); updateSidePanel(); saveGame();
+      };
+    });
+    body.querySelectorAll('[data-sellship]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.sellship);
+        if (fl.length <= 1 || idx < 0 || idx >= fl.length) return;
+        const removed = SHIPS[fl[idx]] || SHIPS[0];
+        const sellVal = Math.round((removed.cost > 0 ? removed.cost : 800) * 0.55);
+        fl.splice(idx, 1);
+        state.shipId = fl[0];
+        state.gold += sellVal;
+        const ns = getShipSpec();
+        state.hp = Math.min(state.hp, ns.maxHp);
+        state.maxSupply = 100 + fl.length * 40;
+        state.supply = Math.min(state.supply, state.maxSupply);
+        MusicEngine.sfxCoin();
+        addLog(`💰 出售了【${removed.name}】获得 ${sellVal.toLocaleString()} 金，当前舰队 ${fl.length} 艘。`, 'teal');
+        renderShipyardTab(body); updateSidePanel(); saveGame();
       };
     });
   }
@@ -3846,6 +4215,7 @@
     updateBattleUI();
     const spec = getShipSpec();
     if (win) {
+      if (battle.enemy && battle.enemy.npcRef) battle.enemy.npcRef.respawn = 45;
       const mult = boarded ? 1.65 : 1.0;
       const goldGain = Math.round(battle.enemy.reward * mult * ((state.protagonist === 'barbossa' || battle.hasBarb) ? 1.25 : 1.0));
       const fameGain = Math.round(battle.enemy.fame * mult);
@@ -4173,7 +4543,8 @@
            document.getElementById('dialogueOverlay').classList.contains('open') ||
            document.getElementById('battleModal').classList.contains('open') ||
            document.getElementById('townOverlay').classList.contains('open') ||
-           document.getElementById('huntModal').classList.contains('open');
+           document.getElementById('huntModal').classList.contains('open') ||
+           document.getElementById('encounterModal').classList.contains('open');
   }
 
   function checkNearby() {
@@ -4220,7 +4591,11 @@
       state.windPower = 0.4 + Math.random() * 0.6;
       saveGame();
     }
-    for (const npc of npcShips) npc.t = (npc.t + npc.speed * dt) % 2;
+    for (const npc of npcShips) {
+      if (npc.respawn > 0) { npc.respawn = Math.max(0, npc.respawn - dt); continue; }
+      if (npc.cd > 0) npc.cd = Math.max(0, npc.cd - dt);
+      npc.t = (npc.t + npc.speed * dt) % 2;
+    }
 
     if (!state.started || isModalOpen()) { state.ship.speedKnots = 0; return; }
 
@@ -4231,15 +4606,22 @@
     if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
 
     if (ix !== 0 || iy !== 0) {
-      state.ship.route = []; state.ship.destName = '';
+      state.ship.route = []; state.ship.destName = ''; state.ship.destPortId = null;
       cam.follow = true;
     } else if (state.ship.route.length > 0) {
       const [tx, ty] = state.ship.route[0];
       const dx = tx - state.ship.x, dy = ty - state.ship.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < 6) {
+      if (dist < 10) {
         state.ship.route.shift();
-        if (state.ship.route.length === 0) state.ship.destName = '';
+        if (state.ship.route.length === 0) {
+          const arrivedId = state.ship.destPortId;
+          state.ship.destName = ''; state.ship.destPortId = null;
+          if (arrivedId) {
+            const pObj = PORTS.find(p => p.id === arrivedId);
+            if (pObj) { openPort(pObj, null); return; }
+          }
+        }
       } else {
         ix = dx / dist; iy = dy / dist;
       }
@@ -4258,7 +4640,26 @@
       const ny = state.ship.y + iy * speed * dt;
       if (isWaterMap(nx, state.ship.y)) state.ship.x = nx;
       if (isWaterMap(state.ship.x, ny)) state.ship.y = ny;
+
+      // 记录旗舰航迹供 2~8 艘僚舰编队尾随
+      if (!state.ship.trail) state.ship.trail = [];
+      const lastT = state.ship.trail[state.ship.trail.length - 1];
+      if (!lastT || Math.hypot(state.ship.x - lastT.x, state.ship.y - lastT.y) > 2.2) {
+        state.ship.trail.push({ x: state.ship.x, y: state.ship.y, a: state.ship.angle });
+        if (state.ship.trail.length > 52) state.ship.trail.shift();
+      }
       state.supply = Math.max(0, state.supply - dt * 0.36 * Math.sqrt(sailSpeedMult));
+
+      // 检查是否靠近海面上的各国商船队或海盗船队 -> 弹出可选择的遭遇战！
+      for (const npc of npcShips) {
+        if (npc.respawn > 0 || npc.cd > 0) continue;
+        const fwd = npc.t <= 1;
+        const pos = evalRoute(npc.pts, fwd ? npc.t : 2 - npc.t);
+        if (Math.hypot(state.ship.x - pos.x, state.ship.y - pos.y) < 15) {
+          openSeaEncounter(npc);
+          return;
+        }
+      }
 
       state.eventCooldown -= dt;
       if (state.eventCooldown <= 0 && !nearbyTarget) {
@@ -4324,6 +4725,9 @@
     if (!state.crew) state.crew = [state.protagonist || 'alfonso'];
     if (!state.nations) state.nations = { '葡萄牙':{rep:20},'西班牙':{rep:10},'威尼斯':{rep:15},'奥斯曼':{rep:0},'大明':{rep:15},'英格兰':{rep:10} };
     if (!state.portInvest) state.portInvest = {};
+    if (!Array.isArray(state.fleet) || state.fleet.length === 0) state.fleet = [state.shipId || 0];
+    if (!state.openedChests) state.openedChests = {};
+    if (!state.ship.trail) state.ship.trail = [];
     syncPirateFlagBtn();
     state.started = true;
     document.getElementById('titleScreen').style.display = 'none';
