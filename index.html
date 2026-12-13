@@ -6180,17 +6180,26 @@
   function updateBattleUI() {
     if (!battle) return;
     const spec = getShipSpec();
+    const pPct = Math.max(0, Math.min(100, (state.hp / spec.maxHp) * 100));
+    const ePct = Math.max(0, Math.min(100, (battle.enemy.hp / battle.enemy.maxHp) * 100));
     document.getElementById('btRound').textContent = `第 ${battle.round} 回合`;
     document.getElementById('btPlayerHpTxt').textContent = `${Math.round(state.hp)}/${spec.maxHp}`;
-    document.getElementById('btPlayerHpBar').style.width = `${Math.max(0, (state.hp / spec.maxHp) * 100)}%`;
+    const pBar = document.getElementById('btPlayerHpBar');
+    pBar.style.width = `${pPct}%`;
+    pBar.style.background = pPct > 50 ? 'linear-gradient(90deg,#2fa363,#6ee8a2)' : (pPct > 25 ? 'linear-gradient(90deg,#c97d1e,#ffd268)' : 'linear-gradient(90deg,#b82924,#ff6b5e)');
     document.getElementById('btEnemyHpTxt').textContent = `${Math.max(0, Math.round(battle.enemy.hp))}/${battle.enemy.maxHp}`;
-    document.getElementById('btEnemyHpBar').style.width = `${Math.max(0, (battle.enemy.hp / battle.enemy.maxHp) * 100)}%`;
+    document.getElementById('btEnemyHpBar').style.width = `${ePct}%`;
 
     const lock = battle.busy || battle.over;
     document.getElementById('btBtnFire').disabled = lock;
     document.getElementById('btBtnChain').disabled = lock || battle.chainCd > 0;
     document.getElementById('btChainSub').textContent = battle.chainCd > 0 ? `冷却 ${battle.chainCd}回合` : '破帆减速(CD 2)';
-    document.getElementById('btBtnBoard').disabled = lock;
+    const boardBtn = document.getElementById('btBtnBoard');
+    boardBtn.disabled = lock;
+    const canExec = !battle.over && battle.enemy.hp > 0 && ePct <= 40;
+    boardBtn.style.boxShadow = canExec ? '0 0 14px rgba(255, 212, 92, 0.85), inset 0 0 10px rgba(255, 224, 120, 0.4)' : '';
+    const boardSub = boardBtn.querySelector('.sub');
+    if (boardSub) boardSub.textContent = canExec ? '🔥 斩杀1.65×赏金!' : '残血双倍战利';
     document.getElementById('btBtnEvade').disabled = lock || battle.evadeCd > 0;
     document.getElementById('btEvadeSub').textContent = battle.evadeCd > 0 ? `冷却 ${battle.evadeCd}回合` : '减伤65%+回血';
     document.getElementById('btBtnFlee').disabled = false; // 随时允许紧急撤离，永不卡死
@@ -6779,13 +6788,40 @@
       const found = state.discoveries.includes(d.id);
       return `<div class="disc-item ${found ? 'found' : ''}"><div style="font-weight:700; color:${found ? '#ffe59c' : '#8c7a62'}; margin-bottom:4px;">${found ? '✨ ' + d.name : '❓ 未知海域奇观'}</div><div style="color:${found ? '#e6d5b3' : '#7c6b56'}; line-height:1.5;">${found ? d.desc : '在酒馆请水手喝酒可打听它的经纬度。'}</div></div>`;
     }).join('');
+    const rank = getRankInfo(state.fame);
+    const cv = getCargoValuation();
+    const netWorth = state.gold + cv.val;
+    const totalDiv = state.portInvest ? Object.values(state.portInvest).reduce((s, lv) => s + Math.max(0, (lv - 1) * 40), 0) : 0;
+    const activePerks = MAJOR_NATIONS.filter(nk => getNationRep(nk) >= 40).map(nk => `<span class="pill cheap" style="font-size:10.5px;">${NATION_FLAGS[nk]} ${NATION_PROFILES[nk].perk.replace('友好≥40 ', '')}</span>`).join('');
+    const ct = state.contract;
+    const contractRow = ct ? `<div style="margin-top:8px; padding:7px 9px; background:#1c130c; border:1px solid #8c6432; border-radius:5px; font-size:11.5px; color:#f4e3be;">📜 <b>当前酒馆委托</b>：${ct.type === 'trade' ? `运 ${GOODS[ct.goodId].icon}${GOODS[ct.goodId].name}×${ct.qty} 赴【${ct.destName}】` : `击溃海盗 (${ct.progress || 0}/${ct.target})`} · 赏 <b style="color:#8ff5be;">+${ct.gold}金 / +${ct.fame}声望</b></div>` : '';
+
     document.getElementById('journalBody').innerHTML = `
-      <div style="margin-bottom:14px; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; background:#2e2015; padding:12px; border:1px solid #7d5932; border-radius:4px;">
-        <div>
-          <div style="font-size:15px; font-weight:700; color:#ffe7ad; display:flex; flex-wrap:wrap; gap:2px 6px;"><span>⛵ ${spec.name}</span><span>· ${fh.icon}${fh.name}</span><span style="white-space:nowrap;">· 名声 ${state.fame}</span></div>
-          <div style="font-size:12px; color:#d1ba93; margin-top:4px;">到访名港：${state.visitedPorts.length}/${PORTS.length} · 奇观：${state.discoveries.length}/${DISCOVERIES.length} · 霸者之证：${proofs.length}/${PROOFS_OF_CONQUEROR.length}</div>
+      <div style="margin-bottom:12px; background:linear-gradient(135deg,#352416,#1d130b); padding:12px; border:1px solid #d8b268; border-radius:6px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:15px; font-weight:800; color:#ffe7ad; display:flex; flex-wrap:wrap; gap:2px 6px;"><span>${rank.name}</span><span>· ${spec.name}</span><span style="white-space:nowrap;">· 🌟 ${Math.floor(state.fame)}</span></div>
+            <div style="font-size:11.5px; color:#d1ba93; margin-top:4px;">${fh.icon}${fh.name} · 名港 ${state.visitedPorts.length}/${PORTS.length} · 奇观 ${state.discoveries.length}/${DISCOVERIES.length} · 霸者之证 ${proofs.length}/${PROOFS_OF_CONQUEROR.length}</div>
+          </div>
+          <button class="wood-btn crimson" id="btnResetGame" style="padding:5px 10px; font-size:11.5px;">重开航程</button>
         </div>
-        <button class="wood-btn crimson" id="btnResetGame">重新开始新航程</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; background:#18100a; border:1px solid #593e22; border-radius:5px; padding:7px 9px; font-size:11.5px;">
+          <div>🏦 总净资产：<b style="color:#ffe082;">${netWorth.toLocaleString()} 金</b></div>
+          <div>💰 每日被动：<b style="color:#8ff5be;">+${(totalDiv + rank.stipend).toLocaleString()} 金/天</b></div>
+          <div>⛵ 舰队编制：<b style="color:#8fe3e8;">${getFleet().length} / ${getMaxFleet()} 艘</b></div>
+          <div>📈 累计贸易：<b style="color:${(state.totalProfit||0)>=0?'#8ff5be':'#ff9682'};">${(state.totalProfit||0)>=0?'+':''}${(state.totalProfit||0).toLocaleString()}</b></div>
+        </div>
+        <div style="margin-top:7px;">
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#cbb48a; margin-bottom:3px;">
+            <span>${rank.next ? `距【${rank.next.name}】还差 ${Math.max(0, rank.next.min - Math.floor(state.fame))} 声望` : '👑 已登顶七海最高爵位！'}</span>
+            <b>${rank.progress}%</b>
+          </div>
+          <div style="height:6px; background:#0f0a06; border-radius:3px; overflow:hidden; border:1px solid #5a3f22;">
+            <div style="height:100%; width:${rank.progress}%; background:linear-gradient(90deg,#3ec6c1,#ffe07d);"></div>
+          </div>
+        </div>
+        ${activePerks ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;">${activePerks}</div>` : ''}
+        ${contractRow}
       </div>
       <div style="margin-bottom:14px;">
         <div style="font-size:13px; font-weight:700; color:#f0cd86; margin-bottom:6px;">📦 当前货舱 (${getCargoCount()}/${spec.cargo})</div>
@@ -7268,6 +7304,10 @@
 
   // 港口弹窗按钮
   document.getElementById('btnLeavePort').onclick = closePort;
+  const gsGoldEl = document.getElementById('gsGold');
+  const gsFameEl = document.getElementById('gsFame');
+  if (gsGoldEl && gsGoldEl.parentElement) { gsGoldEl.parentElement.style.cursor = 'pointer'; gsGoldEl.parentElement.onclick = () => { if (state && state.started) openJournal(); }; }
+  if (gsFameEl && gsFameEl.parentElement) { gsFameEl.parentElement.style.cursor = 'pointer'; gsFameEl.parentElement.onclick = () => { if (state && state.started) openJournal(); }; }
   document.querySelectorAll('#portModal .port-tabs button').forEach(b => {
     b.onclick = () => switchPortTab(b.dataset.tab);
   });
