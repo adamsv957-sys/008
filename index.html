@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>大航海时代：蔚蓝航路 — 唯美像素大航海物语</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23163b66'/%3E%3Crect x='7' y='2' width='1' height='9' fill='%234a2b13'/%3E%3Crect x='4' y='3' width='6' height='6' fill='%23fff6e0'/%3E%3Crect x='7' y='5' width='1' height='3' fill='%23c9382b'/%3E%3Crect x='6' y='6' width='3' height='1' fill='%23c9382b'/%3E%3Crect x='3' y='11' width='10' height='2' fill='%238b5128'/%3E%3C/svg%3E" />
@@ -257,6 +259,8 @@
   #mapBottomToast {
     position: absolute;
     left: 50%; bottom: 14px;
+    white-space: nowrap;
+    max-width: 94%;
     transform: translateX(-50%);
     background: rgba(45, 30, 19, 0.92);
     border: 1.5px solid #e0ba72;
@@ -571,13 +575,14 @@
     letter-spacing: 1.5px;
   }
   .dlg-role {
+    display: inline-block;
+    white-space: nowrap;
     font-size: 11px;
     padding: 2px 8px;
     border-radius: 3px;
     background: #5c3d22;
     border: 1px solid #c9a166;
     color: #f8de9d;
-    margin-left: 8px;
   }
   .dlg-text {
     font-size: 15px;
@@ -701,6 +706,12 @@
     .dlg-box { padding: 12px; gap: 10px; }
     .dlg-portrait-wrap { width: 84px; height: 84px; }
     .dlg-text { font-size: 13.5px; line-height: 1.65; }
+        #globalStatusBar { padding: 4px 8px; gap: 4px 10px; font-size: 11px; }
+    .gs-group { gap: 8px; }
+    .modal-backdrop { top: 96px; padding: 8px; }
+    #portModalCard { max-height: calc(100vh - 112px); }
+    .dlg-name { font-size: 16px; }
+    .dlg-speaker-row { align-items: flex-start; }
     #mapControls .wood-btn { padding: 5px 8px; font-size: 11px; }
   }
 
@@ -899,7 +910,7 @@
     </div>
     <div class="dlg-main">
       <div class="dlg-speaker-row">
-        <div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-width:0;">
           <span class="dlg-name" id="dlgName">阿方索</span>
           <span class="dlg-role" id="dlgRole">葡萄牙青年船长</span>
         </div>
