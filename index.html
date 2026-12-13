@@ -2013,73 +2013,131 @@
     let mode = 'sea';
     let currentPlaying = null;
     let sfxCtx = null;
+    let lastStepAt = 0;
 
     const TRACK_META = {
-      sea:       { src: 'audio/sea_theme.mp3?v=lyria35',       title: '蔚蓝星海圆舞曲 · 远洋航路' },
-      europe:    { src: 'audio/port_europe.mp3?v=lyria35',     title: '里斯本夕阳法朵 · 西欧港湾' },
-      venice:    { src: 'audio/port_venice.mp3?v=lyria35',     title: '威尼斯贡多拉船歌 · 运河水城' },
-      ming:      { src: 'audio/port_ming.mp3?v=lyria35',       title: '刺桐丝竹雅乐 · 大明东亚' },
-      oriental:  { src: 'audio/port_oriental.mp3?v=lyria35',   title: '伊斯坦布尔香料市集 · 异域风情' },
-      athens:    { src: 'audio/port_athens.mp3?v=lyria35',     title: '爱琴海蓝顶民谣 · 古典地中海' },
-      caribbean: { src: 'audio/port_caribbean.mp3?v=lyria35',  title: '哈瓦那海风钢鼓 · 加勒比热浪' },
-      battle:    { src: 'audio/battle_theme.mp3?v=lyria35',    title: '怒海炮火进行曲 · 舰队海战' },
-      port:      { src: 'audio/port_europe.mp3?v=lyria35',     title: '里斯本夕阳法朵 · 西欧港湾' }
+      sea:       { src: 'audio/sea_theme.mp3?v=51',       title: '蔚蓝星海圆舞曲 · 远洋航路' },
+      europe:    { src: 'audio/port_europe.mp3?v=51',     title: '里斯本夕阳法朵 · 西欧港湾' },
+      venice:    { src: 'audio/port_venice.mp3?v=51',     title: '威尼斯贡多拉船歌 · 运河水城' },
+      ming:      { src: 'audio/port_ming.mp3?v=51',       title: '刺桐丝竹雅乐 · 大明东亚' },
+      oriental:  { src: 'audio/port_oriental.mp3?v=51',   title: '伊斯坦布尔香料市集 · 异域风情' },
+      athens:    { src: 'audio/port_athens.mp3?v=51',     title: '爱琴海蓝顶民谣 · 古典地中海' },
+      caribbean: { src: 'audio/port_caribbean.mp3?v=51',  title: '哈瓦那海风钢鼓 · 加勒比热浪' },
+      battle:    { src: 'audio/battle_theme.mp3?v=51',    title: '怒海炮火进行曲 · 舰队海战' },
+      port:      { src: 'audio/port_europe.mp3?v=51',     title: '里斯本夕阳法朵 · 西欧港湾' }
     };
-    const tracks = {};
 
-    function getAudio(key) {
+    // 单一共享播放器 + 完整内存 Blob 缓冲：先将 ~500KB 音轨完整下载到内存再播放，彻底根治手机端断断续续与叠音！
+    const bgmPlayer = new Audio();
+    bgmPlayer.loop = true;
+    bgmPlayer.preload = 'auto';
+    const blobCache = {};
+    const pendingFetch = {};
+
+    function prefetchTrack(key) {
       const k = TRACK_META[key] ? key : 'sea';
-      if (!tracks[k]) {
-        const a = new Audio(TRACK_META[k].src);
-        a.loop = true;
-        a.preload = 'auto';
-        tracks[k] = a;
-      }
-      return tracks[k];
+      if (blobCache[k]) return Promise.resolve(blobCache[k]);
+      if (pendingFetch[k]) return pendingFetch[k];
+      pendingFetch[k] = fetch(TRACK_META[k].src)
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+        .then(b => {
+          const u = URL.createObjectURL(b);
+          blobCache[k] = u;
+          return u;
+        })
+        .catch(() => TRACK_META[k].src);
+      return pendingFetch[k];
     }
 
+    // 页面一打开就后台静默预缓存远洋主旋律到内存
+    setTimeout(() => { prefetchTrack('sea'); }, 300);
+
     function stopAll() {
-      Object.values(tracks).forEach(a => {
-        try { a.pause(); } catch (e) {}
-      });
+      try { bgmPlayer.pause(); } catch (e) {}
       currentPlaying = null;
     }
 
     function playTrack(targetMode) {
       if (!enabled) return;
       const k = TRACK_META[targetMode] ? targetMode : 'sea';
-      const active = getAudio(k);
-      if (currentPlaying === k && !active.paused) return;
-      // 严格互斥：先立刻暂停所有其他轨道，杜绝 iOS/Android 任何叠音干扰！
-      Object.entries(tracks).forEach(([tk, a]) => {
-        if (tk !== k) {
-          try { a.pause(); a.currentTime = 0; } catch (e) {}
-        }
-      });
-      try { active.volume = 0.68; } catch (e) {}
-      const p = active.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
+      if (currentPlaying === k && !bgmPlayer.paused) return;
       currentPlaying = k;
+
+      const startWithSrc = (srcUrl) => {
+        if (!enabled || mode !== k) return;
+        try {
+          if (bgmPlayer.src !== srcUrl) {
+            bgmPlayer.pause();
+            bgmPlayer.src = srcUrl;
+            bgmPlayer.currentTime = 0;
+          }
+          bgmPlayer.volume = 0.68;
+          const p = bgmPlayer.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+      };
+
+      if (blobCache[k]) {
+        startWithSrc(blobCache[k]);
+      } else {
+        // 先下载进本地 RAM Blob，下载完立刻零卡顿播放！
+        try { bgmPlayer.pause(); } catch (e) {}
+        prefetchTrack(k).then(srcUrl => startWithSrc(srcUrl));
+      }
     }
 
-    function playTone(freq, dur, vol = 0.05, delay = 0) {
-      if (!enabled) return;
+    function getCtx() {
+      if (!enabled) return null;
       try {
         if (!sfxCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
+          if (!AC) return null;
           sfxCtx = new AC();
         }
         if (sfxCtx.state === 'suspended') sfxCtx.resume();
-        const t = sfxCtx.currentTime + delay;
-        const o = sfxCtx.createOscillator(), g = sfxCtx.createGain();
-        o.type = 'triangle';
+        return sfxCtx;
+      } catch (e) { return null; }
+    }
+
+    function playTone(freq, dur, vol = 0.05, delay = 0, type = 'triangle', slideTo = null) {
+      const ctx = getCtx();
+      if (!ctx) return;
+      try {
+        const t = ctx.currentTime + delay;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type;
         o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.04);
+      } catch (e) {}
+    }
+
+    function playNoise(dur, vol = 0.08, filterFreq = 800, delay = 0, q = 1.0) {
+      const ctx = getCtx();
+      if (!ctx) return;
+      try {
+        const t = ctx.currentTime + delay;
+        const sr = ctx.sampleRate;
+        const len = Math.max(1, Math.floor(sr * dur));
+        const buf = ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = ctx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(filterFreq, t);
+        flt.Q.value = q;
+        const g = ctx.createGain();
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime(vol, t + 0.015);
         g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(g); g.connect(sfxCtx.destination);
-        o.start(t); o.stop(t + dur + 0.05);
+        src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+        src.start(t); src.stop(t + dur + 0.04);
       } catch (e) {}
     }
 
@@ -2088,6 +2146,14 @@
       if (document.hidden) stopAll();
       else if (enabled) playTrack(mode);
     });
+
+    // 全局轻木质按钮点击音效
+    document.addEventListener('pointerdown', e => {
+      if (!enabled) return;
+      if (e.target && e.target.closest && e.target.closest('button')) {
+        playTone(420, 0.045, 0.032, 0, 'sine', 260);
+      }
+    }, { passive: true });
 
     return {
       start() {
@@ -2110,9 +2176,17 @@
       getTitle(m) {
         return (TRACK_META[m || mode] || TRACK_META.sea).title;
       },
-      sfxCoin() { playTone(659.25, 0.2, 0.06); playTone(987.77, 0.3, 0.05, 0.07); },
-      sfxDiscovery() { [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(f, 0.55, 0.06, i * 0.08)); },
-      sfxCannon() { playTone(95, 0.32, 0.10); }
+      sfxClick()     { playTone(440, 0.045, 0.035, 0, 'sine', 280); },
+      sfxCoin()      { playTone(1046.5, 0.14, 0.055, 0, 'sine'); playTone(1318.5, 0.22, 0.055, 0.06, 'sine'); playTone(1568, 0.26, 0.04, 0.12, 'triangle'); },
+      sfxDiscovery() { [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => playTone(f, 0.48, 0.055, i * 0.07, 'triangle')); },
+      sfxChest()     { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.36, 0.065, i * 0.065, 'triangle')); },
+      sfxCannon()    { playNoise(0.38, 0.16, 480, 0, 0.8); playTone(115, 0.34, 0.13, 0, 'sawtooth', 36); },
+      sfxSail()      { playNoise(0.45, 0.07, 1200, 0, 1.2); playTone(280, 0.25, 0.035, 0.05, 'sine', 420); },
+      sfxDock()      { playTone(523.25, 0.75, 0.065, 0, 'sine'); playTone(1046.5, 0.55, 0.035, 0.02, 'triangle'); playTone(659.25, 0.75, 0.055, 0.26, 'sine'); },
+      sfxStep()      { const now = performance.now(); if (now - lastStepAt < 280) return; lastStepAt = now; playNoise(0.05, 0.035, 650, 0, 1.5); playTone(150 + Math.random()*30, 0.04, 0.025, 0, 'triangle', 95); },
+      sfxAlert()     { playTone(293.66, 0.22, 0.075, 0, 'sawtooth'); playTone(440, 0.36, 0.08, 0.18, 'sawtooth'); },
+      sfxVictory()   { [392, 523.25, 659.25, 783.99].forEach((f, i) => playTone(f, 0.55, 0.065, i * 0.09, 'sawtooth')); },
+      sfxTalk()      { playTone(560 + Math.random() * 80, 0.06, 0.032, 0, 'triangle', 480); }
     };
   })();
 
@@ -2385,6 +2459,7 @@
     state.ship.destName = port.name;
     state.ship.destPortId = port.id;
     cam.follow = true;
+    MusicEngine.sfxSail();
     addLog(`已规划前往【${port.name}】的航线，扬帆起航！`, 'teal');
     updateSidePanel();
   }
@@ -2409,6 +2484,7 @@
 
   function openSeaEncounter(npc) {
     if (!npc || npc.respawn > 0) return;
+    MusicEngine.sfxAlert();
     state.ship.route = [];
     const spec = getShipSpec();
     const isPir = npc.isPirate;
@@ -3151,6 +3227,7 @@
       addLog(`首次抵达【${port.name}】，名声 +40！`, 'gold');
     }
     const tKey = getTownMapKey(port);
+    MusicEngine.sfxDock();
     MusicEngine.setMode(tKey);
     const layout = TOWN_LAYOUTS[tKey] || TOWN_LAYOUTS.europe;
     const natKey = getPortNationKey(port);
@@ -3207,6 +3284,7 @@
     Object.keys(dpadState).forEach(k => dpadState[k] = false);
     document.getElementById('townOverlay').classList.remove('open');
     document.getElementById('portModal').classList.remove('open');
+    MusicEngine.sfxSail();
     MusicEngine.setMode('sea');
     updateSidePanel(); saveGame();
   }
@@ -3251,6 +3329,7 @@
     for (const npc of townState.npcs) {
       if (Math.hypot(wx - npc.x, wy - npc.y) < 34) {
         townState.tx = npc.x; townState.ty = npc.y + 20; townState.targetSpot = null;
+        MusicEngine.sfxTalk();
         showTownBubble(`💬 ${npc.name}：${npc.chat}`, null);
         return;
       }
@@ -3375,6 +3454,7 @@
       townState.py = Math.max(100, Math.min(TOWN_H - 45, townState.py + vy * 195 * dt));
       if (Math.abs(vx) > 0.1) townState.dir = vx > 0 ? 1 : -1;
       townState.walkPhase += dt;
+      MusicEngine.sfxStep();
     }
 
     // 1.5 走近城内宝箱自动开启拾取奖励！
@@ -3383,7 +3463,7 @@
         if (!ch.opened && Math.hypot(townState.px - ch.x, townState.py - ch.y) < 34) {
           ch.opened = true;
           state.openedChests[ch.id] = true;
-          MusicEngine.sfxDiscovery();
+          MusicEngine.sfxChest();
           if (ch.rewardType === 'gold') {
             const g = 180 + Math.floor(Math.random() * 140);
             state.gold += g;
@@ -4231,7 +4311,7 @@
         prevL.avgCost = (prevL.avgCost * prevL.qty) / (prevL.qty + lootQty);
         prevL.qty += lootQty;
       }
-      MusicEngine.sfxDiscovery();
+      MusicEngine.sfxVictory();
       const lootMsg = lootQty > 0 ? `并缴获 ${GOODS[lootGid].icon}${GOODS[lootGid].name} ×${lootQty}！` : '';
       document.getElementById('btLog').innerHTML =
         `<b style="color:#ffe28c;">🎉 ${boarded ? '接舷白刃大捷！' : '海战完胜！'}</b> 击溃【${battle.enemy.name}】，获得 <b>${goldGain.toLocaleString()} 杜卡特</b> 与 <b>+${fameGain} 名声</b>${lootMsg}`;
