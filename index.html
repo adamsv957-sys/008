@@ -654,6 +654,98 @@
     .dlg-portrait-wrap { width: 96px; height: 96px; }
   }
 
+  
+  /* ==================== 8. 像素海战战场系统 ==================== */
+  #battleModal {
+    z-index: 110;
+    top: 0 !important;
+    background: rgba(6, 12, 22, 0.86);
+  }
+  #battleCard {
+    width: min(760px, 96vw);
+    max-height: 94vh;
+    background: linear-gradient(180deg, #2b1d13 0%, #1b120b 100%);
+    border: 2.5px solid #ddb56c;
+    border-radius: 7px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.85);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .battle-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: #382416;
+    border-bottom: 1.5px solid #9c7440;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffe9b0;
+  }
+  .battle-bars {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 14px;
+    background: #23170e;
+    border-bottom: 1px solid #634424;
+    font-size: 12px;
+  }
+  .hp-track {
+    height: 10px;
+    background: #140d08;
+    border: 1px solid #8a6439;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  .hp-fill { height: 100%; transition: width 0.25s; }
+  #battleCanvasWrap {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    background: #143961;
+    border-bottom: 2px solid #9c7440;
+    overflow: hidden;
+  }
+  #battleCanvas {
+    width: 100%; height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+  .battle-log {
+    padding: 8px 14px;
+    font-size: 12.5px;
+    color: #f6e6c4;
+    background: #1c130c;
+    min-height: 44px;
+    line-height: 1.5;
+    border-bottom: 1px solid #52371d;
+  }
+  .battle-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 10px 14px;
+    background: #241810;
+  }
+  .battle-actions .wood-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 6px;
+    font-size: 12.5px;
+  }
+  .battle-actions .sub { font-size: 10px; color: #e2c998; font-weight: 400; }
+  @media (max-width: 640px) {
+    #battleCanvasWrap { height: 195px; }
+    .battle-actions { grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 8px 10px; }
+    .battle-bars { font-size: 11px; padding: 6px 10px; }
+  }
+
   /* 移动端折叠切换按钮默认隐藏 */
   #btnTogglePanel { display: none; }
 
@@ -747,6 +839,7 @@
       <button class="wood-btn" id="navPort">🏛️ 城市界面</button>
       <button class="wood-btn" id="navMarket">⚖️ 交易所</button>
       <button class="wood-btn" id="navShip">🔨 造船厂</button>
+      <button class="wood-btn crimson" id="navBattle">⚔️ 海战</button>
       <button class="wood-btn" id="navCrew">👥 伙伴剧情</button>
       <button class="wood-btn" id="navJournal">📜 航海录</button>
     </div>
@@ -900,6 +993,42 @@
   </div>
 </div>
 
+
+
+<!-- ==================== 8. 像素海战战场弹窗 ==================== -->
+<div id="battleModal" class="modal-backdrop">
+  <div id="battleCard">
+    <div class="battle-header">
+      <span id="btTitle">⚔️ 海上炮战 · 遭遇巴巴里海盗！</span>
+      <span id="btRound" style="font-size:12px; color:#f4cf82;">第 1 回合</span>
+    </div>
+    <div class="battle-bars">
+      <div>
+        <div style="display:flex; justify-content:space-between;"><b style="color:#95f2c6;" id="btPlayerName">我方旗舰</b><span id="btPlayerHpTxt">100/100</span></div>
+        <div class="hp-track"><div class="hp-fill" id="btPlayerHpBar" style="width:100%; background:#52c97c;"></div></div>
+      </div>
+      <div style="font-weight:900; color:#ffd778; font-size:14px;">VS</div>
+      <div>
+        <div style="display:flex; justify-content:space-between;"><b style="color:#ff9c8a;" id="btEnemyName">海盗快船</b><span id="btEnemyHpTxt">90/90</span></div>
+        <div class="hp-track"><div class="hp-fill" id="btEnemyHpBar" style="width:100%; background:#e35949;"></div></div>
+      </div>
+    </div>
+    <div id="battleCanvasWrap">
+      <canvas id="battleCanvas" width="380" height="125"></canvas>
+    </div>
+    <div class="battle-log" id="btLog">敌方海盗船升起黑帆逼近！船长，请下达作战指令！</div>
+    <div class="battle-actions" id="btActions">
+      <button class="wood-btn crimson" id="btBtnFire"><span>🔥 侧舷齐射</span><span class="sub">高伤实心炮弹</span></button>
+      <button class="wood-btn sea" id="btBtnChain"><span>⛓️ 链弹破帆</span><span class="sub" id="btChainSub">破帆减速(CD 2)</span></button>
+      <button class="wood-btn gold" id="btBtnBoard"><span>⚔️ 满帆接舷</span><span class="sub">敌血&lt;55%双倍战利</span></button>
+      <button class="wood-btn" id="btBtnEvade"><span>🛡️ 规避修补</span><span class="sub" id="btEvadeSub">减伤65%+回血</span></button>
+    </div>
+    <div style="padding:0 14px 10px 14px; display:flex; justify-content:space-between; align-items:center; background:#241810;">
+      <span style="font-size:11px; color:#cbb58d;" id="btBuffHint">舰队火力：12门火炮</span>
+      <button class="wood-btn" id="btBtnFlee" style="padding:4px 12px; font-size:12px;">⛵ 顺风撤离</button>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== 6. 经典 JRPG 立绘剧情对话框 ==================== -->
 <div id="dialogueOverlay">
@@ -2307,35 +2436,8 @@
         text: `水手在波光粼粼的海面上打捞起一只封蜡橡木箱，里面装满古金币（+${bonus} 杜卡特）与一张褪色的威尼斯古海图。`,
         actions: [{ label: '欣然收下', cls: 'gold', onClick: () => { state.gold += bonus; addLog(`打捞漂流宝箱，获得 ${bonus} 金币！`, 'gold'); } }]
       });
-    } else if (r < 0.68) {
-      const spec = getShipSpec();
-      const effGuns = spec.guns + ((state.crew && state.crew.includes('barbossa')) ? 15 : 0);
-      showEventModal({
-        title: '🏴‍☠️ 遭遇巴巴里海盗船！', badge: '海战', artKey: 'oriental',
-        text: `一艘黑帆快船从暮色海面逼近！对方火炮约 20 门，而我方「${spec.name}」火力达 ${effGuns} 门${(state.crew && state.crew.includes('barbossa')) ? '（含巴博萨炮术加成）' : ''}。`,
-        actions: [
-          {
-            label: '🔥 齐射炮战', cls: 'crimson',
-            onClick: () => {
-              MusicEngine.sfxCannon();
-              if (Math.random() < Math.min(0.92, 0.44 + effGuns * 0.012)) {
-                const loot = 280 + Math.floor(Math.random() * 340);
-                const dmg = Math.max(4, 18 - Math.floor(effGuns * 0.25));
-                state.gold += loot; state.hp = Math.max(15, state.hp - dmg); state.fame += 65;
-                addLog(`炮战大捷！击退海盗缴获 ${loot} 金币，船体轻损 -${dmg}。`, 'gold');
-              } else {
-                const dmg = 24, lost = Math.min(state.gold, 180);
-                state.hp = Math.max(10, state.hp - dmg); state.gold -= lost;
-                addLog(`海战不利，船体受损 -${dmg}，损失 ${lost} 金币后突围。`, 'rose');
-              }
-            }
-          },
-          {
-            label: '⛵ 顺风撤离', cls: 'sea',
-            onClick: () => { state.supply = Math.max(5, state.supply - 6); addLog('你巧借季风满帆拉远距离，成功甩开了海盗船。', 'teal'); }
-          }
-        ]
-      });
+    } else if (r < 0.72) {
+      startNavalBattle();
     } else {
       showEventModal({
         title: '🐬 海豚跃浪伴航', badge: '吉兆', artKey: 'aegean',
@@ -2561,6 +2663,377 @@
     document.getElementById('crewModal').classList.add('open');
   }
 
+  
+  // =========================================================================
+  // 7.8 实时像素海战引擎（炮弹抛物线、硝烟火光、水花、震屏、4大战术技能、战利品）
+  // =========================================================================
+  const ENEMY_FLEETS = [
+    { name: '巴巴里黑帆快船',   maxHp: 85,  guns: 14, reward: 360,  fame: 65,  loot: 'coral' },
+    { name: '加勒比红胡子战舰', maxHp: 125, guns: 22, reward: 620,  fame: 110, loot: 'silver' },
+    { name: '奥斯曼双桅炮舰',   maxHp: 165, guns: 30, reward: 920,  fame: 160, loot: 'carpet' },
+    { name: '七海幽灵盖伦旗舰', maxHp: 230, guns: 42, reward: 1550, fame: 260, loot: 'porcelain' }
+  ];
+
+  let battle = null;
+
+  function startNavalBattle(customTier = null) {
+    state.ship.route = [];
+    const spec = getShipSpec();
+    const tier = customTier !== null ? customTier : Math.min(ENEMY_FLEETS.length - 1, Math.max(0, state.shipId + (Math.random() < 0.35 ? 1 : 0)));
+    const tmpl = ENEMY_FLEETS[tier];
+    const hasBarb = state.crew && state.crew.includes('barbossa');
+    const hasClau = state.crew && state.crew.includes('claudia');
+
+    battle = {
+      round: 1,
+      busy: false,
+      over: false,
+      enemy: { ...tmpl, hp: tmpl.maxHp, slowed: 0 },
+      playerGuns: spec.guns + (hasBarb ? 15 : 0),
+      hasBarb, hasClau,
+      chainCd: 0,
+      evadeCd: 0,
+      evading: false,
+      shake: 0,
+      playerX: 92, enemyX: 288,
+      balls: [],
+      particles: [],
+      floaters: []
+    };
+
+    document.getElementById('btTitle').textContent = `⚔️ 海上炮战 · ${tmpl.name}`;
+    document.getElementById('btPlayerName').textContent = spec.name;
+    document.getElementById('btEnemyName').textContent = tmpl.name;
+    document.getElementById('btBuffHint').textContent =
+      `我方火力：${battle.playerGuns}门${hasBarb ? '(巴博萨+15)' : ''} · 敌方：${tmpl.guns}门${hasClau ? ' · 克劳迪娅闪避+' : ''}`;
+    document.getElementById('btLog').textContent = `🏴‍☠️ 遭遇【${tmpl.name}】！海风呼啸，炮手已就位，请下达指令！`;
+    document.getElementById('battleModal').classList.add('open');
+    updateBattleUI();
+  }
+
+  function updateBattleUI() {
+    if (!battle) return;
+    const spec = getShipSpec();
+    document.getElementById('btRound').textContent = `第 ${battle.round} 回合`;
+    document.getElementById('btPlayerHpTxt').textContent = `${Math.round(state.hp)}/${spec.maxHp}`;
+    document.getElementById('btPlayerHpBar').style.width = `${Math.max(0, (state.hp / spec.maxHp) * 100)}%`;
+    document.getElementById('btEnemyHpTxt').textContent = `${Math.max(0, Math.round(battle.enemy.hp))}/${battle.enemy.maxHp}`;
+    document.getElementById('btEnemyHpBar').style.width = `${Math.max(0, (battle.enemy.hp / battle.enemy.maxHp) * 100)}%`;
+
+    const lock = battle.busy || battle.over;
+    document.getElementById('btBtnFire').disabled = lock;
+    document.getElementById('btBtnChain').disabled = lock || battle.chainCd > 0;
+    document.getElementById('btChainSub').textContent = battle.chainCd > 0 ? `冷却 ${battle.chainCd}回合` : '破帆减速(CD 2)';
+    document.getElementById('btBtnBoard').disabled = lock;
+    document.getElementById('btBtnEvade').disabled = lock || battle.evadeCd > 0;
+    document.getElementById('btEvadeSub').textContent = battle.evadeCd > 0 ? `冷却 ${battle.evadeCd}回合` : '减伤65%+回血';
+    document.getElementById('btBtnFlee').disabled = battle.busy;
+  }
+
+  function spawnVolley(fromLeft, count, color, isChain, onImpact) {
+    const startX = fromLeft ? battle.playerX + 16 : battle.enemyX - 16;
+    const targetX = fromLeft ? battle.enemyX : battle.playerX;
+    for (let i = 0; i < count; i++) {
+      battle.balls.push({
+        x: startX, y: 74 + (Math.random() - 0.5) * 10,
+        sx: startX, tx: targetX + (Math.random() - 0.5) * 18,
+        t: -i * 0.08, dur: 0.48 + Math.random() * 0.14,
+        arc: 22 + Math.random() * 14,
+        color, isChain,
+        onHit: i === count - 1 ? onImpact : null
+      });
+      // 炮口白烟火光
+      for (let k = 0; k < 4; k++) {
+        battle.particles.push({
+          x: startX, y: 74,
+          vx: (fromLeft ? 1 : -1) * (10 + Math.random() * 20),
+          vy: -6 - Math.random() * 14,
+          col: k === 0 ? '#ffcf5c' : '#e8eef5',
+          life: 0.55 + Math.random() * 0.35, size: 3
+        });
+      }
+    }
+    MusicEngine.sfxCannon();
+  }
+
+  function addImpactFX(x, y, dmgText, color = '#ffeb85') {
+    battle.shake = 0.28;
+    battle.floaters.push({ x, y: y - 16, text: dmgText, col: color, life: 1.25 });
+    for (let i = 0; i < 12; i++) {
+      battle.particles.push({
+        x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 55, vy: -15 - Math.random() * 35,
+        col: i % 3 === 0 ? '#ff8b38' : (i % 3 === 1 ? '#ffe484' : '#7a4d28'),
+        life: 0.65 + Math.random() * 0.35, size: 2 + (i % 2)
+      });
+    }
+  }
+
+  function finishBattle(win, boarded = false) {
+    battle.over = true;
+    battle.busy = false;
+    updateBattleUI();
+    const spec = getShipSpec();
+    if (win) {
+      const mult = boarded ? 1.65 : 1.0;
+      const goldGain = Math.round(battle.enemy.reward * mult);
+      const fameGain = Math.round(battle.enemy.fame * mult);
+      state.gold += goldGain;
+      state.fame += fameGain;
+      // 缴获货物
+      const lootGid = battle.enemy.loot;
+      const free = spec.cargo - getCargoCount();
+      const lootQty = Math.min(free, boarded ? 8 : 4);
+      if (lootQty > 0) {
+        if (!state.cargo[lootGid]) state.cargo[lootGid] = { qty: 0, avgCost: 0 };
+        state.cargo[lootGid].qty += lootQty;
+      }
+      MusicEngine.sfxDiscovery();
+      const lootMsg = lootQty > 0 ? `并缴获 ${GOODS[lootGid].icon}${GOODS[lootGid].name} ×${lootQty}！` : '';
+      document.getElementById('btLog').innerHTML =
+        `<b style="color:#ffe28c;">🎉 ${boarded ? '接舷白刃大捷！' : '海战完胜！'}</b> 击溃【${battle.enemy.name}】，获得 <b>${goldGain.toLocaleString()} 杜卡特</b> 与 <b>+${fameGain} 名声</b>${lootMsg}`;
+      addLog(`⚔️ 海战大捷！击败${battle.enemy.name}，赢得 ${goldGain.toLocaleString()} 金币${lootMsg}`, 'gold');
+    } else {
+      const lost = Math.min(state.gold, 180);
+      state.gold -= lost;
+      state.hp = Math.max(15, Math.round(spec.maxHp * 0.2));
+      document.getElementById('btLog').innerHTML =
+        `<b style="color:#ff9c8a;">⚠️ 旗舰重创突围！</b> 损失 ${lost} 金币后借顺风脱离战场，请尽快前往港口修缮船体。`;
+      addLog(`海战失利，旗舰受损后突围（损失 ${lost} 金币）。`, 'rose');
+    }
+    updateSidePanel(); saveGame();
+    document.getElementById('btBtnFlee').textContent = '⛵ 结束海战返回海图';
+    document.getElementById('btBtnFlee').disabled = false;
+  }
+
+  function enemyCounterTurn() {
+    if (!battle || battle.over) return;
+    if (battle.enemy.hp <= 0) { finishBattle(true, false); return; }
+
+    setTimeout(() => {
+      if (!battle || battle.over) return;
+      const eGuns = battle.enemy.guns;
+      const slowMult = battle.enemy.slowed > 0 ? 0.65 : 1.0;
+      const evadeMult = battle.evading ? (battle.hasClau ? 0.25 : 0.35) : 1.0;
+      const rawDmg = Math.max(4, Math.round((8 + eGuns * 0.62) * (0.85 + Math.random() * 0.3) * slowMult * evadeMult));
+      spawnVolley(false, Math.min(5, Math.max(2, Math.round(eGuns / 8))), '#ff7c4d', false, () => {
+        if (!battle) return;
+        state.hp = Math.max(0, state.hp - rawDmg);
+        addImpactFX(battle.playerX, 72, battle.evading ? `规避 -${rawDmg}` : `-${rawDmg}`, '#ff9482');
+        document.getElementById('btLog').textContent =
+          `敌舰还击！我方旗舰承受 ${rawDmg} 点炮击伤害${battle.evading ? '（侧帆规避大幅减伤！）' : ''}。`;
+        battle.evading = false;
+        if (battle.enemy.slowed > 0) battle.enemy.slowed--;
+        if (battle.chainCd > 0) battle.chainCd--;
+        if (battle.evadeCd > 0) battle.evadeCd--;
+        battle.round++;
+        updateSidePanel();
+        if (state.hp <= 0) finishBattle(false);
+        else { battle.busy = false; updateBattleUI(); }
+      });
+    }, 360);
+  }
+
+  function runPlayerBattleAction(type) {
+    if (!battle || battle.busy || battle.over) return;
+    battle.busy = true;
+    updateBattleUI();
+    const spec = getShipSpec();
+
+    if (type === 'fire') {
+      const crit = Math.random() < (battle.hasBarb ? 0.35 : 0.20);
+      const dmg = Math.round((14 + battle.playerGuns * 0.95) * (crit ? 1.45 : (0.9 + Math.random() * 0.25)));
+      document.getElementById('btLog').textContent = `🔥 全舷火炮齐射！${crit ? '精准命中敌舰弹药舱！' : ''}`;
+      spawnVolley(true, Math.min(6, Math.max(3, Math.round(battle.playerGuns / 7))), '#ffe17d', false, () => {
+        battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
+        addImpactFX(battle.enemyX, 72, crit ? `暴击 -${dmg}!` : `-${dmg}`, crit ? '#ffcf48' : '#fff2b0');
+        updateBattleUI();
+        if (battle.enemy.hp <= 0) finishBattle(true, false);
+        else enemyCounterTurn();
+      });
+    } else if (type === 'chain') {
+      battle.chainCd = 2;
+      const dmg = Math.round((10 + battle.playerGuns * 0.65) * (0.9 + Math.random() * 0.2));
+      document.getElementById('btLog').textContent = `⛓️ 发射旋转链弹！撕裂敌舰主帆，敌方火力与航速骤降 2 回合！`;
+      spawnVolley(true, 3, '#9be8ff', true, () => {
+        battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
+        battle.enemy.slowed = 2;
+        addImpactFX(battle.enemyX, 64, `破帆 -${dmg}`, '#8ceeff');
+        updateBattleUI();
+        if (battle.enemy.hp <= 0) finishBattle(true, false);
+        else enemyCounterTurn();
+      });
+    } else if (type === 'board') {
+      const enemyLow = battle.enemy.hp <= battle.enemy.maxHp * 0.55;
+      const dmg = Math.round((enemyLow ? 34 : 18) + battle.playerGuns * (battle.hasBarb ? 0.95 : 0.65));
+      document.getElementById('btLog').textContent =
+        `⚔️ 满帆冲锋投掷钩索！${battle.hasBarb ? '巴博萨怒吼带头跃上敌舰甲板！' : '水手们展开激烈白刃战！'}`;
+      battle.playerX = 195;
+      setTimeout(() => {
+        if (!battle) return;
+        battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
+        addImpactFX(battle.enemyX, 70, `接舷 -${dmg}!`, '#ffd25c');
+        MusicEngine.sfxCannon();
+        updateBattleUI();
+        setTimeout(() => { if (battle) battle.playerX = 92; }, 320);
+        if (battle.enemy.hp <= 0) finishBattle(true, true);
+        else enemyCounterTurn();
+      }, 360);
+    } else if (type === 'evade') {
+      battle.evadeCd = 2;
+      battle.evading = true;
+      const heal = Math.round(spec.maxHp * 0.16);
+      state.hp = Math.min(spec.maxHp, state.hp + heal);
+      battle.floaters.push({ x: battle.playerX, y: 54, text: `修补 +${heal}`, col: '#8ff2bd', life: 1.2 });
+      document.getElementById('btLog').textContent = `🛡️ 拉满侧帆迎风规避！紧急修补船体 +${heal}，下轮敌炮伤害大幅降低！`;
+      updateBattleUI(); updateSidePanel();
+      enemyCounterTurn();
+    }
+  }
+
+  function renderBattle(dt, nowSec) {
+    if (!battle) return;
+    const c = document.getElementById('battleCanvas');
+    const g = c.getContext('2d');
+    const W = c.width, H = c.height;
+
+    if (battle.shake > 0) battle.shake = Math.max(0, battle.shake - dt);
+    const shX = battle.shake > 0 ? Math.round((Math.random() - 0.5) * 6) : 0;
+    const shY = battle.shake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+
+    g.save();
+    g.translate(shX, shY);
+
+    // 1. 唯美像素夕阳海天背景
+    const skyH = 54;
+    for (let y = 0; y < skyH; y++) {
+      const f = y / skyH;
+      g.fillStyle = `rgb(${Math.round(46 + f * 182)},${Math.round(52 + f * 102)},${Math.round(98 + f * 12)})`;
+      g.fillRect(0, y, W, 1);
+    }
+    g.fillStyle = '#ffe99c';
+    g.beginPath(); g.arc(190, 42, 11, 0, 6.28); g.fill();
+
+    // 波光像素海面
+    for (let y = skyH; y < H; y++) {
+      const d = (y - skyH) / (H - skyH);
+      g.fillStyle = `rgb(${Math.round(32 - d * 16)},${Math.round(86 - d * 36)},${Math.round(138 - d * 48)})`;
+      g.fillRect(0, y, W, 1);
+      if (y % 4 === 0) {
+        const wx = ((y * 29 + Math.floor(nowSec * 24)) % W);
+        g.fillStyle = 'rgba(255, 232, 175, 0.28)';
+        g.fillRect(wx, y, 14, 1);
+      }
+    }
+
+    // 绘制海战双方大号像素战舰
+    function drawWarShip(x, y, facingRight, isEnemy, hpRatio) {
+      const bob = Math.round(Math.sin(nowSec * 3.4 + (isEnemy ? 2 : 0)) * 1.5);
+      const dir = facingRight ? 1 : -1;
+      g.save();
+      g.translate(Math.round(x), Math.round(y + bob));
+      g.scale(dir, 1);
+      // 阴影
+      g.fillStyle = 'rgba(8, 16, 32, 0.48)';
+      g.fillRect(-26, 10, 52, 4);
+      // 船体
+      g.fillStyle = isEnemy ? '#291a1c' : '#4a2914';
+      g.fillRect(-24, 0, 48, 10);
+      g.fillStyle = isEnemy ? '#4d2b2e' : '#8c5126';
+      g.fillRect(-22, -2, 44, 7);
+      g.fillStyle = isEnemy ? '#c94338' : '#ecc25e';
+      g.fillRect(-20, 1, 40, 2);
+      // 船尾楼
+      g.fillStyle = isEnemy ? '#331c20' : '#63371b';
+      g.fillRect(-26, -10, 12, 12);
+      // 双桅与帆
+      g.fillStyle = '#361d0f';
+      g.fillRect(-6, -34, 2, 34);
+      g.fillRect(10, -28, 2, 28);
+      const sailC = isEnemy ? '#2e3038' : '#fff7e2';
+      const sailS = isEnemy ? '#1d1e24' : '#dfd0b0';
+      const torn = isEnemy && battle.enemy.slowed > 0;
+      g.fillStyle = sailS; g.fillRect(-13, -30, 16, torn ? 12 : 20);
+      g.fillStyle = sailC; g.fillRect(-11, -30, 13, torn ? 10 : 18);
+      g.fillStyle = sailS; g.fillRect(4, -24, 14, torn ? 10 : 16);
+      g.fillStyle = sailC; g.fillRect(6, -24, 11, torn ? 8 : 14);
+      // 纹章
+      g.fillStyle = isEnemy ? '#e6e6e6' : '#c9382b';
+      g.fillRect(-6, -24, 2, 7); g.fillRect(-8, -22, 6, 2);
+      // 低血量冒烟起火
+      if (hpRatio < 0.5) {
+        g.fillStyle = Math.sin(nowSec * 12) > 0 ? '#ff7b29' : '#ffe066';
+        g.fillRect(2, -4, 5, 5);
+      }
+      g.restore();
+    }
+
+    const spec = getShipSpec();
+    drawWarShip(battle.playerX, 78, true, false, state.hp / spec.maxHp);
+    if (battle.enemy.hp > 0) drawWarShip(battle.enemyX, 78, false, true, battle.enemy.hp / battle.enemy.maxHp);
+
+    // 2. 更新并绘制抛物线炮弹
+    for (let i = battle.balls.length - 1; i >= 0; i--) {
+      const b = battle.balls[i];
+      b.t += dt;
+      if (b.t < 0) continue;
+      const u = Math.min(1, b.t / b.dur);
+      const bx = b.sx + (b.tx - b.sx) * u;
+      const by = b.y - Math.sin(u * Math.PI) * b.arc;
+      g.fillStyle = b.color;
+      g.fillRect(Math.round(bx) - 2, Math.round(by) - 2, b.isChain ? 5 : 4, 4);
+      if (u >= 1) {
+        const cb = b.onHit;
+        battle.balls.splice(i, 1);
+        if (cb) cb();
+      }
+    }
+
+    // 3. 粒子特效（硝烟、火光、木屑）
+    for (let i = battle.particles.length - 1; i >= 0; i--) {
+      const p = battle.particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 45 * dt;
+      if (p.life <= 0) { battle.particles.splice(i, 1); continue; }
+      g.globalAlpha = Math.min(1, p.life * 1.4);
+      g.fillStyle = p.col;
+      g.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+    }
+    g.globalAlpha = 1;
+
+    // 4. 浮空伤害数字
+    g.font = 'bold 11px sans-serif';
+    g.textAlign = 'center';
+    for (let i = battle.floaters.length - 1; i >= 0; i--) {
+      const fl = battle.floaters[i];
+      fl.life -= dt; fl.y -= 18 * dt;
+      if (fl.life <= 0) { battle.floaters.splice(i, 1); continue; }
+      g.globalAlpha = Math.min(1, fl.life * 1.3);
+      g.fillStyle = '#000';
+      g.fillText(fl.text, Math.round(fl.x) + 1, Math.round(fl.y) + 1);
+      g.fillStyle = fl.col;
+      g.fillText(fl.text, Math.round(fl.x), Math.round(fl.y));
+    }
+    g.globalAlpha = 1;
+    g.restore();
+  }
+
+  document.getElementById('btBtnFire').onclick = () => runPlayerBattleAction('fire');
+  document.getElementById('btBtnChain').onclick = () => runPlayerBattleAction('chain');
+  document.getElementById('btBtnBoard').onclick = () => runPlayerBattleAction('board');
+  document.getElementById('btBtnEvade').onclick = () => runPlayerBattleAction('evade');
+  document.getElementById('btBtnFlee').onclick = () => {
+    if (!battle) return;
+    if (!battle.over) {
+      state.supply = Math.max(5, state.supply - 5);
+      addLog('⛵ 你借顺风脱离了海战。', 'teal');
+    }
+    document.getElementById('btBtnFlee').textContent = '⛵ 顺风撤离';
+    battle = null;
+    document.getElementById('battleModal').classList.remove('open');
+    updateSidePanel(); saveGame();
+  };
+
   function openJournal() {
     const spec = getShipSpec();
     const cargoList = Object.entries(state.cargo).filter(([, v]) => v.qty > 0);
@@ -2615,7 +3088,8 @@
            document.getElementById('eventModal').classList.contains('open') ||
            document.getElementById('journalModal').classList.contains('open') ||
            document.getElementById('crewModal').classList.contains('open') ||
-           document.getElementById('dialogueOverlay').classList.contains('open');
+           document.getElementById('dialogueOverlay').classList.contains('open') ||
+           document.getElementById('battleModal').classList.contains('open');
   }
 
   function checkNearby() {
@@ -2726,6 +3200,7 @@
     if (state.started) {
       update(dt);
       renderMap(now / 1000);
+      if (battle) renderBattle(dt, now / 1000);
     }
     requestAnimationFrame(loop);
   }
@@ -2801,6 +3276,7 @@
   };
   document.getElementById('navMarket').onclick = () => openPort((nearbyTarget && nearbyTarget.type === 'port') ? nearbyTarget.item : (selectedPort || PORTS[0]), 'market');
   document.getElementById('navShip').onclick = () => openPort((nearbyTarget && nearbyTarget.type === 'port') ? nearbyTarget.item : (selectedPort || PORTS[0]), 'shipyard');
+  document.getElementById('navBattle').onclick = () => { closePort(); document.getElementById('crewModal').classList.remove('open'); document.getElementById('journalModal').classList.remove('open'); startNavalBattle(); };
   document.getElementById('navCrew').onclick = openCrewModal;
   document.getElementById('btnCloseCrew').onclick = () => document.getElementById('crewModal').classList.remove('open');
   document.getElementById('navJournal').onclick = openJournal;
