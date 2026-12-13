@@ -1035,9 +1035,9 @@
     .nav-tabs .wood-btn { padding: 7px 2px; font-size: 11.5px; min-height: 38px; text-align: center; }
     #btnAudio { padding: 7px 9px; min-height: 38px; font-size: 14px; }
 
-    /* 弹窗顶部对齐防切Tab跳动，固定舒适高度 */
-    .modal-backdrop { align-items: flex-start; top: 90px; padding: 6px; }
-    #portModalCard { height: calc(100vh - 102px); max-height: calc(100vh - 102px); }
+    /* 弹窗顶部对齐防切Tab跳动，固定舒适高度，绝不遮挡顶部状态栏 */
+    .modal-backdrop { align-items: flex-start; top: 102px; padding: 6px; }
+    #portModalCard { height: calc(100vh - 110px); max-height: calc(100vh - 110px); }
     #crewCard, #journalCard { max-height: calc(100vh - 102px); }
 
     /* 港口4个Tab改为4列等宽网格，一屏完整展示绝不截断 */
@@ -2711,13 +2711,17 @@
       const s = SHIPS[id] || SHIPS[0];
       cargo += s.cargo; maxHp += s.maxHp; guns += s.guns; spdSum += s.speed;
     });
+    const hasNorth = state && state.proofs && state.proofs.includes('north');
+    const fhSpd = (typeof getActiveFigurehead === 'function' && state) ? getActiveFigurehead().speedBonus : 0;
+    if (hasNorth) maxHp = Math.round(maxHp * 1.15);
     return {
       id: fl[0],
       name: fl.length > 1 ? `${flag.name}等${fl.length}艘舰队` : flag.name,
+      shortName: fl.length > 1 ? `${flag.name.slice(0, 4)}(${fl.length}艘)` : flag.name.slice(0, 6),
       flagName: flag.name,
       count: fl.length,
       cargo, maxHp, guns,
-      speed: Math.max(0.85, spdSum / fl.length)
+      speed: Math.max(0.85, (spdSum / fl.length) * (1 + fhSpd))
     };
   }
   function getCargoCount() { return Object.values(state.cargo).reduce((s, c) => s + c.qty, 0); }
@@ -3281,6 +3285,58 @@
       }
     }
 
+    // 3.6 动态海上天气系统（🌧️ 顺风微雨 / ⛈️ 热带暴风雨闪电 / 🌈 雨后彩虹）+ 破浪疾风流光线！
+    const wMode = state.weather || 'clear';
+    if (wMode === 'rain' || wMode === 'storm') {
+      const isStorm = (wMode === 'storm');
+      mctx.fillStyle = isStorm ? 'rgba(12, 22, 40, 0.24)' : 'rgba(18, 34, 56, 0.10)';
+      mctx.fillRect(0, 0, W, H);
+      mctx.strokeStyle = isStorm ? 'rgba(200, 228, 255, 0.48)' : 'rgba(210, 236, 255, 0.34)';
+      mctx.lineWidth = isStorm ? 1.4 : 1.0;
+      const drops = isStorm ? 48 : 26;
+      mctx.beginPath();
+      for (let r = 0; r < drops; r++) {
+        const rx = ((r * 73 + nowSec * (isStorm ? 260 : 160)) % (W + 60)) - 30;
+        const ry = ((r * 59 + nowSec * (isStorm ? 440 : 280)) % (H + 40)) - 20;
+        mctx.moveTo(rx, ry);
+        mctx.lineTo(rx - (isStorm ? 9 : 5), ry + (isStorm ? 18 : 12));
+      }
+      mctx.stroke();
+      // 暴风雨偶发闪电微闪
+      if (isStorm && Math.sin(nowSec * 1.9) > 0.985) {
+        mctx.fillStyle = 'rgba(235, 246, 255, 0.26)';
+        mctx.fillRect(0, 0, W, H);
+      }
+    } else if (wMode === 'rainbow' && dn.nightAlpha < 0.35) {
+      // 雨后唯美七色彩虹光弧
+      mctx.save();
+      const rCx = W * 0.52, rCy = H * 0.62, baseR = Math.min(W, H) * 0.48;
+      ['rgba(255,110,110,0.14)','rgba(255,186,100,0.14)','rgba(255,244,120,0.14)','rgba(120,235,165,0.14)','rgba(110,195,255,0.14)','rgba(175,140,255,0.14)'].forEach((col, ci) => {
+        mctx.strokeStyle = col;
+        mctx.lineWidth = 4;
+        mctx.beginPath();
+        mctx.arc(rCx, rCy, baseR - ci * 4, Math.PI * 1.12, Math.PI * 1.88);
+        mctx.stroke();
+      });
+      mctx.restore();
+    }
+    // 全速破浪顺风流光线（航行快感！）
+    if (state.ship.speedKnots > 3.5) {
+      mctx.save();
+      mctx.strokeStyle = 'rgba(255, 252, 236, 0.24)';
+      mctx.lineWidth = 1.2;
+      const vxW = -Math.cos(state.ship.angle), vyW = -Math.sin(state.ship.angle);
+      for (let k = 0; k < 8; k++) {
+        const lx = ((k * 119 + nowSec * 150) % (W + 40)) - 20;
+        const ly = ((k * 83 + nowSec * 70) % (H + 40)) - 20;
+        mctx.beginPath();
+        mctx.moveTo(lx, ly);
+        mctx.lineTo(lx + vxW * 26, ly + vyW * 26);
+        mctx.stroke();
+      }
+      mctx.restore();
+    }
+
     // 4. 在高清屏幕空间绘制圆形像素港口徽章、夜港灯火光晕与港名
     const lanternGlow = Math.max(dn.nightAlpha, dn.duskAlpha * 0.55);
     for (const p of PORTS) {
@@ -3485,7 +3541,9 @@
     gsSupEl.textContent = `${Math.floor(state.supply)}/${state.maxSupply}`;
     gsSupEl.classList.toggle('warn', state.supply < 25);
     document.getElementById('gsFame').textContent = `${state.fame}`;
-    document.getElementById('gsShip').textContent = `${spec.name}${state.ship.speedKnots > 0.2 ? ' · ' + state.ship.speedKnots.toFixed(1) + '节' : ''}`;
+    document.getElementById('gsShip').textContent = window.innerWidth <= 820
+      ? spec.shortName
+      : `${spec.name}${state.ship.speedKnots > 0.2 ? ' · ' + state.ship.speedKnots.toFixed(1) + '节' : ''}`;
     document.getElementById('gsCrew').textContent = `${(state.crew || ['alfonso']).length}/4`;
     document.getElementById('gsDate').textContent = `${yShow}年${mShow}月${dShow}日`;
     const timeBtn = document.getElementById('gsTimeBtn');
@@ -4541,17 +4599,44 @@
   function renderTavernTab(body) {
     const unfound = DISCOVERIES.filter(d => !state.discoveries.includes(d.id));
     const hint = unfound.length ? unfound[Math.floor(Math.random() * unfound.length)] : null;
+    const renderSvgDie = (n) => {
+      const pips = {
+        1: [[14,14]],
+        2: [[8,8],[20,20]],
+        3: [[8,8],[14,14],[20,20]],
+        4: [[8,8],[20,8],[8,20],[20,20]],
+        5: [[8,8],[20,8],[14,14],[8,20],[20,20]],
+        6: [[8,7],[20,7],[8,14],[20,14],[8,21],[20,21]]
+      }[n] || [[14,14]];
+      const dotCol = (n === 1 || n === 6) ? '#c92a2a' : '#26180e';
+      return `<svg width="26" height="26" viewBox="0 0 28 28" style="vertical-align:middle; margin:0 2px; filter:drop-shadow(0 1px 2px rgba(0,0,0,0.65));"><rect x="1.5" y="1.5" width="25" height="25" rx="5" fill="#fbf2dc" stroke="#c89a48" stroke-width="1.8"/>${pips.map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="2.4" fill="${dotCol}"/>`).join('')}</svg>`;
+    };
     body.innerHTML = `
-      <div class="good-card" style="padding:16px;">
+      <div class="good-card" style="padding:14px; margin-bottom:10px;">
         <div style="font-size:15px; font-weight:700; color:#ffe7ad; margin-bottom:6px;">🍺 ${currentPort.name}海员酒馆</div>
-        <p style="font-size:13px; color:#e3d4b6; line-height:1.7;">炉火温暖，鲁特琴声悠扬。老水手们正低声交流着地中海与大西洋的暴利航线和失落奇观。</p>
-        <div id="tavernOut" style="margin:10px 0; padding:10px; background:#1c140e; border:1px solid #6b4b2b; border-radius:4px; font-size:13px; color:#f9e4b5;">
-          “船长，要不要请大家喝一杯朗姆酒？或许能打听到奇观的准确经纬度！”
+        <p style="font-size:12.5px; color:#e3d4b6; line-height:1.6;">炉火温暖，鲁特琴声悠扬。老水手与酒馆女侍正低声交流着七海奇观、暴利行情与传奇秘宝。</p>
+        <div id="tavernOut" style="margin:8px 0 10px; padding:10px; background:#1c140e; border:1px solid #6b4b2b; border-radius:4px; font-size:12.5px; color:#f9e4b5; line-height:1.55;">
+          “船长，要不要请大家喝一杯朗姆酒，或者和老水手来一局惊心动魄的骰子豪赌？”
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button class="wood-btn gold" id="btnTreat">🍻 请水手喝酒 (40 金 · 奇观线索)</button>
+          <button class="wood-btn sea" id="btnHostessWine">🍷 请女侍品酒 (60 金 · 全球暴利港+补给)</button>
+          <button class="wood-btn" id="btnTradeTip">📈 本地航线 (25 金)</button>
+          <button class="wood-btn" id="btnCrewChat">💬 伙伴闲聊</button>
+        </div>
+      </div>
+      <div class="good-card" style="padding:14px; background:linear-gradient(135deg,#2f1f14,#22150d); border-color:#c99b4f;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+          <span style="font-size:14px; font-weight:800; color:#ffe082; white-space:nowrap;">🎲 水手骰子豪赌</span>
+          <span class="pill" style="white-space:nowrap;">双6爆3倍大奖!</span>
+        </div>
+        <div id="diceArena" style="margin:8px 0; padding:10px; background:#140d08; border:1px solid #593e20; border-radius:6px; text-align:center; font-size:13px; color:#f2deb0;">
+          选定筹码与独眼老水手掷双骰比大小——赢家通吃双倍杜卡特！
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="wood-btn gold" id="btnTreat">🍻 请水手喝酒 (40 金 · 奇观线索)</button>
-          <button class="wood-btn sea" id="btnTradeTip">📈 打听高利航线 (25 金)</button>
-          <button class="wood-btn" id="btnCrewChat">💬 与船队伙伴闲聊</button>
+          <button class="wood-btn gold" data-bet="100" ${state.gold < 100 ? 'disabled' : ''}>🎲 押 100 金</button>
+          <button class="wood-btn gold" data-bet="300" ${state.gold < 300 ? 'disabled' : ''}>🎲 押 300 金</button>
+          <button class="wood-btn crimson" data-bet="800" ${state.gold < 800 ? 'disabled' : ''}>🔥 豪赌 800 金</button>
         </div>
       </div>
     `;
@@ -4564,10 +4649,23 @@
         out.textContent = `老水手压低声音：“传说中的【${hint.name}】就在北纬 ${hint.lat.toFixed(0)}°、${loStr} 附近海域，海图上闪着金色微光！”`;
         addLog(`酒馆线索：${hint.name}（N${hint.lat.toFixed(0)}° ${hint.lon >= 0 ? 'E' : 'W'}${Math.abs(hint.lon).toFixed(0)}°）。`, 'teal');
       } else out.textContent = '“船长，您已找齐全部八大奇观，您的传奇早已传遍四海！”';
-      updateSidePanel();
+      updateSidePanel(); saveGame();
+    };
+    body.querySelector('#btnHostessWine').onclick = () => {
+      if (state.gold < 60) return;
+      state.gold -= 60;
+      state.supply = Math.min(state.maxSupply, state.supply + 15);
+      MusicEngine.sfxDiscovery();
+      const boomP = PORTS.find(p => p.id === (state.boom && state.boom.portId)) || PORTS[2];
+      const boomG = GOODS[state.boom && state.boom.goodId] || GOODS.porcelain;
+      body.querySelector('#tavernOut').innerHTML =
+        `🍷 酒馆女侍嫣然一笑，递上一篮补给（<b>补给 +15</b>）并轻声透露：“听说【<b style="color:#ffe28c;">${boomP.name}</b>】眼下正爆发黄金商情，【<b style="color:#95f2c6;">${boomG.icon}${boomG.name}</b>】收购价暴涨 45%！”`;
+      addLog(`🍷 酒馆女侍情报：【${boomP.name}】高价抢购${boomG.name}！全船补给 +15。`, 'gold');
+      updateSidePanel(); saveGame();
     };
     body.querySelector('#btnCrewChat').onclick = () => {
-      const companions = (state.crew || ['alfonso']).filter(id => id !== 'alfonso');
+      const heroId = state.protagonist || 'alfonso';
+      const companions = (state.crew || [heroId]).filter(id => id !== heroId);
       if (!companions.length) {
         body.querySelector('#tavernOut').textContent = '目前甲板上只有你一人，快推进主线剧情招募志同道合的伙伴吧！';
         return;
@@ -4586,8 +4684,40 @@
       const specGid = currentPort.specialty[0];
       const buyer = PORTS.find(p => p.demand.includes(specGid) && p.id !== currentPort.id) || PORTS[7];
       body.querySelector('#tavernOut').textContent = `商队管事笑道：“把这里的【${GOODS[specGid].name}】运往【${buyer.name}】，利润极其丰厚！”`;
-      updateSidePanel();
+      updateSidePanel(); saveGame();
     };
+    body.querySelectorAll('[data-bet]').forEach(btn => {
+      btn.onclick = () => {
+        const bet = Number(btn.dataset.bet);
+        if (state.gold < bet) return;
+        const p1 = 1 + Math.floor(Math.random() * 6), p2 = 1 + Math.floor(Math.random() * 6);
+        const e1 = 1 + Math.floor(Math.random() * 6), e2 = 1 + Math.floor(Math.random() * 6);
+        const pSum = p1 + p2, eSum = e1 + e2;
+        const arena = body.querySelector('#diceArena');
+        const diceRow = `<div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:6px; font-weight:700; color:#ffe7ad;"><span>你</span>${renderSvgDie(p1)}${renderSvgDie(p2)}<span>(${pSum})</span><span style="font-size:12px; color:#b89c72; margin:0 2px;">VS</span>${renderSvgDie(e1)}${renderSvgDie(e2)}<span>(${eSum})</span></div>`;
+        if (p1 === 6 && p2 === 6) {
+          const win = bet * 3;
+          state.gold += win; state.fame += 15;
+          MusicEngine.sfxVictory();
+          arena.innerHTML = `${diceRow}<div style="color:#ffe27a; font-weight:800;">🎉 传说双六暴击！净赚 +${win.toLocaleString()} 金，名声 +15！</div>`;
+          addLog(`🎲 酒馆骰子掷出双六！狂赢 ${win.toLocaleString()} 杜卡特！`, 'gold');
+        } else if (pSum > eSum) {
+          state.gold += bet;
+          MusicEngine.sfxCoin();
+          arena.innerHTML = `${diceRow}<div style="color:#8cf2be; font-weight:700;">✨ 你赢了！净赚 +${bet.toLocaleString()} 杜卡特！</div>`;
+          addLog(`🎲 酒馆骰子局获胜，净赚 +${bet.toLocaleString()} 金！`, 'gold');
+        } else if (pSum === eSum) {
+          MusicEngine.sfxClick();
+          arena.innerHTML = `${diceRow}<div style="color:#e6d5b3;">🤝 平局！筹码原数退还，再来一把！</div>`;
+        } else {
+          state.gold -= bet;
+          MusicEngine.sfxAlert();
+          arena.innerHTML = `${diceRow}<div style="color:#ff9e8e;">💸 惜败！损失 ${bet.toLocaleString()} 金，水手哈哈大笑举杯！</div>`;
+        }
+        updateSidePanel(); saveGame();
+        body.querySelectorAll('[data-bet]').forEach(b2 => { b2.disabled = state.gold < Number(b2.dataset.bet); });
+      };
+    });
   }
 
   function renderShipyardTab(body) {
@@ -4645,8 +4775,45 @@
         </div>
       `;
     });
-    html += `</div>`;
+    html += `</div>
+      <div style="font-size:13px; font-weight:700; color:#ffe082; margin:14px 0 8px;">🗿 传奇船首像雕饰（旗舰专属永久增益）</div>
+      <div class="trade-grid">
+        ${FIGUREHEADS.map(fh => {
+          const equipped = (state.figurehead || 'angel') === fh.id;
+          const owned = equipped || fh.cost === 0 || (state.ownedFigureheads || []).includes(fh.id);
+          return `
+            <div class="good-card" style="${equipped ? 'border-color:#ffd875; background:linear-gradient(135deg,#3a2815,#24170c);' : ''}">
+              <div class="good-top"><span class="good-name">${fh.icon} ${fh.name}</span><span class="pill ${equipped ? 'cheap' : ''}">${equipped ? '✦ 已装备' : (owned ? '已拥有' : fh.cost.toLocaleString() + ' 金')}</span></div>
+              <div style="font-size:12px; color:#d8c6a3; line-height:1.5; margin:4px 0;">${fh.desc}</div>
+              <button class="wood-btn ${equipped ? '' : 'gold'}" data-fh="${fh.id}" ${equipped || (!owned && state.gold < fh.cost) ? 'disabled' : ''}>${equipped ? '✓ 旗舰正佩戴' : (owned ? '换装此船首像' : '🗿 雕造并装备')}</button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
     body.innerHTML = html;
+
+    body.querySelectorAll('[data-fh]').forEach(btn => {
+      btn.onclick = () => {
+        const fid = btn.dataset.fh;
+        const fh = FIGUREHEADS.find(f => f.id === fid);
+        if (!fh) return;
+        if (!state.ownedFigureheads) state.ownedFigureheads = ['angel'];
+        const owned = state.ownedFigureheads.includes(fid);
+        if (!owned) {
+          if (state.gold < fh.cost) return;
+          state.gold -= fh.cost;
+          state.ownedFigureheads.push(fid);
+          if (fid === 'dragon' && state.nations && state.nations['大明']) {
+            state.nations['大明'].rep = Math.min(100, state.nations['大明'].rep + 10);
+          }
+        }
+        state.figurehead = fid;
+        MusicEngine.sfxDiscovery();
+        addLog(`🗿 旗舰换装【${fh.icon}${fh.name}】！（${fh.desc}）`, 'gold');
+        renderShipyardTab(body); updateSidePanel(); saveGame();
+      };
+    });
 
     body.querySelector('#btnRepair').onclick = () => {
       if (dmg <= 0 || state.gold < repairCost) return;
@@ -4667,6 +4834,7 @@
         state.supply = Math.min(state.maxSupply, state.supply + 40);
         MusicEngine.sfxDiscovery();
         addLog(`🎉 新舰下水！【${t.name}】编入舰队，当前共 ${fl.length}/${MAX_FLEET} 艘战船！`, 'gold');
+        checkProofsUnlock();
         renderShipyardTab(body); updateSidePanel(); saveGame();
       };
     });
@@ -5089,7 +5257,7 @@
         loot: tmpl.loot || tmpl.lootGood || 'spice',
         slowed: 0
       },
-      playerGuns: spec.guns + (hasBarb ? 15 : 0),
+      playerGuns: Math.round((spec.guns + (hasBarb ? 15 : 0)) * (1 + getActiveFigurehead().gunBonus + ((state.proofs || []).includes('carib') ? 0.12 : 0))),
       hasBarb, hasClau,
       chainCd: 0,
       evadeCd: 0,
@@ -5191,6 +5359,8 @@
       const fameGain = Math.round(baseFame * mult);
       state.gold += goldGain;
       state.fame += fameGain;
+      state.battlesWon = (state.battlesWon || 0) + 1;
+      checkProofsUnlock();
       // 缴获货物（严格兼容 loot 与 lootGood，绝不报错卡死！）
       const rawLoot = battle.enemy.loot || battle.enemy.lootGood || 'spice';
       const lootGid = GOODS[rawLoot] ? rawLoot : 'spice';
@@ -5595,12 +5765,57 @@
     updateSidePanel(); saveGame();
   };
 
+  const FIGUREHEADS = [
+    { id: 'angel',   icon: '🪽', name: '天使船首像',   cost: 0,    desc: '经典木雕守护像，保佑航程平安。',        speedBonus: 0,    gunBonus: 0,    tradeBonus: 0 },
+    { id: 'goddess', icon: '🧜‍♀️', name: '碧海女神像', cost: 900,  desc: '航速 +12%，暴风雨天气免受船体损耗！',   speedBonus: 0.12, gunBonus: 0,    tradeBonus: 0 },
+    { id: 'dragon',  icon: '🐉', name: '东方青龙首',   cost: 1600, desc: '全舰队火炮威力 +18%，大明友好 +10！',    speedBonus: 0.04, gunBonus: 0.18, tradeBonus: 0 },
+    { id: 'griffin', icon: '🦁', name: '黄金狮鹫像',   cost: 2400, desc: '贸易利润 +12%，每次交易与探索名声 +20%！', speedBonus: 0.06, gunBonus: 0.08, tradeBonus: 0.12 }
+  ];
+
+  const PROOFS_OF_CONQUEROR = [
+    { id: 'med',   icon: '🏛️', sea: '地中海', name: '雅典娜星盘',   cond: () => state.fame >= 150,                     condTxt: '船长名声达到 150',       buff: '贸易利润 +8%' },
+    { id: 'asia',  icon: '🐉', sea: '东亚海', name: '郑和竹艺星图', cond: () => (state.visitedPorts || []).length >= 3, condTxt: '累计到访 3 座世界名港',   buff: '舰队航速 +10%' },
+    { id: 'carib', icon: '☀️', sea: '加勒比', name: '黄金太阳盘',   cond: () => (state.battlesWon || 0) >= 1,          condTxt: '赢得至少 1 场海战胜利',   buff: '火炮威力 +12%' },
+    { id: 'india', icon: '🧭', sea: '印度洋', name: '库尔曼星盘',   cond: () => (state.discoveries || []).length >= 1, condTxt: '发现至少 1 处海域奇观',   buff: '奇观赏金 +25%' },
+    { id: 'north', icon: '🛡️', sea: '北海域', name: '维京圣盾',     cond: () => getFleet().length >= 2,                condTxt: '舰队扩编至 2 艘及以上',   buff: '全舰耐久 +15%' },
+    { id: 'world', icon: '👑', sea: '七海王', name: '七海总督金印', cond: () => (state.proofs || []).length >= 5,      condTxt: '集齐其余 5 枚霸者之证',   buff: '全船队传奇荣耀！' }
+  ];
+
+  function getActiveFigurehead() {
+    return FIGUREHEADS.find(f => f.id === (state.figurehead || 'angel')) || FIGUREHEADS[0];
+  }
+
+  function checkProofsUnlock() {
+    if (!state) return;
+    if (!state.proofs) state.proofs = [];
+    let unlocked = 0;
+    for (const pr of PROOFS_OF_CONQUEROR) {
+      if (!state.proofs.includes(pr.id) && pr.cond()) {
+        state.proofs.push(pr.id);
+        unlocked++;
+        MusicEngine.sfxDiscovery();
+        addLog(`👑 觉醒【${pr.sea}霸者之证 · ${pr.name}】！（永久加成：${pr.buff}）`, 'gold');
+      }
+    }
+    if (unlocked > 0) saveGame();
+  }
+
   function openJournal() {
+    checkProofsUnlock();
     const spec = getShipSpec();
+    const fh = getActiveFigurehead();
+    const proofs = state.proofs || [];
     const cargoList = Object.entries(state.cargo).filter(([, v]) => v.qty > 0);
     const cargoHtml = cargoList.length
       ? cargoList.map(([gid, v]) => `<span class="pill" style="padding:4px 8px; font-size:12px;">${GOODS[gid].icon} ${GOODS[gid].name} ×${v.qty} (均价${Math.round(v.avgCost)})</span>`).join(' ')
       : '<span style="color:#b39a76; font-size:12px;">货舱空空如也，去港口采购特产吧。</span>';
+    const proofsHtml = PROOFS_OF_CONQUEROR.map(pr => {
+      const got = proofs.includes(pr.id);
+      return `<div class="disc-item ${got ? 'found' : ''}" style="${got ? 'border-color:#ffd875; background:linear-gradient(135deg,#3e2b16,#271a0e);' : ''}">
+        <div style="font-weight:700; color:${got ? '#ffe896' : '#8c7a62'}; margin-bottom:3px;">${pr.icon} ${pr.sea} · ${pr.name} ${got ? '✦已觉醒' : '🔒'}</div>
+        <div style="color:${got ? '#95f2c6' : '#9c8a72'}; font-size:11.5px;">${got ? '永久加成：' + pr.buff : '觉醒条件：' + pr.condTxt}</div>
+      </div>`;
+    }).join('');
     const discHtml = DISCOVERIES.map(d => {
       const found = state.discoveries.includes(d.id);
       return `<div class="disc-item ${found ? 'found' : ''}"><div style="font-weight:700; color:${found ? '#ffe59c' : '#8c7a62'}; margin-bottom:4px;">${found ? '✨ ' + d.name : '❓ 未知海域奇观'}</div><div style="color:${found ? '#e6d5b3' : '#7c6b56'}; line-height:1.5;">${found ? d.desc : '在酒馆请水手喝酒可打听它的经纬度。'}</div></div>`;
@@ -5608,14 +5823,18 @@
     document.getElementById('journalBody').innerHTML = `
       <div style="margin-bottom:14px; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; background:#2e2015; padding:12px; border:1px solid #7d5932; border-radius:4px;">
         <div>
-          <div style="font-size:15px; font-weight:700; color:#ffe7ad;">⛵ ${spec.name} · 船长名声 ${state.fame}</div>
-          <div style="font-size:12px; color:#d1ba93; margin-top:4px;">已访问港口：${state.visitedPorts.length} / ${PORTS.length} · 发现奇观：${state.discoveries.length} / ${DISCOVERIES.length}</div>
+          <div style="font-size:15px; font-weight:700; color:#ffe7ad;">⛵ ${spec.name} · ${fh.icon}${fh.name} · 名声 ${state.fame}</div>
+          <div style="font-size:12px; color:#d1ba93; margin-top:4px;">到访名港：${state.visitedPorts.length}/${PORTS.length} · 奇观：${state.discoveries.length}/${DISCOVERIES.length} · 霸者之证：${proofs.length}/${PROOFS_OF_CONQUEROR.length}</div>
         </div>
         <button class="wood-btn crimson" id="btnResetGame">重新开始新航程</button>
       </div>
       <div style="margin-bottom:14px;">
         <div style="font-size:13px; font-weight:700; color:#f0cd86; margin-bottom:6px;">📦 当前货舱 (${getCargoCount()}/${spec.cargo})</div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">${cargoHtml}</div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px; font-weight:700; color:#ffe082; margin-bottom:8px;">👑 七海「霸者之证」殿堂 (${proofs.length}/${PROOFS_OF_CONQUEROR.length})</div>
+        <div class="disc-grid">${proofsHtml}</div>
       </div>
       <div>
         <div style="font-size:13px; font-weight:700; color:#f0cd86; margin-bottom:8px;">🗺️ 大航海八大奇观图鉴</div>
@@ -5658,14 +5877,18 @@
 
   function checkNearby() {
     nearbyTarget = null;
+    let bestPortDist = 22;
     for (const p of PORTS) {
       const [px, py] = geoToMap(p.lon, p.lat);
-      if (Math.hypot(state.ship.x - px, state.ship.y - py) < 22) { nearbyTarget = { type: 'port', item: p }; break; }
+      const d = Math.hypot(state.ship.x - px, state.ship.y - py);
+      if (d < bestPortDist) { bestPortDist = d; nearbyTarget = { type: 'port', item: p }; }
     }
     if (!nearbyTarget) {
-      for (const d of DISCOVERIES) {
-        const [dx, dy] = geoToMap(d.lon, d.lat);
-        if (Math.hypot(state.ship.x - dx, state.ship.y - dy) < 20) { nearbyTarget = { type: 'discovery', item: d }; break; }
+      let bestDiscDist = 20;
+      for (const dItem of DISCOVERIES) {
+        const [dx, dy] = geoToMap(dItem.lon, dItem.lat);
+        const dist = Math.hypot(state.ship.x - dx, state.ship.y - dy);
+        if (dist < bestDiscDist) { bestDiscDist = dist; nearbyTarget = { type: 'discovery', item: dItem }; }
       }
     }
     const toast = document.getElementById('mapBottomToast');
@@ -5703,7 +5926,23 @@
       saveGame();
     }
     const dnNow = getDayNightProfile(state.timeOfDay);
-    const curTimeStr = `${dnNow.icon} ${dnNow.hhmm} ${dnNow.label}`;
+    if (!state.weather) state.weather = 'clear';
+    state.weatherTimer = (state.weatherTimer || 36) - dt;
+    if (state.weatherTimer <= 0 && !townState && !battle) {
+      const prevW = state.weather;
+      const rW = Math.random();
+      if (prevW === 'storm' || prevW === 'rain') state.weather = rW < 0.55 ? 'rainbow' : 'clear';
+      else if (prevW === 'rainbow') state.weather = 'clear';
+      else state.weather = rW < 0.45 ? 'clear' : (rW < 0.80 ? 'rain' : 'storm');
+      state.weatherTimer = 34 + Math.random() * 24;
+      if (state.weather !== prevW) {
+        const wText = { clear: '☀️ 天朗气清，海风和煦。', rain: '🌧️ 海面飘起顺风细雨，航速提升 12%！', storm: '⛈️ 前方热带暴风雨来袭，巨浪翻涌！', rainbow: '🌈 雨过天晴！七色彩虹横跨碧海，补给恢复 +8！' };
+        if (state.weather === 'rainbow') state.supply = Math.min(state.maxSupply, state.supply + 8);
+        addLog(wText[state.weather], state.weather === 'storm' ? 'rose' : 'teal');
+      }
+    }
+    const wIcon = state.weather === 'rain' ? '🌧️' : (state.weather === 'storm' ? '⛈️' : (state.weather === 'rainbow' ? '🌈' : dnNow.icon));
+    const curTimeStr = `${wIcon} ${dnNow.hhmm} ${dnNow.label}`;
     if (curTimeStr !== lastTimeStr) {
       lastTimeStr = curTimeStr;
       const tb = document.getElementById('gsTimeBtn');
@@ -5754,7 +5993,8 @@
       state.ship.angle = Math.atan2(iy, ix);
       const windBonus = 1 + Math.cos(state.ship.angle - state.windAngle) * state.windPower * 0.25;
       const claudiaBonus = (state.crew && state.crew.includes('claudia')) ? 1.15 : 1.0;
-      const speed = 34 * getShipSpec().speed * claudiaBonus * windBonus * sailSpeedMult * (state.supply > 0 ? 1 : 0.45);
+      const fhSpeed = 1 + getActiveFigurehead().speedBonus + ((state.proofs || []).includes('asia') ? 0.10 : 0) + (state.weather === 'rain' ? 0.12 : 0);
+      const speed = 34 * getShipSpec().speed * claudiaBonus * fhSpeed * windBonus * sailSpeedMult * (state.supply > 0 ? 1 : 0.45);
       state.ship.speedKnots = speed / 3.4;
 
       const nx = state.ship.x + ix * speed * dt;
