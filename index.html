@@ -167,7 +167,7 @@
   }
   #gloryToast {
     position: fixed;
-    top: 146px;
+    top: 176px;
     left: 50%;
     transform: translateX(-50%) translateY(-14px);
     z-index: 9999;
@@ -1313,6 +1313,104 @@
     pointer-events: none;
   }
   #sailCompass { width: 100%; height: 100%; display: block; }
+  /* v23.0 3D实景模式专属：顶部滑动黄铜罗盘条 + 底部实木舵轮操帆操控台 */
+  #compass3DWrap {
+    display: none;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 13;
+    width: min(220px, calc(100vw - 178px));
+    height: 30px;
+    border-radius: 15px;
+    background: linear-gradient(180deg, rgba(16, 24, 38, 0.88), rgba(10, 16, 28, 0.92));
+    border: 1.5px solid #d9b263;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,235,176,0.22);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #compass3DCanvas { width: 100%; height: 100%; display: block; }
+  #mapFrame.mode-3d #compass3DWrap { display: block; }
+  #mapFrame.mode-3d #sailCompassWrap { display: none; }
+  #mapFrame.mode-3d #sailCompassStrip { top: 43px; }
+  #mapFrame:not(.mode-3d) #sailCompassStrip { top: 48px; }
+  #mapFrame.mode-3d .only-2d-ctrl { display: none !important; }
+  #mapFrame.mode-3d #mapBottomToast { bottom: 82px; }
+  @media (max-width: 820px) {
+    #compass3DWrap {
+      left: 76px;
+      right: 102px;
+      width: auto;
+      transform: none;
+    }
+    #mapFrame.mode-3d #sailCompassStrip {
+      left: 76px;
+      right: 102px;
+      width: auto;
+      justify-content: center;
+      transform: none;
+      top: 43px;
+    }
+    #mapFrame:not(.mode-3d) #sailCompassStrip {
+      top: 10px;
+    }
+    #gloryToast {
+      top: 222px;
+      max-width: min(334px, calc(100vw - 28px));
+      font-size: 11.5px;
+      padding: 6px 12px;
+    }
+  }
+  #helm3DDock {
+    display: none;
+    position: absolute;
+    left: 10px;
+    bottom: 12px;
+    z-index: 13;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 28px;
+    background: linear-gradient(180deg, rgba(36, 23, 13, 0.90), rgba(18, 12, 8, 0.94));
+    border: 1.5px solid #d4aa5a;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,230,170,0.2);
+    backdrop-filter: blur(5px);
+  }
+  #mapFrame.mode-3d #helm3DDock { display: flex; }
+  .helm-btn {
+    min-width: 44px;
+    height: 40px;
+    padding: 0 9px;
+    border-radius: 20px;
+    border: 1.5px solid #d8b268;
+    background: linear-gradient(180deg, #6e4a2b 0%, #442b16 100%);
+    color: #fff2cc;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    touch-action: none;
+    user-select: none;
+  }
+  .helm-btn:active, .helm-btn.holding {
+    background: linear-gradient(180deg, #b87c32 0%, #7d4a14 100%);
+    border-color: #fff0a8;
+    transform: scale(0.95);
+  }
+  .helm-btn.sail-btn {
+    background: linear-gradient(180deg, #1f687a 0%, #113a47 100%);
+    border-color: #84eef7;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  #helm3DWheel {
+    width: 46px; height: 46px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s linear;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.65));
+  }
   #sailCompassStrip {
     position: absolute;
     top: 10px;
@@ -1923,14 +2021,15 @@
   </div>
 
   <div id="mainWorkspace">
-    <!-- 左侧高精度真实世界海图 -->
-    <div id="mapFrame">
+    <!-- 左侧高精度 3D实景航行 / 2D战争迷雾世界海图 双模主视窗 -->
+    <div id="mapFrame" class="mode-3d">
       <canvas id="mapCanvas"></canvas>
       <div id="mapControls">
-        <button class="wood-btn" id="btnCenterShip" title="跟随旗舰">🎯<span class="ctrl-txt"> 跟随旗舰</span></button>
-        <button class="wood-btn" id="btnZoomIn" title="放大海图">＋</button>
-        <button class="wood-btn" id="btnZoomOut" title="缩小海图">－</button>
-        <button class="wood-btn" id="btnZoomWorld" title="全局海图">🌍<span class="ctrl-txt"> 全局海图</span></button>
+        <button class="wood-btn sea" id="btnToggleView3D" title="切换 3D 追尾实景 / 2D 战争迷雾世界海图">🗺️ 海图</button>
+        <button class="wood-btn only-2d-ctrl" id="btnCenterShip" title="跟随旗舰">🎯<span class="ctrl-txt"> 跟随旗舰</span></button>
+        <button class="wood-btn only-2d-ctrl" id="btnZoomIn" title="放大海图">＋</button>
+        <button class="wood-btn only-2d-ctrl" id="btnZoomOut" title="缩小海图">－</button>
+        <button class="wood-btn only-2d-ctrl" id="btnZoomWorld" title="全局海图">🌍<span class="ctrl-txt"> 全局海图</span></button>
         <button class="wood-btn gold" id="btnSpeedMult" title="切换航速倍率">⚡ 1x</button>
         <button class="wood-btn" id="btnPirateFlag" title="切换商船旗/海盗黑旗">🏳️ 商旗</button>
       </div>
@@ -1939,6 +2038,10 @@
         <div>经度：<span id="hudLon">-9.50°</span></div>
         <div>纬度：<span id="hudLat">38.60°</span></div>
       </div>
+      <!-- v23.0 3D实景顶部滑动黄铜罗盘条（实时显示航向、主线金点、附近孤岛秘境青点！） -->
+      <div id="compass3DWrap">
+        <canvas id="compass3DCanvas" width="440" height="60"></canvas>
+      </div>
       <!-- v22.0 实时探索度 + 帆位调节 + 洋流风向罗盘条（轻触切换 满帆/半帆/锚泊） -->
       <div id="sailCompassStrip" title="点击切换帆位：满帆 / 半帆省补给 / 锚泊停船">
         <span class="exp-pct" id="hudExplorePct">🗺️ 0.0%</span>
@@ -1946,14 +2049,31 @@
         <span class="rig-tag" id="hudSailRig">⛵ 满帆</span>
         <span class="cur-tag" id="hudCurrentTag"></span>
       </div>
-      <!-- 航行方案 A：右上角圆形羊皮纸小雷达 -->
-      <div id="sailMiniMapWrap" title="点击切换全景世界海图">
+      <!-- 航行方案 A：右上角圆形羊皮纸小雷达（含3D视野扇区，轻触一键切换 2D海图/3D实景！） -->
+      <div id="sailMiniMapWrap" title="点击切换 2D 世界海图 / 3D 实景航行">
         <canvas id="sailMiniMap" width="160" height="160"></canvas>
-        <div id="sailMiniMapTag">全球海图</div>
+        <div id="sailMiniMapTag">展开海图</div>
       </div>
-      <!-- 航行方案 A：左下角动态黄铜风向罗盘 -->
+      <!-- 2D海图模式左下角黄铜风向罗盘 -->
       <div id="sailCompassWrap">
         <canvas id="sailCompass" width="160" height="160"></canvas>
+      </div>
+      <!-- v23.0 3D实景航行实木舵轮操帆台（按住左右舵转弯 + 轻触帆位调节！） -->
+      <div id="helm3DDock">
+        <button class="helm-btn" id="btnHelmLeft" title="按住左转舵 (A / ←)">◄ 左舵</button>
+        <div id="helm3DWheel" title="点击切换帆位：满帆 / 半帆 / 锚泊">
+          <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <circle cx="32" cy="32" r="20" fill="none" stroke="#e8bd64" stroke-width="4.5"/>
+            <circle cx="32" cy="32" r="7" fill="#c98f32" stroke="#fff0b5" stroke-width="2"/>
+            <g stroke="#e8bd64" stroke-width="3.5" stroke-linecap="round">
+              <line x1="32" y1="4" x2="32" y2="60"/><line x1="4" y1="32" x2="60" y2="32"/>
+              <line x1="12" y1="12" x2="52" y2="52"/><line x1="52" y1="12" x2="12" y2="52"/>
+            </g>
+            <circle cx="32" cy="32" r="3" fill="#4a280e"/>
+          </svg>
+        </div>
+        <button class="helm-btn" id="btnHelmRight" title="按住右转舵 (D / →)">右舵 ►</button>
+        <button class="helm-btn sail-btn" id="btnHelmSail" title="切换帆位">⛵ 满帆</button>
       </div>
       <!-- 航行方案 A：右下角单手拇指雕花圆钮 -->
       <div id="sailActionDock">
@@ -4767,9 +4887,16 @@
     const dx = e.clientX - cam.lx, dy = e.clientY - cam.ly;
     if (Math.hypot(dx, dy) > 4) cam.dragMoved = true;
     if (cam.dragMoved) {
-      cam.follow = false;
-      cam.x = Math.max(0, Math.min(MAP_W, cam.x - dx / cam.zoom));
-      cam.y = Math.max(0, Math.min(MAP_H, cam.y - dy / cam.zoom));
+      if (sailViewMode === '3d') {
+        state.ship.angle = wrapAngle(state.ship.angle + dx * 0.0045);
+        helmWheelDeg += dx * 0.55;
+        shipRoll = Math.max(-0.14, Math.min(0.14, dx * 0.008));
+        state.ship.route = []; state.ship.destName = ''; state.ship.destPortId = null;
+      } else {
+        cam.follow = false;
+        cam.x = Math.max(0, Math.min(MAP_W, cam.x - dx / cam.zoom));
+        cam.y = Math.max(0, Math.min(MAP_H, cam.y - dy / cam.zoom));
+      }
       cam.lx = e.clientX; cam.ly = e.clientY;
     }
   });
@@ -4782,6 +4909,55 @@
     const rect = mapCanvas.getBoundingClientRect();
     if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
     const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+
+    // v23.0 3D 追尾实景点击交互：点击远方3D岛屿/港口/敌船直接锁定航向或互动，点击空海面自动转向该方向！
+    if (sailViewMode === '3d') {
+      for (let i = scene3DHitboxes.length - 1; i >= 0; i--) {
+        const hb = scene3DHitboxes[i];
+        if (sx >= hb.x && sx <= hb.x + hb.w && sy >= hb.y && sy <= hb.y + hb.h) {
+          if (hb.kind === 'port') {
+            selectedPort = hb.item;
+            if (state.sailRig === 'anchor') state.sailRig = 'full';
+            updateSidePanel();
+            if (hb.fwd < 34) openPort(hb.item, null);
+            else planSeaRouteToPort(hb.item);
+            return;
+          }
+          if (hb.kind === 'poi') {
+            if (hb.fwd < 34) openSeaPoiAdventure(hb.item);
+            else {
+              if (state.sailRig === 'anchor') state.sailRig = 'full';
+              planSeaRouteToGeo(hb.item.lon, hb.item.lat, `${hb.item.icon} ${hb.item.name}`);
+            }
+            return;
+          }
+          if (hb.kind === 'npc') {
+            if (hb.fwd < 40) openSeaEncounter(hb.item);
+            else {
+              const [nLon, nLat] = mapToGeo(hb.pos.x, hb.pos.y);
+              if (state.sailRig === 'anchor') state.sailRig = 'full';
+              planSeaRouteToGeo(nLon, nLat, hb.item.name);
+            }
+            return;
+          }
+          if (hb.kind === 'flotsam' || hb.kind === 'treasure' || hb.kind === 'discovery') {
+            if (state.sailRig === 'anchor') state.sailRig = 'full';
+            planSeaRouteToGeo(hb.item.lon, hb.item.lat, hb.item.name || '漂流宝箱');
+            return;
+          }
+        }
+      }
+      // 点击海面/天空空白处：自然转舵朝向所点方位并扬帆前行
+      const deltaA = ((sx / Math.max(1, rect.width)) - 0.5) * 1.15;
+      state.ship.angle = wrapAngle(state.ship.angle + deltaA);
+      helmWheelDeg += deltaA * 90;
+      state.ship.route = []; state.ship.destName = ''; state.ship.destPortId = null;
+      if (state.sailRig === 'anchor') state.sailRig = 'half';
+      MusicEngine.sfxClick();
+      updateSidePanel();
+      return;
+    }
+
     const [mx, my] = screenToMap(sx, sy);
 
     // 1. 检查是否点击了已照亮海域的他国舰队或海盗船队
@@ -5087,8 +5263,29 @@
           mg.beginPath(); mg.arc(rx, ry, 3.4, 0, 6.28); mg.fill();
         }
       }
-      // 玩家旗舰红三角
+      // 玩家旗舰红三角（3D模式叠加前方实景视野扇区！）
       const prx = ((state.ship.x - sx0) / span) * W, pry = ((state.ship.y - sy0) / span) * H;
+      if (sailViewMode === '3d') {
+        mg.save();
+        mg.translate(prx, pry);
+        mg.rotate(state.ship.angle);
+        const coneGrad = mg.createRadialGradient(0, 0, 2, 0, 0, 44);
+        coneGrad.addColorStop(0, 'rgba(255, 232, 146, 0.44)');
+        coneGrad.addColorStop(1, 'rgba(255, 232, 146, 0.02)');
+        mg.fillStyle = coneGrad;
+        mg.beginPath();
+        mg.moveTo(0, 0);
+        mg.arc(0, 0, 44, -0.58, 0.58);
+        mg.closePath();
+        mg.fill();
+        mg.strokeStyle = 'rgba(255, 236, 158, 0.55)';
+        mg.lineWidth = 1;
+        mg.beginPath();
+        mg.moveTo(0, 0); mg.lineTo(Math.cos(-0.58) * 42, Math.sin(-0.58) * 42);
+        mg.moveTo(0, 0); mg.lineTo(Math.cos(0.58) * 42, Math.sin(0.58) * 42);
+        mg.stroke();
+        mg.restore();
+      }
       mg.save(); mg.translate(prx, pry); mg.rotate(state.ship.angle);
       mg.fillStyle = '#ff2e22'; mg.strokeStyle = '#fff'; mg.lineWidth = 1.5;
       mg.beginPath(); mg.moveTo(7, 0); mg.lineTo(-5, -4.5); mg.lineTo(-5, 4.5); mg.closePath();
@@ -5096,7 +5293,7 @@
     }
 
     const cp = document.getElementById('sailCompass');
-    if (cp) {
+    if (cp && sailViewMode !== '3d') {
       const cg = cp.getContext('2d');
       const W = cp.width, H = cp.height, cx = W / 2, cy = H / 2;
       cg.clearRect(0, 0, W, H);
@@ -5168,6 +5365,1142 @@
       tintRgba: `rgba(${r},${g},${b},${tintA.toFixed(3)})`,
       tintA
     };
+  }
+
+  // =========================================================================
+  // 5.95 v23.0 3D 追尾实景大航海探索引擎（真实海面透视 + 实时海岸线 + 雾中孤岛灯塔 + 滑动罗盘）
+  // =========================================================================
+  let sailViewMode = '3d';
+  let helmTurn = 0;         // -1 左舵, 0 直行, +1 右舵
+  let helmWheelDeg = 0;     // 舵轮旋转视觉角度
+  let waveScroll = 0;       // 3D 海浪透视推进相位
+  let shipRoll = 0;         // 旗舰转舵侧倾角
+  let scene3DHitboxes = []; // 每帧可点击的 3D 海面目标碰撞箱
+  let coastalSlideCd = 0;
+
+  function wrapAngle(a) {
+    let x = a;
+    while (x > Math.PI) x -= Math.PI * 2;
+    while (x < -Math.PI) x += Math.PI * 2;
+    return x;
+  }
+
+  function lerpRgb(c1, c2, t) {
+    const u = Math.max(0, Math.min(1, t));
+    return [
+      Math.round(c1[0] + (c2[0] - c1[0]) * u),
+      Math.round(c1[1] + (c2[1] - c1[1]) * u),
+      Math.round(c1[2] + (c2[2] - c1[2]) * u)
+    ];
+  }
+  function rgbStr(c, a = 1) {
+    return a >= 0.999 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+  }
+
+  // 出航时自动面朝最开阔海域，避免一进 3D 就面对陆地死角
+  function findOpenSeaHeading(mx, my) {
+    let bestAng = Math.PI * 0.72, bestScore = -1;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      let sc = 0;
+      for (const dist of [18, 38, 66, 102, 145]) {
+        const tx = mx + Math.cos(a) * dist;
+        const ty = my + Math.sin(a) * dist;
+        if (isWaterMap(tx, ty)) sc += dist;
+        else break;
+      }
+      if (sc > bestScore) { bestScore = sc; bestAng = a; }
+    }
+    return bestAng;
+  }
+
+  function setSailViewMode(mode) {
+    sailViewMode = mode === '2d' ? '2d' : '3d';
+    const frame = document.getElementById('mapFrame');
+    if (frame) frame.classList.toggle('mode-3d', sailViewMode === '3d');
+    const togBtn = document.getElementById('btnToggleView3D');
+    if (togBtn) {
+      togBtn.textContent = sailViewMode === '3d' ? '🗺️ 海图' : '⛵ 3D';
+      togBtn.className = sailViewMode === '3d' ? 'wood-btn sea' : 'wood-btn gold';
+    }
+    const mmTag = document.getElementById('sailMiniMapTag');
+    if (mmTag) mmTag.textContent = sailViewMode === '3d' ? '展开海图' : '返回3D';
+    if (sailViewMode === '2d') {
+      cam.follow = true;
+    } else {
+      helmTurn = 0;
+    }
+    updateSidePanel();
+    if (state && state.started) {
+      const nowSec = performance.now() / 1000;
+      if (sailViewMode === '3d') {
+        render3DOcean(nowSec);
+        render3DCompass(nowSec);
+        renderSailHUD(nowSec);
+      } else {
+        renderMap(nowSec);
+      }
+    }
+  }
+
+  // 预生成确定性星空与云朵种子，确保转向时星辰云海平滑连贯无闪烁
+  const SKY3D_STARS = Array.from({ length: 64 }, (_, i) => ({
+    az: ((i * 137.508) % 360) * (Math.PI / 180) - Math.PI,
+    el: 0.08 + ((i * 31) % 74) / 100,
+    sz: (i % 5 === 0) ? 2.1 : ((i % 2 === 0) ? 1.4 : 1.0),
+    tw: i * 1.7
+  }));
+  const SKY3D_CLOUDS = Array.from({ length: 14 }, (_, i) => ({
+    az: ((i / 14) * Math.PI * 2) - Math.PI,
+    el: 0.16 + ((i * 19) % 44) / 100,
+    w: 58 + (i % 4) * 26,
+    h: 16 + (i % 3) * 8,
+    speed: 0.008 + (i % 3) * 0.004,
+    layer: i % 2
+  }));
+
+  function get3DSkyPalette(dn, weather) {
+    // 晴昼基色
+    let zenith  = [28, 92, 168];
+    let midSky  = [76, 154, 218];
+    let horiz   = [194, 232, 246];
+    let seaFar  = [26, 102, 150];
+    let seaNear = [8, 42, 74];
+    let sunCol  = [255, 244, 198];
+    let mistCol = [188, 224, 242];
+
+    // 拂晓
+    if (dn.dawnAlpha > 0.01) {
+      const k = dn.dawnAlpha;
+      zenith  = lerpRgb(zenith,  [42, 48, 96], k);
+      midSky  = lerpRgb(midSky,  [184, 118, 134], k);
+      horiz   = lerpRgb(horiz,   [255, 196, 142], k);
+      seaFar  = lerpRgb(seaFar,  [82, 76, 104], k);
+      seaNear = lerpRgb(seaNear, [18, 34, 62], k);
+      sunCol  = lerpRgb(sunCol,  [255, 186, 118], k);
+      mistCol = lerpRgb(mistCol, [248, 196, 154], k);
+    }
+    // 晚霞
+    if (dn.duskAlpha > 0.01) {
+      const k = dn.duskAlpha;
+      zenith  = lerpRgb(zenith,  [36, 32, 78], k);
+      midSky  = lerpRgb(midSky,  [196, 86, 68], k);
+      horiz   = lerpRgb(horiz,   [255, 166, 86], k);
+      seaFar  = lerpRgb(seaFar,  [96, 56, 72], k);
+      seaNear = lerpRgb(seaNear, [22, 24, 52], k);
+      sunCol  = lerpRgb(sunCol,  [255, 146, 68], k);
+      mistCol = lerpRgb(mistCol, [242, 156, 102], k);
+    }
+    // 星夜
+    if (dn.nightAlpha > 0.01) {
+      const k = dn.nightAlpha;
+      zenith  = lerpRgb(zenith,  [6, 12, 30], k);
+      midSky  = lerpRgb(midSky,  [14, 28, 58], k);
+      horiz   = lerpRgb(horiz,   [28, 52, 86], k);
+      seaFar  = lerpRgb(seaFar,  [10, 24, 48], k);
+      seaNear = lerpRgb(seaNear, [4, 10, 24], k);
+      sunCol  = lerpRgb(sunCol,  [216, 232, 255], k);
+      mistCol = lerpRgb(mistCol, [22, 42, 72], k);
+    }
+    // 细雨 / 暴风天气压暗
+    if (weather === 'rain' || weather === 'storm') {
+      const k = weather === 'storm' ? 0.65 : 0.36;
+      zenith  = lerpRgb(zenith,  [22, 30, 44], k);
+      midSky  = lerpRgb(midSky,  [42, 56, 74], k);
+      horiz   = lerpRgb(horiz,   [76, 94, 112], k);
+      seaFar  = lerpRgb(seaFar,  [22, 44, 62], k);
+      seaNear = lerpRgb(seaNear, [8, 22, 34], k);
+      mistCol = lerpRgb(mistCol, [86, 106, 124], k);
+    }
+    return { zenith, midSky, horiz, seaFar, seaNear, sunCol, mistCol };
+  }
+
+  // 顶部滑动黄铜罗盘条（实时显示航向刻度、主线金星、未知孤岛青菱、最近港口与海盗预警！）
+  function render3DCompass(nowSec) {
+    const cv = document.getElementById('compass3DCanvas');
+    if (!cv) return;
+    const g = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H);
+
+    // 暗金表盘底纹
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, 'rgba(18, 28, 46, 0.92)');
+    bg.addColorStop(1, 'rgba(10, 16, 28, 0.96)');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    const heading = state.ship.angle; // 0=东, PI/2=南, PI=西, -PI/2=北
+    const fovSpan = Math.PI * 0.88;   // 罗盘可视宽度约 ±80°
+    const pxPerRad = W / fovSpan;
+
+    // 8 方位标签（世界地图 0=东, PI/2=南, PI=西, -PI/2=北）
+    const cardinals = [
+      { ang: -Math.PI / 2, lbl: 'N', major: true, col: '#ff7a6b' },
+      { ang: -Math.PI / 4, lbl: 'NE', major: false, col: '#d8c296' },
+      { ang: 0,            lbl: 'E', major: true, col: '#ffe7a6' },
+      { ang: Math.PI / 4,  lbl: 'SE', major: false, col: '#d8c296' },
+      { ang: Math.PI / 2,  lbl: 'S', major: true, col: '#ffe7a6' },
+      { ang: Math.PI * 3/4,lbl: 'SW', major: false, col: '#d8c296' },
+      { ang: Math.PI,      lbl: 'W', major: true, col: '#ffe7a6' },
+      { ang: -Math.PI *3/4,lbl: 'NW', major: false, col: '#d8c296' }
+    ];
+
+    // 细刻度线（每 15° 一格）
+    g.strokeStyle = 'rgba(218, 182, 108, 0.35)';
+    g.lineWidth = 1.6;
+    for (let deg = 0; deg < 360; deg += 15) {
+      const a = (deg * Math.PI) / 180 - Math.PI;
+      const diff = wrapAngle(a - heading);
+      if (Math.abs(diff) > fovSpan * 0.55) continue;
+      const x = W * 0.5 + diff * pxPerRad;
+      const is45 = deg % 45 === 0;
+      g.beginPath();
+      g.moveTo(x, H - 2);
+      g.lineTo(x, is45 ? H - 15 : H - 9);
+      g.stroke();
+    }
+
+    // 方位字母（避让左右边缘风向与度数牌）
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const c of cardinals) {
+      const diff = wrapAngle(c.ang - heading);
+      if (Math.abs(diff) > fovSpan * 0.44) continue;
+      const x = W * 0.5 + diff * pxPerRad;
+      if (x < 78 || x > W - 78) continue;
+      const edgeFade = Math.max(0.25, Math.min(1, (Math.min(x - 66, W - 66 - x)) / 36));
+      g.globalAlpha = edgeFade;
+      g.font = c.major ? '800 18px Georgia, serif' : '700 13px sans-serif';
+      g.fillStyle = c.col;
+      g.fillText(c.lbl, x, 33);
+    }
+    g.globalAlpha = 1;
+
+    // 投射导航目标光点（主线金星 / 未知秘境青菱 / 最近港口 / 附近海盗）
+    const drawPip = (wx, wy, color, shape, label) => {
+      const ang = Math.atan2(wy - state.ship.y, wx - state.ship.x);
+      const diff = wrapAngle(ang - heading);
+      const clamped = Math.max(-fovSpan * 0.42, Math.min(fovSpan * 0.42, diff));
+      const x = W * 0.5 + clamped * pxPerRad;
+      const onEdge = Math.abs(diff) > fovSpan * 0.42;
+      g.save();
+      g.translate(x, 14);
+      g.globalAlpha = onEdge ? 0.65 : 1;
+      g.fillStyle = color;
+      g.strokeStyle = '#120c08';
+      g.lineWidth = 1.6;
+      if (shape === 'star') {
+        g.beginPath(); g.arc(0, 0, 7.2, 0, 6.28); g.fill(); g.stroke();
+        g.fillStyle = '#fff9df'; g.beginPath(); g.arc(0, 0, 2.8, 0, 6.28); g.fill();
+      } else if (shape === 'diamond') {
+        g.beginPath(); g.moveTo(0, -6.5); g.lineTo(6.5, 0); g.lineTo(0, 6.5); g.lineTo(-6.5, 0); g.closePath();
+        g.fill(); g.stroke();
+      } else if (shape === 'tri') {
+        g.beginPath(); g.moveTo(0, -6); g.lineTo(6, 5); g.lineTo(-6, 5); g.closePath();
+        g.fill(); g.stroke();
+      } else {
+        g.beginPath(); g.arc(0, 0, 5.2, 0, 6.28); g.fill(); g.stroke();
+      }
+      g.restore();
+    };
+
+    // 1) 最近港口（暖白圆点）
+    let nearPort = null, nearPortD = 1e9;
+    for (const p of PORTS) {
+      const [px, py] = geoToMap(p.lon, p.lat);
+      const d = Math.hypot(px - state.ship.x, py - state.ship.y);
+      if (d > 14 && d < nearPortD) { nearPortD = d; nearPort = [px, py]; }
+    }
+    if (nearPort) drawPip(nearPort[0], nearPort[1], '#fff0c8', 'dot');
+
+    // 2) 最近未探索秘境（青绿菱形，激发好奇心！）
+    let nearPoi = null, nearPoiD = 420;
+    for (const poi of SEA_POIS) {
+      if ((state.exploredPois || []).includes(poi.id)) continue;
+      const [px, py] = geoToMap(poi.lon, poi.lat);
+      const d = Math.hypot(px - state.ship.x, py - state.ship.y);
+      if (d < nearPoiD) { nearPoiD = d; nearPoi = [px, py]; }
+    }
+    if (nearPoi) drawPip(nearPoi[0], nearPoi[1], '#5cf7d2', 'diamond');
+
+    // 3) 附近海盗（深红三角预警）
+    for (const npc of npcShips) {
+      if (npc.respawn > 0 || !npc.isPirate) continue;
+      const fwd = npc.t <= 1;
+      const pos = evalRoute(npc.pts, fwd ? npc.t : 2 - npc.t);
+      if (Math.hypot(pos.x - state.ship.x, pos.y - state.ship.y) < 190) {
+        drawPip(pos.x, pos.y, '#ff4d42', 'tri');
+      }
+    }
+
+    // 4) 当前航线目标或主线剧情目标（鎏金星标）
+    if (state.ship.route && state.ship.route.length > 0) {
+      const lastPt = state.ship.route[state.ship.route.length - 1];
+      drawPip(lastPt[0], lastPt[1], '#ffd44d', 'star');
+    } else {
+      const activeSt = getActiveStoryChapters()[state.storyStep];
+      if (activeSt && activeSt.triggerPort) {
+        const qp = PORTS.find(p => p.id === activeSt.triggerPort);
+        if (qp) {
+          const [qpx, qpy] = geoToMap(qp.lon, qp.lat);
+          drawPip(qpx, qpy, '#ffd44d', 'star');
+        }
+      }
+    }
+
+    // 中央顶部红金基准三角针 + 航向度数
+    g.fillStyle = '#ff543d';
+    g.strokeStyle = '#fff2c2';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(W * 0.5, 11);
+    g.lineTo(W * 0.5 - 7, 1);
+    g.lineTo(W * 0.5 + 7, 1);
+    g.closePath();
+    g.fill(); g.stroke();
+
+    // 顺风/逆风微标（左侧留足圆角安全边距）
+    const windCos = Math.cos(heading - state.windAngle);
+    g.font = '800 13px sans-serif';
+    g.textAlign = 'left';
+    g.fillStyle = windCos > 0.25 ? '#8ff7c8' : (windCos < -0.35 ? '#ffb59c' : '#e6d6b0');
+    g.fillText(windCos > 0.25 ? '🍃顺风' : (windCos < -0.35 ? '💨顶风' : '〰侧风'), 26, H * 0.54);
+
+    // 实时航向角（右侧留足圆角安全边距，北=0°）
+    const navDeg = (((Math.round((heading + Math.PI / 2) * 180 / Math.PI)) % 360) + 360) % 360;
+    g.textAlign = 'right';
+    g.fillStyle = '#ffe59c';
+    g.fillText(`${String(navDeg).padStart(3, '0')}°`, W - 26, H * 0.54);
+  }
+
+  // 主 3D 追尾实景大航海渲染器
+  function render3DOcean(nowSec) {
+    const rect = mapCanvas.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+    if (W < 10 || H < 10) return;
+    const dn = getDayNightProfile(state.timeOfDay);
+    const weather = state.weather || 'clear';
+    const pal = get3DSkyPalette(dn, weather);
+
+    const ang = state.ship.angle;
+    const fx = Math.cos(ang), fy = Math.sin(ang);
+    const rx = -fy, ry = fx; // 右舷单位向量
+
+    const swell = Math.sin(nowSec * 1.45) * 2.4 + Math.cos(nowSec * 0.85) * 1.2;
+    const horizonY = H * 0.43 + swell;
+    const shipY = H * 0.775;
+    const ySpan = shipY - horizonY;
+    const nearRef = 26;
+    const focalX = Math.max(W * 0.68, 285);
+    const maxView = lookoutPulse.active ? 340 : 245;
+
+    const projectWorld = (wx, wy) => {
+      const dx = wx - state.ship.x, dy = wy - state.ship.y;
+      const fwd = dx * fx + dy * fy;
+      if (fwd < -8 || fwd > maxView) return null;
+      const lat = dx * rx + dy * ry;
+      const z = Math.max(8, fwd + nearRef);
+      const p = nearRef / z;
+      const sx = W * 0.5 + (lat / z) * focalX;
+      const sy = horizonY + ySpan * p;
+      return { sx, sy, p, fwd, lat };
+    };
+
+    mctx.clearRect(0, 0, W, H);
+    scene3DHitboxes = [];
+    placed3DLabels = [];
+
+    // =========================================================================
+    // LAYER 1: 唯美动态苍穹（昼夜渐变 + 真实方位日月 + 星空 + 视差云海 + 彩虹 + 海鸥）
+    // =========================================================================
+    const skyGrad = mctx.createLinearGradient(0, 0, 0, horizonY + 8);
+    skyGrad.addColorStop(0, rgbStr(pal.zenith));
+    skyGrad.addColorStop(0.56, rgbStr(pal.midSky));
+    skyGrad.addColorStop(1, rgbStr(pal.horiz));
+    mctx.fillStyle = skyGrad;
+    mctx.fillRect(0, 0, W, horizonY + 10);
+
+    // 星夜闪烁繁星
+    if (dn.nightAlpha > 0.14 && weather !== 'storm') {
+      const starA = dn.nightAlpha * (weather === 'rain' ? 0.35 : 0.92);
+      for (const st of SKY3D_STARS) {
+        const dAz = wrapAngle(st.az - ang);
+        if (Math.abs(dAz) > 1.05) continue;
+        const sx = W * 0.5 + dAz * (W * 0.62);
+        const sy = horizonY * (1 - st.el);
+        const tw = 0.55 + 0.45 * Math.sin(nowSec * 2.4 + st.tw);
+        mctx.fillStyle = `rgba(232, 242, 255, ${(starA * tw).toFixed(3)})`;
+        mctx.fillRect(sx, sy, st.sz, st.sz);
+      }
+    }
+
+    // 真实方位太阳 / 明月（随时间东升西落，转舵时真实横移！）
+    const isNightSky = dn.nightAlpha > 0.55;
+    let celestialAz, celestialElev;
+    if (!isNightSky) {
+      const dayU = Math.max(0, Math.min(1, (dn.hour - 5.2) / 13.6)); // 0=东升, 0.5=正午, 1=西落
+      celestialAz = dayU * Math.PI; // 0(东) -> PI/2(南) -> PI(西)
+      celestialElev = Math.sin(dayU * Math.PI) * 0.72 + 0.08;
+    } else {
+      const nightU = dn.hour >= 18 ? (dn.hour - 18) / 12 : (dn.hour + 6) / 12;
+      celestialAz = nightU * Math.PI;
+      celestialElev = Math.sin(Math.max(0.05, Math.min(0.95, nightU)) * Math.PI) * 0.64 + 0.14;
+    }
+    const celDiff = wrapAngle(celestialAz - ang);
+    const celOnScreen = Math.abs(celDiff) < 1.25;
+    const celX = W * 0.5 + celDiff * (W * 0.60);
+    const celY = horizonY - celestialElev * (horizonY * 0.78);
+    if (celOnScreen && weather !== 'storm') {
+      const cAlpha = weather === 'rain' ? 0.38 : 1.0;
+      const haloR = isNightSky ? 46 : 68;
+      const halo = mctx.createRadialGradient(celX, celY, 4, celX, celY, haloR);
+      halo.addColorStop(0, rgbStr(pal.sunCol, 0.92 * cAlpha));
+      halo.addColorStop(0.32, rgbStr(pal.sunCol, 0.34 * cAlpha));
+      halo.addColorStop(1, rgbStr(pal.sunCol, 0));
+      mctx.fillStyle = halo;
+      mctx.beginPath(); mctx.arc(celX, celY, haloR, 0, 6.28); mctx.fill();
+
+      mctx.fillStyle = rgbStr(isNightSky ? [242, 248, 255] : [255, 252, 224], 0.96 * cAlpha);
+      mctx.beginPath(); mctx.arc(celX, celY, isNightSky ? 13 : 17, 0, 6.28); mctx.fill();
+      if (isNightSky) {
+        // 唯美弯月阴影咬边
+        mctx.fillStyle = rgbStr(pal.midSky, 0.72);
+        mctx.beginPath(); mctx.arc(celX + 6, celY - 3, 11.5, 0, 6.28); mctx.fill();
+      }
+    }
+
+    // 雨后双层彩虹弧
+    if (weather === 'rainbow') {
+      const rCx = W * 0.54, rCy = horizonY + 12, rRad = Math.min(W * 0.44, horizonY * 0.92);
+      const cols = ['rgba(255,95,95,0.28)','rgba(255,178,76,0.28)','rgba(255,238,98,0.28)','rgba(110,235,148,0.28)','rgba(96,204,255,0.28)','rgba(162,126,255,0.26)'];
+      cols.forEach((c, idx) => {
+        mctx.strokeStyle = c; mctx.lineWidth = 4.5;
+        mctx.beginPath(); mctx.arc(rCx, rCy, rRad - idx * 4.5, Math.PI, 0); mctx.stroke();
+      });
+    }
+
+    // 双层视差手绘蓬松积云（暖光云顶 + 柔和暗部云底，随风与船舵真实视差旋转！）
+    const cloudCol = dn.nightAlpha > 0.5
+      ? [54, 76, 114]
+      : (dn.duskAlpha > 0.3 ? [255, 198, 146] : (dn.dawnAlpha > 0.3 ? [255, 220, 192] : [252, 254, 255]));
+    const cloudShade = dn.nightAlpha > 0.5
+      ? [28, 42, 72]
+      : (dn.duskAlpha > 0.3 ? [196, 108, 98] : (dn.dawnAlpha > 0.3 ? [198, 146, 152] : [192, 218, 240]));
+    const cloudBaseA = weather === 'storm' ? 0.56 : (dn.nightAlpha > 0.5 ? 0.32 : 0.78);
+    for (const cl of SKY3D_CLOUDS) {
+      const cAz = wrapAngle(cl.az + nowSec * cl.speed - ang);
+      if (Math.abs(cAz) > 1.25) continue;
+      const cx = W * 0.5 + cAz * (W * 0.65);
+      const cy = horizonY * (1 - cl.el);
+      const cw = cl.w * (cl.layer === 1 ? 1.05 : 0.72);
+      const ch = cl.h * (cl.layer === 1 ? 1.25 : 0.90);
+      const ca = cloudBaseA * (cl.layer === 1 ? 0.92 : 0.62);
+      // 云底柔影
+      mctx.fillStyle = rgbStr(cloudShade, ca * 0.72);
+      mctx.beginPath();
+      mctx.ellipse(cx, cy + ch * 0.24, cw * 0.52, ch * 0.34, 0, 0, 6.28);
+      mctx.fill();
+      // 蓬松多层云朵圆顶
+      mctx.fillStyle = rgbStr(cloudCol, ca);
+      mctx.beginPath();
+      mctx.arc(cx - cw * 0.28, cy + ch * 0.08, ch * 0.52, 0, 6.28);
+      mctx.arc(cx - cw * 0.08, cy - ch * 0.14, ch * 0.68, 0, 6.28);
+      mctx.arc(cx + cw * 0.14, cy - ch * 0.06, ch * 0.58, 0, 6.28);
+      mctx.arc(cx + cw * 0.32, cy + ch * 0.10, ch * 0.44, 0, 6.28);
+      mctx.fill();
+    }
+
+    // 展翅滑翔的白海鸥（晴天/黄昏）
+    if (dn.nightAlpha < 0.55 && weather !== 'storm') {
+      mctx.strokeStyle = dn.duskAlpha > 0.35 ? 'rgba(65,35,35,0.65)' : 'rgba(248,252,255,0.82)';
+      mctx.lineWidth = 1.6;
+      for (let b = 0; b < 4; b++) {
+        const bx = ((nowSec * (18 + b * 6) + b * 115 - ang * 140) % (W + 80) + (W + 80)) % (W + 80) - 40;
+        const by = horizonY * (0.28 + b * 0.11) + Math.sin(nowSec * 2.2 + b * 2) * 5;
+        const flap = Math.sin(nowSec * 6.5 + b * 2.3) * 4.5;
+        mctx.beginPath();
+        mctx.moveTo(bx - 7, by + flap);
+        mctx.quadraticCurveTo(bx - 3, by - 3, bx, by);
+        mctx.quadraticCurveTo(bx + 3, by - 3, bx + 7, by + flap);
+        mctx.stroke();
+      }
+    }
+
+    // =========================================================================
+    // LAYER 2: 真实 3D 地平线大陆与岛屿轮廓（实时采样 landMask，4层远近山峦海岸线！）
+    // =========================================================================
+    const coastBands = [
+      { dist: 195, hMax: 30, col: lerpRgb(pal.mistCol, [58, 86, 114], 0.45), beach: null, a: 0.72 },
+      { dist: 132, hMax: 38, col: lerpRgb(pal.mistCol, [46, 98, 92], 0.62),  beach: null, a: 0.84 },
+      { dist: 78,  hMax: 46, col: lerpRgb(pal.mistCol, [54, 112, 74], 0.78), beach: [224, 198, 138], a: 0.94 },
+      { dist: 38,  hMax: 54, col: lerpRgb(pal.mistCol, [64, 118, 66], 0.88), beach: [236, 208, 146], a: 0.98 }
+    ];
+    const numRays = 46;
+    const halfFov = Math.atan((W * 0.56) / focalX);
+    for (const band of coastBands) {
+      const pBand = nearRef / (band.dist + nearRef);
+      const baseY = horizonY + ySpan * pBand * 0.36; // 海岸底脚贴近透视水线
+      const stepW = (W + 18) / numRays;
+      let inSpan = false;
+      mctx.fillStyle = rgbStr(dn.nightAlpha > 0.5 ? lerpRgb(band.col, [12, 24, 42], dn.nightAlpha * 0.82) : band.col, band.a);
+      mctx.beginPath();
+      for (let i = 0; i <= numRays; i++) {
+        const u = i / numRays;
+        const rayA = ang + (u - 0.5) * 2 * halfFov;
+        const wx = state.ship.x + Math.cos(rayA) * band.dist;
+        const wy = state.ship.y + Math.sin(rayA) * band.dist;
+        const isLand = !isWaterMap(wx, wy);
+        const sx = u * W;
+        if (isLand) {
+          // 依据真实地理坐标生成恒定连绵山峰高度
+          const ridge = 0.45 + 0.35 * Math.sin(wx * 0.17 + wy * 0.11) + 0.20 * Math.cos(wx * 0.31 - wy * 0.23);
+          const peakY = baseY - band.hMax * (0.45 + ridge * 0.85);
+          if (!inSpan) {
+            mctx.moveTo(sx - stepW * 0.4, baseY + 2);
+            mctx.lineTo(sx, peakY);
+            inSpan = true;
+          } else {
+            mctx.lineTo(sx, peakY);
+          }
+        } else if (inSpan) {
+          mctx.lineTo(sx, baseY + 2);
+          mctx.closePath();
+          inSpan = false;
+        }
+      }
+      if (inSpan) {
+        mctx.lineTo(W + 6, baseY + 2);
+        mctx.closePath();
+      }
+      mctx.fill();
+
+      // 近岸金色沙滩 + 白色浪花拍岸线
+      if (band.beach) {
+        mctx.strokeStyle = rgbStr(dn.nightAlpha > 0.5 ? [88, 108, 128] : band.beach, 0.72);
+        mctx.lineWidth = band.dist < 50 ? 3.2 : 2.0;
+        for (let i = 0; i < numRays; i++) {
+          const u = (i + 0.5) / numRays;
+          const rayA = ang + (u - 0.5) * 2 * halfFov;
+          const wx = state.ship.x + Math.cos(rayA) * band.dist;
+          const wy = state.ship.y + Math.sin(rayA) * band.dist;
+          if (!isWaterMap(wx, wy)) {
+            const sx = u * W;
+            mctx.beginPath();
+            mctx.moveTo(sx - stepW * 0.55, baseY + 1);
+            mctx.lineTo(sx + stepW * 0.55, baseY + 1);
+            mctx.stroke();
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // LAYER 3: 真 3D 透视滚动碧海（指数远近波浪带 + 日月倒影光柱 + 3D 洋流丝带 + 水平海雾）
+    // =========================================================================
+    const seaGrad = mctx.createLinearGradient(0, horizonY, 0, H);
+    seaGrad.addColorStop(0, rgbStr(pal.seaFar));
+    seaGrad.addColorStop(0.35, rgbStr(lerpRgb(pal.seaFar, pal.seaNear, 0.48)));
+    seaGrad.addColorStop(1, rgbStr(pal.seaNear));
+    mctx.fillStyle = seaGrad;
+    mctx.fillRect(0, horizonY, W, H - horizonY + 2);
+
+    // 日月倒影碎金光路（真实对齐日月方位！）
+    if (celOnScreen && weather !== 'storm') {
+      const shimmerBands = 18;
+      const sCol = isNightSky ? [196, 224, 255] : pal.sunCol;
+      for (let i = 0; i < shimmerBands; i++) {
+        const u = (i + 0.4) / shimmerBands;
+        const zY = horizonY + Math.pow(u, 2.2) * (H - horizonY);
+        const halfW = (14 + u * 64) * (0.75 + 0.25 * Math.sin(nowSec * 3.2 + i * 1.4));
+        const sway = Math.sin(nowSec * 2.1 + i * 0.9) * (6 + u * 16);
+        mctx.fillStyle = rgbStr(sCol, (0.34 - u * 0.16) * (weather === 'rain' ? 0.35 : 1));
+        mctx.fillRect(celX + sway - halfW, zY, halfW * 2, 1.5 + u * 3.8);
+      }
+    }
+
+    // 22 条指数透视滚动海浪带（随航速迎面扑来！）
+    const numWaves = 22;
+    const waveFrac = ((waveScroll * 0.14) % 1 + 1) % 1;
+    const crestCol = dn.nightAlpha > 0.5 ? [96, 152, 206] : (dn.duskAlpha > 0.35 ? [255, 204, 158] : [178, 236, 255]);
+    for (let i = 0; i < numWaves; i++) {
+      const t = (i + waveFrac) / numWaves;
+      const depthCurve = Math.pow(t, 2.55);
+      const wy = horizonY + depthCurve * (H - horizonY);
+      const alpha = 0.06 + t * 0.24;
+      mctx.strokeStyle = rgbStr(crestCol, alpha);
+      mctx.lineWidth = 0.8 + t * 2.2;
+      mctx.beginPath();
+      const segs = 10;
+      const phaseShift = nowSec * 1.6 + i * 1.15 - ang * 4.5;
+      for (let s = 0; s <= segs; s++) {
+        const sx = (s / segs) * W;
+        const ripple = Math.sin(s * 1.35 + phaseShift) * (1.2 + t * 5.2);
+        if (s === 0) mctx.moveTo(sx, wy + ripple);
+        else mctx.lineTo(sx, wy + ripple);
+      }
+      mctx.stroke();
+
+      // 局部闪亮白浪花簇
+      if (i > 4 && i % 2 === 0) {
+        const foamX = (((i * 197 + Math.floor(waveScroll * 0.2)) % 100) / 100) * W + Math.sin(nowSec + i) * 18;
+        const foamW = 8 + t * 34;
+        mctx.fillStyle = rgbStr([235, 250, 255], 0.10 + t * 0.20);
+        mctx.fillRect(foamX - foamW * 0.5, wy - 0.5, foamW, 1.2 + t * 1.8);
+      }
+    }
+
+    // 3D 顺流青金洋流丝带（当舰队驶入全球六大真实洋流时！）
+    if (activeCurrentName) {
+      mctx.save();
+      for (let lane = -2; lane <= 2; lane++) {
+        const lxNear = W * 0.5 + lane * (W * 0.17);
+        const lxFar = W * 0.5 + lane * (W * 0.035);
+        mctx.strokeStyle = 'rgba(104, 248, 232, 0.34)';
+        mctx.lineWidth = 2.5;
+        mctx.setLineDash([14, 18]);
+        mctx.lineDashOffset = -nowSec * 95 - lane * 14;
+        mctx.beginPath();
+        mctx.moveTo(lxFar, horizonY + 8);
+        mctx.lineTo(lxNear, H * 0.96);
+        mctx.stroke();
+      }
+      mctx.restore();
+    }
+
+    // 地平线柔美大气海雾带（让天空与海水、远山完美融合）
+    const mistGrad = mctx.createLinearGradient(0, horizonY - 22, 0, horizonY + 26);
+    mistGrad.addColorStop(0, rgbStr(pal.mistCol, 0));
+    mistGrad.addColorStop(0.5, rgbStr(pal.mistCol, weather === 'storm' ? 0.55 : 0.42));
+    mistGrad.addColorStop(1, rgbStr(pal.mistCol, 0));
+    mctx.fillStyle = mistGrad;
+    mctx.fillRect(0, horizonY - 22, W, 48);
+
+    // 若存在自动规划航线，在海面投射 3D 发光导航水标浮标！
+    if (state.ship.route && state.ship.route.length > 0) {
+      const [rtx, rty] = state.ship.route[0];
+      const rDist = Math.hypot(rtx - state.ship.x, rty - state.ship.y);
+      const steps = Math.min(7, Math.max(2, Math.floor(rDist / 26)));
+      for (let k = steps; k >= 1; k--) {
+        const u = k / (steps + 0.5);
+        const bx = state.ship.x + (rtx - state.ship.x) * u;
+        const by = state.ship.y + (rty - state.ship.y) * u;
+        const pr = projectWorld(bx, by);
+        if (!pr || pr.fwd < 10) continue;
+        const bw = Math.max(4, 26 * pr.p);
+        mctx.save();
+        mctx.translate(pr.sx, pr.sy);
+        mctx.strokeStyle = `rgba(128, 245, 255, ${(0.25 + 0.55 * pr.p).toFixed(2)})`;
+        mctx.lineWidth = Math.max(1.4, 3.2 * pr.p);
+        mctx.beginPath();
+        mctx.moveTo(-bw, bw * 0.32);
+        mctx.lineTo(0, -bw * 0.25);
+        mctx.lineTo(bw, bw * 0.32);
+        mctx.stroke();
+        mctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // LAYER 4: 深度排序 3D 世界实体投影（港口灯塔 / 24秘境孤岛沉船幽灵船 / 漂浮宝箱 / 14他国舰队！）
+    // =========================================================================
+    const objs3D = [];
+    const activeStory3D = getActiveStoryChapters()[state.storyStep];
+    const questPid3D = activeStory3D ? activeStory3D.triggerPort : null;
+
+    // 4.1 港口（带3D城市轮廓与夜间旋转灯塔光束！）
+    for (const p of PORTS) {
+      const [px, py] = geoToMap(p.lon, p.lat);
+      const pr = projectWorld(px, py);
+      if (!pr || pr.fwd < 6) continue;
+      if (pr.sx < -90 || pr.sx > W + 90) continue;
+      const known = (state.discoveredPorts || []).includes(p.id) || isMapExplored(px, py) || p.id === questPid3D;
+      objs3D.push({ kind: 'port', fwd: pr.fwd, pr, item: p, known, isQuest: p.id === questPid3D });
+    }
+
+    // 4.2 24 处未知海域秘境（远雾中呈现神秘黑影，靠近或瞭望显真容！）
+    for (const poi of SEA_POIS) {
+      if ((state.exploredPois || []).includes(poi.id)) continue;
+      const [px, py] = geoToMap(poi.lon, poi.lat);
+      const pr = projectWorld(px, py);
+      if (!pr || pr.fwd < 6) continue;
+      if (pr.sx < -80 || pr.sx > W + 80) continue;
+      const known = (state.discoveredPois || []).includes(poi.id) || isMapExplored(px, py) || pr.fwd < 86;
+      objs3D.push({ kind: 'poi', fwd: pr.fwd, pr, item: poi, known });
+    }
+
+    // 4.3 漂浮补给金箱
+    for (const fl of SEA_FLOTSAMS) {
+      if (fl.cd > 0) continue;
+      const [px, py] = geoToMap(fl.lon, fl.lat);
+      const pr = projectWorld(px, py);
+      if (!pr || pr.fwd < 6 || pr.fwd > 175) continue;
+      if (pr.sx < -40 || pr.sx > W + 40) continue;
+      objs3D.push({ kind: 'flotsam', fwd: pr.fwd, pr, item: fl, known: true });
+    }
+
+    // 4.4 藏宝图光柱
+    if (state.treasureMap) {
+      const [tx, ty] = geoToMap(state.treasureMap.lon, state.treasureMap.lat);
+      const pr = projectWorld(tx, ty);
+      if (pr && pr.fwd > 6 && pr.sx > -70 && pr.sx < W + 70) {
+        objs3D.push({ kind: 'treasure', fwd: pr.fwd, pr, item: state.treasureMap, known: true });
+      }
+    }
+
+    // 4.5 世界名胜奇观
+    for (const d of DISCOVERIES) {
+      if ((state.discoveries || []).includes(d.id)) continue;
+      const [dx, dy] = geoToMap(d.lon, d.lat);
+      const pr = projectWorld(dx, dy);
+      if (!pr || pr.fwd < 6) continue;
+      if (pr.sx < -70 || pr.sx > W + 70) continue;
+      objs3D.push({ kind: 'discovery', fwd: pr.fwd, pr, item: d, known: pr.fwd < 105 || isMapExplored(dx, dy) });
+    }
+
+    // 4.6 14 支他国商船与海盗舰队
+    for (const npc of npcShips) {
+      if (npc.respawn > 0) continue;
+      const fwdRoute = npc.t <= 1;
+      const pos = evalRoute(npc.pts, fwdRoute ? npc.t : 2 - npc.t);
+      const pr = projectWorld(pos.x, pos.y);
+      if (!pr || pr.fwd < 6 || pr.fwd > 215) continue;
+      if (pr.sx < -70 || pr.sx > W + 70) continue;
+      objs3D.push({ kind: 'npc', fwd: pr.fwd, pr, item: npc, pos, known: pr.fwd < 115 || isMapExplored(pos.x, pos.y) });
+    }
+
+    // Painter's Algorithm：由远到近逐一绘制！
+    objs3D.sort((a, b) => b.fwd - a.fwd);
+
+    for (const obj of objs3D) {
+      const { sx, sy, p, fwd } = obj.pr;
+      const sc = Math.max(0.24, Math.min(1.65, p * 2.35));
+      const mistFade = Math.max(0.28, Math.min(1, 1.18 - (fwd / maxView) * 0.78));
+      const nm = Math.max(1, Math.round(fwd * 0.9));
+      mctx.save();
+      mctx.globalAlpha = mistFade;
+
+      if (obj.kind === 'port') {
+        const port = obj.item;
+        const bw = 72 * sc, bh = 38 * sc;
+        // 海面建筑倒影
+        mctx.fillStyle = 'rgba(12, 24, 38, 0.34)';
+        mctx.beginPath(); mctx.ellipse(sx, sy + 3 * sc, bw * 0.62, 6 * sc, 0, 0, 6.28); mctx.fill();
+        // 港湾石堤与沙滩基座
+        mctx.fillStyle = dn.nightAlpha > 0.5 ? '#263344' : '#a88c66';
+        mctx.beginPath();
+        mctx.moveTo(sx - bw * 0.62, sy + 2 * sc);
+        mctx.lineTo(sx - bw * 0.48, sy - 7 * sc);
+        mctx.lineTo(sx + bw * 0.48, sy - 7 * sc);
+        mctx.lineTo(sx + bw * 0.62, sy + 2 * sc);
+        mctx.closePath(); mctx.fill();
+
+        if (!obj.known) {
+          // 未发现港口：雾中神秘港湾剪影 + 远方孤灯
+          mctx.fillStyle = 'rgba(26, 40, 58, 0.84)';
+          mctx.beginPath();
+          mctx.arc(sx, sy - 6 * sc, bw * 0.34, Math.PI, 0);
+          mctx.fill();
+          mctx.fillStyle = '#ffd978';
+          mctx.beginPath(); mctx.arc(sx + bw * 0.22, sy - 16 * sc, Math.max(2, 3.2 * sc), 0, 6.28); mctx.fill();
+        } else {
+          // 区域特色建筑剪影（大明飞檐塔 / 威尼斯圆顶 / 东方尖塔 / 欧洲尖顶堡垒）
+          const artKey = getPortArtKey(port);
+          const wallCol = dn.nightAlpha > 0.5 ? '#2c3c54' : (artKey === 'ming' ? '#a6362b' : (artKey === 'oriental' ? '#d4b27c' : '#d8c29e'));
+          const roofCol = dn.nightAlpha > 0.5 ? '#1b2638' : (artKey === 'ming' ? '#d9a43b' : (artKey === 'venice' ? '#c25438' : '#8f3f2b'));
+          // 左侧港城屋舍
+          mctx.fillStyle = wallCol;
+          mctx.fillRect(sx - bw * 0.42, sy - 20 * sc, bw * 0.52, 14 * sc);
+          mctx.fillStyle = roofCol;
+          if (artKey === 'ming') {
+            // 大明重檐宝塔
+            for (let tier = 0; tier < 3; tier++) {
+              const tw = (0.36 - tier * 0.08) * bw;
+              const ty = sy - (18 + tier * 8.5) * sc;
+              mctx.beginPath();
+              mctx.moveTo(sx - bw * 0.16 - tw * 0.65, ty + 4 * sc);
+              mctx.lineTo(sx - bw * 0.16, ty - 4 * sc);
+              mctx.lineTo(sx - bw * 0.16 + tw * 0.65, ty + 4 * sc);
+              mctx.closePath(); mctx.fill();
+            }
+          } else if (artKey === 'venice' || artKey === 'oriental') {
+            mctx.beginPath();
+            mctx.arc(sx - bw * 0.16, sy - 20 * sc, bw * 0.18, Math.PI, 0);
+            mctx.fill();
+          } else {
+            mctx.beginPath();
+            mctx.moveTo(sx - bw * 0.44, sy - 20 * sc);
+            mctx.lineTo(sx - bw * 0.16, sy - 33 * sc);
+            mctx.lineTo(sx + bw * 0.12, sy - 20 * sc);
+            mctx.closePath(); mctx.fill();
+          }
+          // 夜间点亮暖黄港湾窗火
+          if (dn.nightAlpha > 0.25 || dn.duskAlpha > 0.35) {
+            mctx.fillStyle = '#ffd872';
+            for (let w = 0; w < 4; w++) {
+              mctx.fillRect(sx - bw * 0.36 + w * bw * 0.11, sy - 15 * sc, Math.max(1.5, 3 * sc), Math.max(1.5, 3.5 * sc));
+            }
+          }
+          // 右侧高耸石砌灯塔 + 旋转探照光柱！
+          const lhX = sx + bw * 0.30, lhTopY = sy - 38 * sc;
+          mctx.fillStyle = dn.nightAlpha > 0.5 ? '#6c7c92' : '#f4ead2';
+          mctx.beginPath();
+          mctx.moveTo(lhX - 5 * sc, sy - 6 * sc);
+          mctx.lineTo(lhX - 3 * sc, lhTopY);
+          mctx.lineTo(lhX + 3 * sc, lhTopY);
+          mctx.lineTo(lhX + 5 * sc, sy - 6 * sc);
+          mctx.closePath(); mctx.fill();
+          mctx.fillStyle = '#c43b2b';
+          mctx.fillRect(lhX - 4 * sc, sy - 22 * sc, 8 * sc, 6 * sc);
+          // 旋转灯塔光束（黄昏/夜晚或暴风雨中超唯美！）
+          const beamAlpha = Math.max(0.22, dn.nightAlpha * 0.72 + dn.duskAlpha * 0.45 + (weather === 'storm' ? 0.35 : 0));
+          const sweep = Math.sin(nowSec * 1.45 + port.lon) * 0.9;
+          mctx.save();
+          mctx.translate(lhX, lhTopY);
+          const bGrad = mctx.createRadialGradient(0, 0, 2, sweep * 52 * sc, -6 * sc, 68 * sc);
+          bGrad.addColorStop(0, `rgba(255, 244, 168, ${beamAlpha.toFixed(2)})`);
+          bGrad.addColorStop(1, 'rgba(255, 232, 130, 0)');
+          mctx.fillStyle = bGrad;
+          mctx.beginPath();
+          mctx.moveTo(0, 0);
+          mctx.lineTo(sweep * 65 * sc - 18 * sc, -14 * sc);
+          mctx.lineTo(sweep * 65 * sc + 18 * sc, 10 * sc);
+          mctx.closePath(); mctx.fill();
+          mctx.fillStyle = '#fff9c4';
+          mctx.beginPath(); mctx.arc(0, 0, Math.max(2.2, 3.6 * sc), 0, 6.28); mctx.fill();
+          mctx.restore();
+        }
+
+        // 浮空距离牌
+        const tag = obj.known ? `${obj.isQuest ? '★ ' : '⚓ '}${port.name} · ${nm}海里` : `❓ 未知海岸灯火 · ${nm}海里`;
+        draw3DLabel(mctx, sx, sy - Math.max(24, 44 * sc), tag, obj.isQuest ? '#ffd859' : (obj.known ? '#fff2cc' : '#9ed4e8'), obj.isQuest);
+        scene3DHitboxes.push({ x: sx - Math.max(26, bw * 0.65), y: sy - Math.max(46, 52 * sc), w: Math.max(52, bw * 1.3), h: Math.max(54, 58 * sc), kind: 'port', item: port, fwd });
+
+      } else if (obj.kind === 'poi') {
+        const poi = obj.item;
+        const bob = Math.sin(nowSec * 2.2 + poi.lon) * 2.2 * sc;
+        if (!obj.known) {
+          // 远方迷雾剪影：令人忍不住掌舵驶向迷雾深处！
+          mctx.fillStyle = 'rgba(18, 34, 52, 0.72)';
+          mctx.beginPath();
+          mctx.moveTo(sx - 30 * sc, sy + 2);
+          mctx.quadraticCurveTo(sx - 8 * sc, sy - 28 * sc, sx + 4 * sc, sy - 16 * sc);
+          mctx.quadraticCurveTo(sx + 18 * sc, sy - 24 * sc, sx + 32 * sc, sy + 2);
+          mctx.closePath(); mctx.fill();
+          // 神秘微光呼吸点
+          const gl = 0.4 + 0.45 * Math.sin(nowSec * 3.1 + poi.lat);
+          mctx.fillStyle = `rgba(114, 245, 216, ${gl.toFixed(2)})`;
+          mctx.beginPath(); mctx.arc(sx, sy - 14 * sc, Math.max(2.5, 4.5 * sc), 0, 6.28); mctx.fill();
+          draw3DLabel(mctx, sx, sy - Math.max(22, 34 * sc), `❓ 迷雾黑影 · ${nm}海里`, '#8df2db', false);
+        } else if (poi.kind === 'island') {
+          // 3D 翡翠孤岛（白沙滩 + 火山绿丘 + 摇曳棕榈树 + 礁石白浪环）
+          mctx.strokeStyle = 'rgba(225, 248, 255, 0.55)';
+          mctx.lineWidth = Math.max(1.2, 2.2 * sc);
+          mctx.beginPath(); mctx.ellipse(sx, sy + 2 * sc, 42 * sc, 7 * sc, 0, 0, 6.28); mctx.stroke();
+          mctx.fillStyle = dn.nightAlpha > 0.5 ? '#6e644b' : '#e8cf92';
+          mctx.beginPath(); mctx.ellipse(sx, sy, 36 * sc, 6.5 * sc, 0, 0, 6.28); mctx.fill();
+          mctx.fillStyle = dn.nightAlpha > 0.5 ? '#1c4034' : '#2e8a4e';
+          mctx.beginPath();
+          mctx.moveTo(sx - 30 * sc, sy);
+          mctx.quadraticCurveTo(sx - 8 * sc, sy - 34 * sc, sx + 8 * sc, sy - 22 * sc);
+          mctx.quadraticCurveTo(sx + 22 * sc, sy - 26 * sc, sx + 30 * sc, sy);
+          mctx.closePath(); mctx.fill();
+          // 摇曳热带棕榈
+          const sway = Math.sin(nowSec * 2 + poi.lon) * 2.5 * sc;
+          mctx.strokeStyle = '#6e4926'; mctx.lineWidth = Math.max(1.8, 3 * sc);
+          mctx.beginPath(); mctx.moveTo(sx + 10 * sc, sy - 10 * sc); mctx.quadraticCurveTo(sx + 14 * sc, sy - 24 * sc, sx + 16 * sc + sway, sy - 34 * sc); mctx.stroke();
+          mctx.fillStyle = '#3cb85c';
+          mctx.beginPath(); mctx.ellipse(sx + 16 * sc + sway, sy - 34 * sc, 10 * sc, 4 * sc, -0.3, 0, 6.28); mctx.fill();
+          draw3DLabel(mctx, sx, sy - Math.max(28, 44 * sc), `${poi.icon} ${poi.name} · ${nm}海里`, '#8efad4', false);
+        } else if (poi.kind === 'wreck') {
+          // 3D 古沉船残骸（倾斜船首 + 断裂主桅 + 闪耀金光）
+          mctx.save(); mctx.translate(sx, sy + bob);
+          mctx.fillStyle = '#4a311e';
+          mctx.beginPath();
+          mctx.moveTo(-24 * sc, 2); mctx.lineTo(-14 * sc, -12 * sc); mctx.lineTo(22 * sc, -5 * sc); mctx.lineTo(16 * sc, 3);
+          mctx.closePath(); mctx.fill();
+          mctx.strokeStyle = '#6e4c2e'; mctx.lineWidth = Math.max(1.8, 3 * sc);
+          mctx.beginPath(); mctx.moveTo(-4 * sc, -8 * sc); mctx.lineTo(8 * sc, -32 * sc); mctx.stroke();
+          mctx.fillStyle = 'rgba(220, 204, 172, 0.72)';
+          mctx.beginPath(); mctx.moveTo(6 * sc, -28 * sc); mctx.lineTo(18 * sc, -18 * sc); mctx.lineTo(2 * sc, -14 * sc); mctx.closePath(); mctx.fill();
+          mctx.fillStyle = '#ffe169';
+          mctx.beginPath(); mctx.arc(-6 * sc, -8 * sc, Math.max(2, 3.2 * sc), 0, 6.28); mctx.fill();
+          mctx.restore();
+          draw3DLabel(mctx, sx, sy - Math.max(26, 40 * sc), `${poi.icon} ${poi.name} · ${nm}海里`, '#ffd985', false);
+        } else if (poi.kind === 'ghost') {
+          // 3D 幽灵黑帆船（幽绿鬼火光环 + 漂浮帆影）
+          mctx.save(); mctx.translate(sx, sy + bob);
+          const gHalo = mctx.createRadialGradient(0, -14 * sc, 3, 0, -14 * sc, 34 * sc);
+          gHalo.addColorStop(0, 'rgba(92, 255, 198, 0.45)');
+          gHalo.addColorStop(1, 'rgba(92, 255, 198, 0)');
+          mctx.fillStyle = gHalo; mctx.beginPath(); mctx.arc(0, -14 * sc, 34 * sc, 0, 6.28); mctx.fill();
+          mctx.fillStyle = 'rgba(18, 28, 34, 0.88)';
+          mctx.beginPath(); mctx.moveTo(-22 * sc, 0); mctx.lineTo(-16 * sc, -10 * sc); mctx.lineTo(18 * sc, -10 * sc); mctx.lineTo(22 * sc, 0); mctx.closePath(); mctx.fill();
+          mctx.fillStyle = 'rgba(128, 255, 212, 0.45)';
+          mctx.beginPath(); mctx.moveTo(-12 * sc, -10 * sc); mctx.quadraticCurveTo(0, -34 * sc, 12 * sc, -10 * sc); mctx.closePath(); mctx.fill();
+          mctx.restore();
+          draw3DLabel(mctx, sx, sy - Math.max(28, 42 * sc), `${poi.icon} ${poi.name} · ${nm}海里`, '#88ffda', false);
+        } else if (poi.kind === 'wonder') {
+          // 3D 巨鲸跃海 + 彩虹水柱奇观
+          const jump = Math.abs(Math.sin(nowSec * 1.4 + poi.lon)) * 10 * sc;
+          mctx.fillStyle = '#244b6e';
+          mctx.beginPath(); mctx.ellipse(sx, sy - 4 * sc - jump * 0.4, 24 * sc, 10 * sc, -0.15, Math.PI, 0); mctx.fill();
+          mctx.strokeStyle = 'rgba(198, 245, 255, 0.82)'; mctx.lineWidth = Math.max(1.8, 3 * sc);
+          mctx.beginPath();
+          mctx.moveTo(sx, sy - 10 * sc - jump * 0.4);
+          mctx.quadraticCurveTo(sx - 6 * sc, sy - 32 * sc, sx - 14 * sc, sy - 26 * sc);
+          mctx.moveTo(sx, sy - 10 * sc - jump * 0.4);
+          mctx.quadraticCurveTo(sx + 6 * sc, sy - 32 * sc, sx + 14 * sc, sy - 26 * sc);
+          mctx.stroke();
+          draw3DLabel(mctx, sx, sy - Math.max(28, 42 * sc), `${poi.icon} ${poi.name} · ${nm}海里`, '#9beeff', false);
+        } else {
+          // 3D 漂流瓶（闪耀金环 + 波纹）
+          mctx.strokeStyle = 'rgba(255, 232, 138, 0.65)';
+          mctx.lineWidth = 1.5;
+          mctx.beginPath(); mctx.ellipse(sx, sy + 2, (12 + (nowSec * 14 % 14)) * sc, 4 * sc, 0, 0, 6.28); mctx.stroke();
+          mctx.fillStyle = '#ffe07d';
+          mctx.beginPath(); mctx.arc(sx, sy - 6 * sc + bob, Math.max(3, 5.5 * sc), 0, 6.28); mctx.fill();
+          draw3DLabel(mctx, sx, sy - Math.max(20, 28 * sc), `${poi.icon} ${poi.name} · ${nm}海里`, '#ffe998', false);
+        }
+        scene3DHitboxes.push({ x: sx - Math.max(24, 34 * sc), y: sy - Math.max(42, 46 * sc), w: Math.max(48, 68 * sc), h: Math.max(48, 52 * sc), kind: 'poi', item: poi, fwd });
+
+      } else if (obj.kind === 'flotsam') {
+        const bob = Math.sin(nowSec * 3.1 + obj.item.lon) * 2 * sc;
+        mctx.fillStyle = '#9c6224'; mctx.strokeStyle = '#ffe282'; mctx.lineWidth = 1.4;
+        const cs = Math.max(6, 13 * sc);
+        mctx.fillRect(sx - cs * 0.5, sy - cs + bob, cs, cs);
+        mctx.strokeRect(sx - cs * 0.5, sy - cs + bob, cs, cs);
+        if (fwd < 105) draw3DLabel(mctx, sx, sy - cs - 12, `📦 漂流宝箱 · ${nm}海里`, '#ffe68c', false);
+        scene3DHitboxes.push({ x: sx - 20, y: sy - 28, w: 40, h: 32, kind: 'flotsam', item: obj.item, fwd });
+
+      } else if (obj.kind === 'treasure' || obj.kind === 'discovery') {
+        // 冲天金色秘宝光柱！
+        const beamH = Math.max(48, 125 * sc);
+        const col = obj.kind === 'treasure' ? [255, 212, 74] : [132, 245, 224];
+        const bGrad = mctx.createLinearGradient(sx, sy, sx, sy - beamH);
+        bGrad.addColorStop(0, rgbStr(col, 0.72));
+        bGrad.addColorStop(1, rgbStr(col, 0));
+        mctx.fillStyle = bGrad;
+        mctx.fillRect(sx - Math.max(4, 9 * sc), sy - beamH, Math.max(8, 18 * sc), beamH);
+        const lbl = obj.kind === 'treasure' ? `💎 秘宝海域 · ${nm}海里` : `✨ ${obj.known ? obj.item.name : '未知奇观'} · ${nm}海里`;
+        draw3DLabel(mctx, sx, sy - Math.min(beamH * 0.55, 60), lbl, obj.kind === 'treasure' ? '#ffe066' : '#8ef7e4', true);
+        scene3DHitboxes.push({ x: sx - 24, y: sy - 58, w: 48, h: 62, kind: obj.kind, item: obj.item, fwd });
+
+      } else if (obj.kind === 'npc') {
+        const npc = obj.item;
+        const bob = Math.sin(nowSec * 2.5 + npc.t * 12) * 2.4 * sc;
+        const sprKey = npc.isPirate ? 'ship_pirate' : (npc.nation === '大明' ? 'ship_ming_junk' : (npc.ships >= 4 ? 'ship_carrack' : 'ship_merchant'));
+        const spr = SPRITES[sprKey] || SPRITES.ship_merchant;
+        const sw = Math.max(18, 62 * sc), sh = Math.max(18, 62 * sc);
+        // 船影倒影
+        mctx.fillStyle = 'rgba(6, 18, 32, 0.36)';
+        mctx.beginPath(); mctx.ellipse(sx, sy + 3 * sc, sw * 0.42, 4.5 * sc, 0, 0, 6.28); mctx.fill();
+        if (spr && spr.complete && spr.naturalWidth > 0) {
+          mctx.drawImage(spr, sx - sw * 0.5, sy - sh * 0.86 + bob, sw, sh);
+        } else {
+          mctx.fillStyle = npc.isPirate ? '#221a1c' : '#efe3c6';
+          mctx.fillRect(sx - sw * 0.3, sy - sh * 0.7 + bob, sw * 0.6, sh * 0.65);
+        }
+        if (fwd < 155) {
+          const tag = `${npc.isPirate ? '🏴‍☠️' : '⛵'} ${npc.name} · ${nm}海里`;
+          draw3DLabel(mctx, sx, sy - sh * 0.92 - 6 + bob, tag, npc.isPirate ? '#ff9d8f' : '#a8ecff', npc.isPirate);
+        }
+        scene3DHitboxes.push({ x: sx - Math.max(22, sw * 0.55), y: sy - Math.max(36, sh * 0.92), w: Math.max(44, sw * 1.1), h: Math.max(42, sh), kind: 'npc', item: npc, pos: obj.pos, fwd });
+      }
+
+      mctx.restore();
+    }
+
+    // =========================================================================
+    // LAYER 5: 前景 3D 尾流浪花 + 2~8 艘僚舰编队 + 玩家主角旗舰（随浪起伏 & 转舵侧倾！）
+    // =========================================================================
+    const speedNorm = Math.max(0, Math.min(1.6, (state.ship.speedKnots || 0) / 10));
+    const playerPitch = Math.sin(nowSec * 2.3) * (3.2 + speedNorm * 1.8);
+    const playerRollDraw = shipRoll + Math.cos(nowSec * 1.7) * 0.028;
+
+    // 5.1 旗舰 3D 扩散 V 形白浪尾流
+    if (speedNorm > 0.06) {
+      mctx.save();
+      const wakeGrad = mctx.createLinearGradient(W * 0.5, shipY - 4, W * 0.5, H);
+      wakeGrad.addColorStop(0, `rgba(220, 248, 255, ${(0.42 * Math.min(1, speedNorm)).toFixed(2)})`);
+      wakeGrad.addColorStop(1, 'rgba(180, 232, 255, 0)');
+      mctx.fillStyle = wakeGrad;
+      mctx.beginPath();
+      mctx.moveTo(W * 0.5 - 12, shipY + 6);
+      mctx.lineTo(W * 0.5 + 12, shipY + 6);
+      mctx.lineTo(W * 0.5 + 64 + speedNorm * 28, H + 6);
+      mctx.lineTo(W * 0.5 - 64 - speedNorm * 28, H + 6);
+      mctx.closePath(); mctx.fill();
+
+      // 动态翻滚泡影
+      for (let k = 0; k < 7; k++) {
+        const u = ((k / 7) + (waveScroll * 0.35 % 1)) % 1;
+        const wy = shipY + 8 + u * (H - shipY);
+        const spread = 12 + u * (46 + speedNorm * 22);
+        const a = (1 - u) * 0.55 * Math.min(1, speedNorm);
+        mctx.fillStyle = `rgba(240, 252, 255, ${a.toFixed(2)})`;
+        mctx.beginPath();
+        mctx.ellipse(W * 0.5 - spread * 0.72, wy, 5 + u * 9, 2 + u * 2.5, 0.25, 0, 6.28);
+        mctx.ellipse(W * 0.5 + spread * 0.72, wy, 5 + u * 9, 2 + u * 2.5, -0.25, 0, 6.28);
+        mctx.fill();
+      }
+      mctx.restore();
+    }
+
+    // 5.2 2~8 艘僚舰 3D 阵型编队（纵列 / 锋矢 / 龟甲）
+    const fl = getFleet();
+    const form = state.formation || 'line';
+    const isPirFlag = !!state.pirateFlag;
+    const heroShipSprite = (shipIdx) => {
+      if (isPirFlag) return SPRITES.ship_pirate_back || SPRITES.ship_player_back;
+      if (shipIdx === 4 || (state.protagonist === 'lin' && shipIdx === 0)) return SPRITES.ship_ming_junk || SPRITES.ship_player_back;
+      return SPRITES.ship_player_back || SPRITES.ship_player;
+    };
+
+    const escorts = [];
+    for (let i = 1; i < fl.length; i++) {
+      const side = (i % 2 === 1) ? -1 : 1;
+      const rank = Math.ceil(i / 2);
+      let dxOff, dyOff, scEsc;
+      if (form === 'spear') {
+        dxOff = side * (62 + rank * 38);
+        dyOff = 14 + rank * 18;
+        scEsc = Math.max(0.56, 0.82 - rank * 0.07);
+      } else if (form === 'turtle') {
+        dxOff = side * (48 + rank * 22);
+        dyOff = -6 + rank * 12;
+        scEsc = Math.max(0.58, 0.78 - rank * 0.05);
+      } else {
+        dxOff = side * (56 + rank * 28);
+        dyOff = 18 + rank * 20;
+        scEsc = Math.max(0.52, 0.76 - rank * 0.06);
+      }
+      escorts.push({ idx: i, shipId: fl[i], x: W * 0.5 + dxOff, y: shipY + dyOff, sc: scEsc });
+    }
+    // 远僚舰先画，近僚舰后画
+    escorts.sort((a, b) => a.y - b.y);
+    const drawChaseShip = (cx, cy, sizePx, spr, rollRad, bobPx, isLead) => {
+      mctx.save();
+      mctx.translate(cx, cy + bobPx);
+      // 船底海水阴影倒影
+      mctx.fillStyle = 'rgba(4, 14, 28, 0.44)';
+      mctx.beginPath(); mctx.ellipse(0, 6, sizePx * 0.42, sizePx * 0.11, 0, 0, 6.28); mctx.fill();
+      mctx.rotate(rollRad);
+      if (spr && spr.complete && spr.naturalWidth > 0) {
+        mctx.drawImage(spr, -sizePx * 0.5, -sizePx * 0.86, sizePx, sizePx);
+      } else {
+        mctx.fillStyle = '#6c3e1b';
+        mctx.fillRect(-sizePx * 0.24, -sizePx * 0.28, sizePx * 0.48, sizePx * 0.28);
+        mctx.fillStyle = '#fff5df';
+        mctx.fillRect(-sizePx * 0.26, -sizePx * 0.78, sizePx * 0.52, sizePx * 0.46);
+      }
+      // 主角旗舰专属：夜间暖金船尾灯笼 + 迎风飘扬桅顶帅旗！
+      if (isLead) {
+        const waveFlag = Math.sin(nowSec * 6.5) * 4;
+        mctx.fillStyle = isPirFlag ? '#1c181a' : '#d63a2c';
+        mctx.beginPath();
+        mctx.moveTo(0, -sizePx * 0.84);
+        mctx.lineTo(18 + waveFlag * 0.5, -sizePx * 0.81 + waveFlag * 0.35);
+        mctx.lineTo(0, -sizePx * 0.74);
+        mctx.closePath(); mctx.fill();
+        if (dn.nightAlpha > 0.22 || dn.duskAlpha > 0.32 || weather === 'storm') {
+          const lA = Math.max(0.45, dn.nightAlpha * 0.92 + dn.duskAlpha * 0.6);
+          const lGrad = mctx.createRadialGradient(0, -sizePx * 0.16, 2, 0, -sizePx * 0.16, sizePx * 0.32);
+          lGrad.addColorStop(0, `rgba(255, 224, 120, ${lA.toFixed(2)})`);
+          lGrad.addColorStop(1, 'rgba(255, 190, 72, 0)');
+          mctx.fillStyle = lGrad;
+          mctx.beginPath(); mctx.arc(0, -sizePx * 0.16, sizePx * 0.32, 0, 6.28); mctx.fill();
+        }
+      }
+      mctx.restore();
+    };
+
+    const baseShipSz = Math.min(132, Math.max(94, Math.min(W * 0.29, H * 0.21)));
+    // 先画比旗舰靠前的僚舰，再画旗舰，再画靠后的僚舰
+    for (const es of escorts.filter(e => e.y < shipY)) {
+      drawChaseShip(es.x, es.y, baseShipSz * es.sc, heroShipSprite(es.shipId), playerRollDraw * 0.7, Math.sin(nowSec * 2.5 + es.idx) * 2.5, false);
+    }
+    drawChaseShip(W * 0.5, shipY, baseShipSz, heroShipSprite(fl[0]), playerRollDraw, playerPitch, true);
+    for (const es of escorts.filter(e => e.y >= shipY)) {
+      drawChaseShip(es.x, es.y, baseShipSz * es.sc, heroShipSprite(es.shipId), playerRollDraw * 0.7, Math.sin(nowSec * 2.5 + es.idx) * 2.5, false);
+    }
+
+    // 5.3 旗舰航速与目标状态轻提示（仅当有自动航线时在船顶上方轻浮显示）
+    if (state.ship.destName && state.ship.route && state.ship.route.length > 0) {
+      draw3DLabel(mctx, W * 0.5, shipY - baseShipSz * 0.92 - 4, `🧭 航向 ${state.ship.destName} · ${(state.ship.speedKnots || 0).toFixed(1)}节`, '#9cf6ff', false);
+    }
+
+    // =========================================================================
+    // LAYER 6: 动态气象（细雨/暴风雷电）+ 🔭 3D 瞭望声呐水平扫描弧
+    // =========================================================================
+    if (weather === 'rain' || weather === 'storm') {
+      const cnt = weather === 'storm' ? 62 : 30;
+      mctx.strokeStyle = weather === 'storm' ? 'rgba(205, 228, 255, 0.36)' : 'rgba(200, 232, 255, 0.24)';
+      mctx.lineWidth = 1.2;
+      mctx.beginPath();
+      for (let i = 0; i < cnt; i++) {
+        const rxp = ((i * 73 + nowSec * 290) % (W + 40)) - 20;
+        const ryp = ((i * 119 + nowSec * 520) % (H + 40)) - 20;
+        mctx.moveTo(rxp, ryp);
+        mctx.lineTo(rxp - (weather === 'storm' ? 9 : 4), ryp + (weather === 'storm' ? 22 : 14));
+      }
+      mctx.stroke();
+      if (weather === 'storm' && Math.sin(nowSec * 7.3) > 0.986) {
+        mctx.fillStyle = 'rgba(228, 240, 255, 0.22)';
+        mctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    if (lookoutPulse.active) {
+      const pRatio = Math.max(0, 1 - lookoutPulse.r / lookoutPulse.maxR);
+      const scanY = horizonY + (shipY - horizonY) * pRatio;
+      mctx.save();
+      mctx.strokeStyle = `rgba(110, 248, 224, ${(0.82 * pRatio).toFixed(2)})`;
+      mctx.lineWidth = 3;
+      mctx.beginPath();
+      mctx.moveTo(0, scanY);
+      mctx.quadraticCurveTo(W * 0.5, scanY - 18 * pRatio, W, scanY);
+      mctx.stroke();
+      mctx.restore();
+    }
+  }
+
+  let placed3DLabels = [];
+  function draw3DLabel(ctx, x, y, text, color, highlight) {
+    ctx.save();
+    ctx.font = highlight ? '800 11.5px sans-serif' : '700 11px sans-serif';
+    const rect = ctx.canvas.getBoundingClientRect();
+    const cw = rect.width, ch = rect.height;
+    const tw = ctx.measureText(text).width;
+    const bw = tw + 14, bh = 20;
+    // 避让右侧单手行动圆钮列
+    const rightLimit = (y > ch - 275) ? (cw - 64) : (cw - 12);
+    const bx = Math.max(10, Math.min(rightLimit - bw, x - bw * 0.5));
+    let by = Math.max(82, Math.min(ch - 96, y - bh * 0.5));
+    // 自动纵向防重叠分层算法（绝不堆叠遮挡！）
+    let tries = 0;
+    while (tries < 4) {
+      const hit = placed3DLabels.some(r =>
+        bx < r.x + r.w + 4 && bx + bw + 4 > r.x && by < r.y + r.h + 3 && by + bh + 3 > r.y
+      );
+      if (!hit) break;
+      by -= 23;
+      tries++;
+    }
+    if (by < 76) {
+      if (!highlight) { ctx.restore(); return; }
+      by = 76;
+    }
+    placed3DLabels.push({ x: bx, y: by, w: bw, h: bh });
+    ctx.fillStyle = highlight ? 'rgba(42, 26, 10, 0.88)' : 'rgba(10, 18, 32, 0.78)';
+    ctx.strokeStyle = highlight ? '#ffd859' : 'rgba(224, 190, 118, 0.58)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 10);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color || '#fff4d4';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + bw * 0.5, by + bh * 0.5 + 0.5);
+    ctx.restore();
   }
 
   const worldMapHdImg = new Image();
@@ -5857,10 +7190,13 @@
     const expEl = document.getElementById('hudExplorePct');
     if (expEl) expEl.textContent = `🗺️ ${(state.explorePct || 0).toFixed(1)}%`;
     const rigEl = document.getElementById('hudSailRig');
-    if (rigEl) {
-      const rMap = { full: '⛵满帆', half: '🌤️半帆', anchor: '⚓锚泊' };
-      rigEl.textContent = rMap[state.sailRig || 'full'] || '⛵满帆';
-    }
+    const rMap = { full: '⛵满帆', half: '🌤️半帆', anchor: '⚓锚泊' };
+    const rigLabel = rMap[state.sailRig || 'full'] || '⛵满帆';
+    if (rigEl) rigEl.textContent = rigLabel;
+    const helmSailBtn = document.getElementById('btnHelmSail');
+    if (helmSailBtn) helmSailBtn.textContent = rigLabel;
+    const helmWheelEl = document.getElementById('helm3DWheel');
+    if (helmWheelEl) helmWheelEl.style.transform = `rotate(${helmWheelDeg.toFixed(1)}deg)`;
     const curEl = document.getElementById('hudCurrentTag');
     if (curEl) curEl.textContent = activeCurrentName ? '· 🌊顺流' : '';
     // v21.0 航海录红点角标（未领成就 + 可用船长天赋点）
@@ -6801,6 +8137,11 @@
     Object.keys(dpadState).forEach(k => dpadState[k] = false);
     document.getElementById('townOverlay').classList.remove('open');
     document.getElementById('portModal').classList.remove('open');
+    if (state && state.ship) {
+      const fxC = state.ship.x + Math.cos(state.ship.angle) * 20;
+      const fyC = state.ship.y + Math.sin(state.ship.angle) * 20;
+      if (!isWaterMap(fxC, fyC)) state.ship.angle = findOpenSeaHeading(state.ship.x, state.ship.y);
+    }
     MusicEngine.sfxSail();
     MusicEngine.setMode('sea');
     updateSidePanel(); saveGame();
@@ -9960,9 +11301,12 @@
     document.getElementById('btnResetGame').onclick = () => {
       localStorage.removeItem(SAVE_KEY);
       state = createInitialState(); state.started = true;
+      state.ship.angle = findOpenSeaHeading(state.ship.x, state.ship.y);
+      state.sailRig = 'half';
       lastFogX = -999; lastFogY = -999;
       initFogForState();
       cam.x = state.ship.x; cam.y = state.ship.y; cam.follow = true;
+      setSailViewMode('3d');
       document.getElementById('journalModal').classList.remove('open');
       renderLogs(); updateSidePanel();
     };
@@ -10136,32 +11480,35 @@
         lb.disabled = lookoutPulse.cd > 0;
       }
     }
-    const timeRate = townState ? 0.0045 : (0.0062 * Math.sqrt(sailSpeedMult));
-    state.timeOfDay += dt * timeRate;
-    if (state.timeOfDay >= 1) {
-      state.timeOfDay -= 1; state.day += 1;
-      fluctuateMarkets();
-      // 每日发放全球已投资港口分红 + 皇家爵位俸禄 + 远洋贸易分舰队利润 + 皇家钱庄6%复利！
-      const div = state.portInvest ? Object.values(state.portInvest).reduce((s, lv) => s + Math.max(0, (lv - 1) * 40), 0) : 0;
-      const rankInfo = getRankInfo(state.fame);
-      const stipend = rankInfo.stipend || 0;
-      const dispRates = { disp_med: 95, disp_india: 210, disp_ming: 380 };
-      const dispProfit = (state.dispatches || []).reduce((s, id) => s + (dispRates[id] || 0), 0);
-      const bankInt = (state.bankGold || 0) > 0 ? Math.max(1, Math.round(state.bankGold * 0.06)) : 0;
-      if (bankInt > 0) state.bankGold += bankInt;
-      const totalDaily = div + stipend + dispProfit;
-      if (totalDaily > 0 || bankInt > 0) {
-        state.gold += totalDaily;
-        addLog(`💰 每日收益到账：现金 +${totalDaily.toLocaleString()} 金（投资+${div} · 俸禄+${stipend}${dispProfit > 0 ? ` · 分舰队+${dispProfit}` : ''}）${bankInt > 0 ? ` · 🏦钱庄复利 +${bankInt} 金` : ''}！`, 'gold');
+    const modalPaused = isModalOpen();
+    if (!modalPaused) {
+      const timeRate = townState ? 0.0045 : (0.0062 * Math.sqrt(sailSpeedMult));
+      state.timeOfDay += dt * timeRate;
+      if (state.timeOfDay >= 1) {
+        state.timeOfDay -= 1; state.day += 1;
+        fluctuateMarkets();
+        // 每日发放全球已投资港口分红 + 皇家爵位俸禄 + 远洋贸易分舰队利润 + 皇家钱庄6%复利！
+        const div = state.portInvest ? Object.values(state.portInvest).reduce((s, lv) => s + Math.max(0, (lv - 1) * 40), 0) : 0;
+        const rankInfo = getRankInfo(state.fame);
+        const stipend = rankInfo.stipend || 0;
+        const dispRates = { disp_med: 95, disp_india: 210, disp_ming: 380 };
+        const dispProfit = (state.dispatches || []).reduce((s, id) => s + (dispRates[id] || 0), 0);
+        const bankInt = (state.bankGold || 0) > 0 ? Math.max(1, Math.round(state.bankGold * 0.06)) : 0;
+        if (bankInt > 0) state.bankGold += bankInt;
+        const totalDaily = div + stipend + dispProfit;
+        if (totalDaily > 0 || bankInt > 0) {
+          state.gold += totalDaily;
+          addLog(`💰 每日收益到账：现金 +${totalDaily.toLocaleString()} 金（投资+${div} · 俸禄+${stipend}${dispProfit > 0 ? ` · 分舰队+${dispProfit}` : ''}）${bankInt > 0 ? ` · 🏦钱庄复利 +${bankInt} 金` : ''}！`, 'gold');
+        }
+        state.windAngle += (Math.random() - 0.5) * 0.8;
+        state.windPower = 0.4 + Math.random() * 0.6;
+        saveGame();
       }
-      state.windAngle += (Math.random() - 0.5) * 0.8;
-      state.windPower = 0.4 + Math.random() * 0.6;
-      saveGame();
     }
     const dnNow = getDayNightProfile(state.timeOfDay);
     if (!state.weather) state.weather = 'clear';
-    state.weatherTimer = (state.weatherTimer || 36) - dt;
-    if (state.weatherTimer <= 0 && !townState && !battle) {
+    if (!modalPaused) state.weatherTimer = (state.weatherTimer || 36) - dt;
+    if (state.weatherTimer <= 0 && !townState && !battle && !modalPaused) {
       const prevW = state.weather;
       const rW = Math.random();
       if (prevW === 'storm' || prevW === 'rain') state.weather = rW < 0.55 ? 'rainbow' : 'clear';
@@ -10185,43 +11532,93 @@
         tb.className = `gs-time-btn phase-${dnNow.phase}`;
       }
     }
-    for (const npc of npcShips) {
-      if (npc.respawn > 0) { npc.respawn = Math.max(0, npc.respawn - dt); continue; }
-      if (npc.cd > 0) npc.cd = Math.max(0, npc.cd - dt);
-      npc.t = (npc.t + npc.speed * dt) % 2;
-    }
-    for (const fl of SEA_FLOTSAMS) {
-      if (fl.cd > 0) fl.cd = Math.max(0, fl.cd - dt);
+    if (!modalPaused) {
+      for (const npc of npcShips) {
+        if (npc.respawn > 0) { npc.respawn = Math.max(0, npc.respawn - dt); continue; }
+        if (npc.cd > 0) npc.cd = Math.max(0, npc.cd - dt);
+        npc.t = (npc.t + npc.speed * dt) % 2;
+      }
+      for (const fl of SEA_FLOTSAMS) {
+        if (fl.cd > 0) fl.cd = Math.max(0, fl.cd - dt);
+      }
     }
 
-    if (!state.started || isModalOpen()) { state.ship.speedKnots = 0; return; }
+    if (!state.started || modalPaused) { state.ship.speedKnots = 0; return; }
 
     let ix = 0, iy = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
-    if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
-    if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
-    if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+    if (coastalSlideCd > 0) coastalSlideCd = Math.max(0, coastalSlideCd - dt);
 
-    if (ix !== 0 || iy !== 0) {
-      if (state.sailRig === 'anchor') state.sailRig = 'full';
-      state.ship.route = []; state.ship.destName = ''; state.ship.destPortId = null;
-      cam.follow = true;
-    } else if (state.ship.route.length > 0 && state.sailRig !== 'anchor') {
-      const [tx, ty] = state.ship.route[0];
-      const dx = tx - state.ship.x, dy = ty - state.ship.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 10) {
-        state.ship.route.shift();
-        if (state.ship.route.length === 0) {
-          const arrivedId = state.ship.destPortId;
-          state.ship.destName = ''; state.ship.destPortId = null;
-          if (arrivedId) {
-            const pObj = PORTS.find(p => p.id === arrivedId);
-            if (pObj) { openPort(pObj, null); return; }
+    if (sailViewMode === '3d') {
+      // v23.0 3D 追尾实景操舵物理：按住左右舵 / A·D / ←·→ 平滑转向，W/↑升满帆，S/↓半帆细探，松手沿航向持续破浪前行！
+      let turnDir = helmTurn;
+      if (keys['KeyA'] || keys['ArrowLeft']) turnDir = -1;
+      else if (keys['KeyD'] || keys['ArrowRight']) turnDir = 1;
+      if (keys['KeyW'] || keys['ArrowUp']) state.sailRig = 'full';
+      else if (keys['KeyS'] || keys['ArrowDown']) state.sailRig = 'half';
+
+      if (turnDir !== 0) {
+        state.ship.route = []; state.ship.destName = ''; state.ship.destPortId = null;
+        state.ship.angle = wrapAngle(state.ship.angle + turnDir * 1.38 * dt);
+        helmWheelDeg += turnDir * 190 * dt;
+        shipRoll += (turnDir * 0.11 - shipRoll) * Math.min(1, dt * 7);
+      } else if (state.ship.route.length > 0 && state.sailRig !== 'anchor') {
+        const [tx, ty] = state.ship.route[0];
+        const dx = tx - state.ship.x, dy = ty - state.ship.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) {
+          state.ship.route.shift();
+          if (state.ship.route.length === 0) {
+            const arrivedId = state.ship.destPortId;
+            state.ship.destName = ''; state.ship.destPortId = null;
+            if (arrivedId) {
+              const pObj = PORTS.find(p => p.id === arrivedId);
+              if (pObj) { openPort(pObj, null); return; }
+            }
           }
+        } else {
+          const wantAng = Math.atan2(dy, dx);
+          const diff = wrapAngle(wantAng - state.ship.angle);
+          const step = Math.max(-2.7 * dt, Math.min(2.7 * dt, diff));
+          state.ship.angle = wrapAngle(state.ship.angle + step);
+          helmWheelDeg += step * 80;
+          shipRoll += (Math.max(-0.09, Math.min(0.09, diff * 0.35)) - shipRoll) * Math.min(1, dt * 6);
         }
       } else {
-        ix = dx / dist; iy = dy / dist;
+        shipRoll += (0 - shipRoll) * Math.min(1, dt * 5);
+        if (!cam.dragging) helmWheelDeg *= Math.pow(0.06, dt);
+      }
+
+      if (state.sailRig !== 'anchor') {
+        ix = Math.cos(state.ship.angle);
+        iy = Math.sin(state.ship.angle);
+      }
+    } else {
+      if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+
+      if (ix !== 0 || iy !== 0) {
+        if (state.sailRig === 'anchor') state.sailRig = 'full';
+        state.ship.route = []; state.ship.destName = ''; state.ship.destPortId = null;
+        cam.follow = true;
+      } else if (state.ship.route.length > 0 && state.sailRig !== 'anchor') {
+        const [tx, ty] = state.ship.route[0];
+        const dx = tx - state.ship.x, dy = ty - state.ship.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) {
+          state.ship.route.shift();
+          if (state.ship.route.length === 0) {
+            const arrivedId = state.ship.destPortId;
+            state.ship.destName = ''; state.ship.destPortId = null;
+            if (arrivedId) {
+              const pObj = PORTS.find(p => p.id === arrivedId);
+              if (pObj) { openPort(pObj, null); return; }
+            }
+          }
+        } else {
+          ix = dx / dist; iy = dy / dist;
+        }
       }
     }
 
@@ -10229,7 +11626,7 @@
     if (Math.hypot(ix, iy) > 0.05 && state.sailRig !== 'anchor') {
       const len = Math.hypot(ix, iy);
       ix /= len; iy /= len;
-      state.ship.angle = Math.atan2(iy, ix);
+      if (sailViewMode !== '3d') state.ship.angle = Math.atan2(iy, ix);
       const rigMult = state.sailRig === 'half' ? 0.58 : 1.0;
       const rigSupMult = state.sailRig === 'half' ? 0.52 : 1.0;
       const windBonus = 1 + Math.cos(state.ship.angle - state.windAngle) * state.windPower * 0.25;
@@ -10241,11 +11638,35 @@
       // v22.0 慢速拟真远洋节奏：基础航速 15.5（更有真实大航海探索临场感，支持半帆细探与 2x/3x 远航加速）
       const speed = 15.5 * rigMult * getShipSpec().speed * claudiaBonus * fhSpeed * windBonus * curMult * sailSpeedMult * (state.supply > 0 ? 1 : 0.45);
       state.ship.speedKnots = speed / 1.9;
+      waveScroll += speed * dt * 0.62;
 
       const nx = state.ship.x + ix * speed * dt;
       const ny = state.ship.y + iy * speed * dt;
-      if (isWaterMap(nx, state.ship.y)) state.ship.x = nx;
-      if (isWaterMap(state.ship.x, ny)) state.ship.y = ny;
+      let movedOk = false;
+      if (isWaterMap(nx, state.ship.y)) { state.ship.x = nx; movedOk = true; }
+      if (isWaterMap(state.ship.x, ny)) { state.ship.y = ny; movedOk = true; }
+      // 3D 模式智能沿海岸顺滑绕行：若前方触及陆地悬崖，自动小幅转舵滑向有开阔水面的侧翼并轻提示！
+      if (sailViewMode === '3d' && !isWaterMap(nx, ny)) {
+        for (const off of [0.45, -0.45, 0.92, -0.92, 1.45, -1.45, 2.05, -2.05]) {
+          const testA = wrapAngle(state.ship.angle + off);
+          const txW = state.ship.x + Math.cos(testA) * 14;
+          const tyW = state.ship.y + Math.sin(testA) * 14;
+          if (isWaterMap(txW, tyW)) {
+            state.ship.angle = wrapAngle(state.ship.angle + Math.sign(off) * 1.65 * dt);
+            helmWheelDeg += Math.sign(off) * 135 * dt;
+            if (!movedOk) {
+              const gx = state.ship.x + Math.cos(testA) * speed * dt * 0.72;
+              const gy = state.ship.y + Math.sin(testA) * speed * dt * 0.72;
+              if (isWaterMap(gx, gy)) { state.ship.x = gx; state.ship.y = gy; }
+            }
+            if (coastalSlideCd <= 0) {
+              coastalSlideCd = 8;
+              showGloryToast('🌊 前方浅滩海岸，舵手已自动沿海岸顺滑绕行');
+            }
+            break;
+          }
+        }
+      }
 
       // v22.0 航行实时拨开暗夜战争迷雾！
       if (Math.hypot(state.ship.x - lastFogX, state.ship.y - lastFogY) >= 5.5) {
@@ -10380,6 +11801,7 @@
       }
     } else {
       state.ship.speedKnots = 0;
+      waveScroll += dt * 0.45;
     }
 
     if (cam.follow) {
@@ -10396,9 +11818,16 @@
     lastTime = now;
     if (state.started) {
       update(dt);
-      renderMap(now / 1000);
-      if (battle) renderBattle(dt, now / 1000);
-      if (townState) updateAndRenderTown(dt, now / 1000);
+      const nowSec = now / 1000;
+      if (sailViewMode === '3d') {
+        render3DOcean(nowSec);
+        render3DCompass(nowSec);
+        renderSailHUD(nowSec);
+      } else {
+        renderMap(nowSec);
+      }
+      if (battle) renderBattle(dt, nowSec);
+      if (townState) updateAndRenderTown(dt, nowSec);
       if (fishingState && !fishingState.locked) {
         fishingState.pos += fishingState.dir * fishingState.speed * dt;
         if (fishingState.pos >= 0.96) { fishingState.pos = 0.96; fishingState.dir = -1; }
@@ -10443,6 +11872,12 @@
     });
     syncPirateFlagBtn();
     state.started = true;
+    for (const n of npcShips) n.cd = Math.max(n.cd || 0, 7);
+    // v23.0 开局自动面朝开阔大洋并开启 3D 追尾实景巡航！
+    if (!useSaved || !isWaterMap(state.ship.x + Math.cos(state.ship.angle) * 20, state.ship.y + Math.sin(state.ship.angle) * 20)) {
+      state.ship.angle = findOpenSeaHeading(state.ship.x, state.ship.y);
+    }
+    if (!useSaved) state.sailRig = 'half';
     lastFogX = -999; lastFogY = -999;
     initFogForState();
     if (titleBgVid) { try { titleBgVid.pause(); } catch (e) {} }
@@ -10450,6 +11885,7 @@
     document.getElementById('gameShell').classList.add('visible');
     resizeMapCanvas();
     cam.x = state.ship.x; cam.y = state.ship.y; cam.zoom = 2.6; cam.follow = true;
+    setSailViewMode('3d');
     syncAudioBtns(MusicEngine.start());
     renderLogs(); checkNearby(); updateSidePanel(); saveGame();
     if ((state.storyStep || 0) === 0) {
@@ -10494,9 +11930,9 @@
   document.getElementById('btnAudio').onclick = () => syncAudioBtns(MusicEngine.toggle());
   document.getElementById('btnTitleGuide').onclick = () => {
     showEventModal({
-      title: '🧭 航海指南', badge: '说明', artKey: 'europe',
-      text: '• 暗夜战争迷雾：世界海图初始笼罩在神秘暗雾中，驾驶舰队驶入未知水域或点击【🔭 瞭望】即可永久点亮海图，发掘 24 处未知孤岛、古沉船与幽灵船！\n• 慢速拟真远航：点击顶部罗盘条可自由切换【满帆 / 半帆省补给 / 锚泊】，顺着海面青色洋流航行可提速 +38%。\n• 测绘公会与经商：回总督府【🗺️ 测绘公会】提交新探索海图可领巨额赏金，也能购买五大区域古海图！',
-      actions: [{ label: '明白了', cls: 'gold' }]
+      title: '🧭 3D 远洋探索指南', badge: 'v23.0', artKey: 'europe',
+      text: '• 3D 追尾实景航海：左右拖动海面或按住底部【◄ 左舵 / 右舵 ►】（PC 支持 A/D 或 ←/→）即可亲手掌舵，远方真实海岸线、灯塔、未知孤岛与幽灵船会随航程破雾浮现！点击画面中任意 3D 岛屿、港口或船队即可直接锁定航向！\n• 随时切换 2D 战争迷雾海图：点击左上角【🗺️ 海图】或右上角圆形小雷达，可一键展开全球战争迷雾海图规划远洋路线！\n• 瞭望与测绘公会：点击【🔭 瞭望】大范围拨雾侦察 24 处未知秘境，回总督府【🗺️ 测绘公会】提交海图赢巨额赏金！',
+      actions: [{ label: '扬帆起航！', cls: 'gold' }]
     });
   };
 
@@ -10508,9 +11944,14 @@
     document.getElementById('huntModal').classList.remove('open');
     document.getElementById('crewModal').classList.remove('open');
     if (!wasModal) {
-      cam.follow = false;
-      cam.x = MAP_W * 0.50; cam.y = MAP_H * 0.48;
-      cam.zoom = Math.max(0.155, Math.min(0.62, (mapCanvas.getBoundingClientRect().width - 12) / MAP_W));
+      if (sailViewMode === '3d') {
+        setSailViewMode('2d');
+        cam.follow = false;
+        cam.x = MAP_W * 0.50; cam.y = MAP_H * 0.48;
+        cam.zoom = Math.max(0.155, Math.min(0.62, (mapCanvas.getBoundingClientRect().width - 12) / MAP_W));
+      } else {
+        setSailViewMode('3d');
+      }
       updateSidePanel();
     }
   };
@@ -10526,6 +11967,21 @@
   document.getElementById('navJournal').onclick = openJournal;
   document.getElementById('btnCloseJournal').onclick = () => document.getElementById('journalModal').classList.remove('open');
 
+  // v23.0 一键切换 3D 追尾实景 <-> 2D 战争迷雾世界海图
+  const btnToggle3D = document.getElementById('btnToggleView3D');
+  if (btnToggle3D) btnToggle3D.onclick = () => {
+    MusicEngine.sfxClick(); haptic(12);
+    if (sailViewMode === '3d') {
+      setSailViewMode('2d');
+      cam.follow = true;
+      cam.zoom = Math.max(1.2, Math.min(2.4, cam.zoom));
+      showGloryToast('🗺️ 已切换至 2D 战争迷雾世界海图（轻触海面可规划远洋航线）');
+    } else {
+      setSailViewMode('3d');
+      showGloryToast('⛵ 已切回 3D 追尾实景航行视角（左右拖屏或按舵轮掌舵！）');
+    }
+  };
+
   // 地图缩放控制
   document.getElementById('btnCenterShip').onclick = () => { cam.follow = true; cam.zoom = 2.6; };
   document.getElementById('btnZoomIn').onclick = () => { cam.zoom = Math.min(4.8, cam.zoom * 1.28); updateSidePanel(); };
@@ -10537,9 +11993,8 @@
   };
   document.getElementById('btnZoomWorld').onclick = () => { cam.follow = false; cam.x = MAP_W * 0.50; cam.y = MAP_H * 0.48; cam.zoom = Math.max(0.155, Math.min(0.62, (mapCanvas.getBoundingClientRect().width - 12) / MAP_W)); updateSidePanel(); };
 
-  // v22.0 顶部探索罗盘条点击切换帆位（满帆 / 半帆省补给 / 锚泊停船）
-  const compassStripEl = document.getElementById('sailCompassStrip');
-  if (compassStripEl) compassStripEl.onclick = () => {
+  // v22.0 & v23.0 统一切换帆位（满帆 / 半帆省补给 / 锚泊停船）
+  function cycleSailRig() {
     if (!state || !state.started) return;
     const order = ['full', 'half', 'anchor'];
     const next = order[(order.indexOf(state.sailRig || 'full') + 1) % order.length];
@@ -10548,12 +12003,51 @@
     const rigMsg = { full: '⛵ 已升起满帆（100% 航速）', half: '🌤️ 已切为半帆细探（58% 慢速 · 补给消耗减半！）', anchor: '⚓ 已下锚停泊（暂停航行与补给消耗）' };
     showGloryToast(rigMsg[next]);
     updateSidePanel(); saveGame();
-  };
+  }
+  const compassStripEl = document.getElementById('sailCompassStrip');
+  if (compassStripEl) compassStripEl.onclick = cycleSailRig;
+  const helmSailEl = document.getElementById('btnHelmSail');
+  if (helmSailEl) helmSailEl.onclick = cycleSailRig;
+  const helmWheelBtn = document.getElementById('helm3DWheel');
+  if (helmWheelBtn) helmWheelBtn.onclick = cycleSailRig;
 
-  // 航行方案 A：右上角圆形羊皮纸小雷达 + 右下角单手雕花圆钮绑定
+  // v23.0 实木舵轮左右转舵（支持移动端长按触控与 PC 鼠标按住！）
+  function bindHelmBtn(id, dir) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const startTurn = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      helmTurn = dir;
+      el.classList.add('holding');
+      haptic(8);
+    };
+    const stopTurn = () => {
+      if (helmTurn === dir) helmTurn = 0;
+      el.classList.remove('holding');
+    };
+    el.addEventListener('pointerdown', startTurn);
+    el.addEventListener('pointerup', stopTurn);
+    el.addEventListener('pointerleave', stopTurn);
+    el.addEventListener('pointercancel', stopTurn);
+  }
+  bindHelmBtn('btnHelmLeft', -1);
+  bindHelmBtn('btnHelmRight', 1);
+  window.addEventListener('pointerup', () => {
+    helmTurn = 0;
+    document.getElementById('btnHelmLeft')?.classList.remove('holding');
+    document.getElementById('btnHelmRight')?.classList.remove('holding');
+  });
+
+  // 右上角圆形羊皮纸小雷达：一键在 3D 追尾实景 与 2D 世界海图 之间无缝切换！
   document.getElementById('sailMiniMapWrap').onclick = () => {
-    if (cam.zoom < 1.0) { cam.follow = true; cam.zoom = 2.6; }
-    else { cam.follow = false; cam.x = MAP_W * 0.50; cam.y = MAP_H * 0.48; cam.zoom = Math.max(0.155, Math.min(0.62, (mapCanvas.getBoundingClientRect().width - 12) / MAP_W)); }
+    MusicEngine.sfxClick(); haptic(12);
+    if (sailViewMode === '3d') {
+      setSailViewMode('2d');
+      cam.follow = true;
+      cam.zoom = 1.65;
+    } else {
+      setSailViewMode('3d');
+    }
     updateSidePanel();
   };
   function openPortNavModal(region = 'all') {
