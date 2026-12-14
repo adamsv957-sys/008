@@ -167,22 +167,22 @@
   }
   #gloryToast {
     position: fixed;
-    top: 114px;
+    top: 106px;
     left: 50%;
     transform: translateX(-50%) translateY(-14px);
     z-index: 9999;
     width: max-content;
-    max-width: min(352px, 90vw);
-    padding: 6px 13px;
+    max-width: min(286px, 74vw);
+    padding: 5px 12px;
     border-radius: 18px;
     background: linear-gradient(135deg, rgba(44, 28, 13, 0.96), rgba(22, 14, 8, 0.96));
     border: 1.5px solid #f2ca74;
     box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 16px rgba(242, 202, 116, 0.35);
     color: #fff3cc;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     text-align: center;
-    line-height: 1.38;
+    line-height: 1.35;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.28s ease, transform 0.28s ease;
@@ -1193,10 +1193,11 @@
   @media (max-width: 820px) {
     .nav-txt, .nav-desk-only { display: none !important; }
     .nav-m { display: inline; }
-    #topNav { padding: 0 6px; gap: 4px; }
-    .nav-tabs { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; overflow: visible; }
-    .nav-tabs .wood-btn { padding: 7px 2px; font-size: 11.5px; min-height: 38px; text-align: center; }
-    #btnAudio { padding: 7px 9px; min-height: 38px; font-size: 14px; }
+    #topNav { padding: 0 5px; gap: 4px; }
+    .nav-tabs { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; overflow: visible; }
+    #topNav .nav-tabs .wood-btn { padding: 6px 2px; font-size: 11px; min-height: 36px; min-width: 0; text-align: center; }
+    #topNav .nav-right { flex-shrink: 0; gap: 0; }
+    #topNav #btnAudio { padding: 6px 7px; min-height: 36px; font-size: 13px; flex-shrink: 0; }
 
     /* 弹窗顶部对齐防切Tab跳动，固定舒适高度，绝不遮挡顶部状态栏 */
     .modal-backdrop { align-items: flex-start; top: 102px; padding: 6px; }
@@ -1665,6 +1666,133 @@
     transition: width 0.2s linear;
   }
   #titleTopRight { display: flex; gap: 7px; align-items: center; }
+
+  /* v21.0 30轮精修 UI 样式：捕鱼小游戏、海上伙伴气泡、城中秘宝雷达、海战弹药与意图预告 */
+  #seaBanterBubble {
+    position: absolute;
+    left: 12px;
+    bottom: 102px;
+    max-width: min(245px, 68vw);
+    background: rgba(24, 16, 10, 0.90);
+    border: 1.5px solid #e0b868;
+    border-radius: 14px 14px 14px 4px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #fff3d2;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.62);
+    z-index: 11;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  #seaBanterBubble.show { opacity: 1; transform: translateY(0); }
+  #townChestBadge {
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(58, 36, 14, 0.92);
+    border: 1px solid #f0c66c;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #ffe89e;
+  }
+  #fishingModal { z-index: 125; }
+  .fish-bar-wrap {
+    position: relative;
+    height: 28px;
+    background: linear-gradient(90deg, #102a45 0%, #1c507a 50%, #102a45 100%);
+    border: 2px solid #d4ae6a;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .fish-zone-good {
+    position: absolute; top: 0; bottom: 0;
+    left: 34%; width: 32%;
+    background: rgba(112, 238, 178, 0.28);
+    border-left: 1px dashed #8ff5be; border-right: 1px dashed #8ff5be;
+  }
+  .fish-zone-gold {
+    position: absolute; top: 0; bottom: 0;
+    left: 44%; width: 12%;
+    background: rgba(255, 224, 118, 0.45);
+    border-left: 1.5px solid #ffe07d; border-right: 1.5px solid #ffe07d;
+  }
+  #fishNeedle {
+    position: absolute; top: 2px; bottom: 2px;
+    width: 8px; margin-left: -4px; left: 50%;
+    border-radius: 4px;
+    background: #ffffff;
+    box-shadow: 0 0 10px #ffe07d, 0 0 4px #ffffff;
+  }
+  #btIntentBadge {
+    position: absolute;
+    top: 8px; right: 8px;
+    z-index: 4;
+    padding: 3px 9px;
+    border-radius: 12px;
+    background: rgba(34, 14, 14, 0.88);
+    border: 1.2px solid #ff9478;
+    color: #ffd8c8;
+    font-size: 10.5px;
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+  }
+  #btIntentBadge.warn { background: rgba(120, 22, 18, 0.94); border-color: #ffe07d; color: #fff2b0; animation: pulseBadge 0.8s infinite alternate; }
+  @keyframes pulseBadge { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .bt-ammo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 5px 10px;
+    background: #1b120b;
+    border-top: 1px solid #593e22;
+  }
+  .bt-ammo-chip {
+    flex: 1;
+    padding: 4px 5px;
+    border-radius: 5px;
+    border: 1px solid #6e4e2a;
+    background: #2a1c12;
+    color: #d8c39b;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .bt-ammo-chip.active {
+    background: linear-gradient(180deg, #9a6020 0%, #633a10 100%);
+    border-color: #ffe082;
+    color: #fff6d6;
+    box-shadow: 0 0 8px rgba(255, 210, 102, 0.35);
+  }
+  #navJournal { position: relative; overflow: visible; }
+  .nav-badge-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 15px;
+    height: 15px;
+    line-height: 15px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: #e84c3d;
+    border: 1px solid #ffe7a8;
+    color: #fff8e4;
+    font-size: 9.5px;
+    font-weight: 800;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+  }
 </style>
 </head>
 <body>
@@ -1788,10 +1916,12 @@
       </div>
       <!-- 航行方案 A：右下角单手拇指雕花圆钮 -->
       <div id="sailActionDock">
+        <button class="sail-circle-btn" id="btnSailFish" title="深海撒网捕鱼与捞漂流瓶">🎣<span>捕鱼</span></button>
         <button class="sail-circle-btn" id="btnSailScout" title="全球24港航路导航与附近船队瞭望">🧭<span>航路</span></button>
         <button class="sail-circle-btn crimson" id="btnSailBattle" title="海域海战与劫掠">⚔️<span>海战</span></button>
         <button class="sail-circle-btn gold" id="btnSailDock" title="进入当前/最近港口">⚓<span>进港</span></button>
       </div>
+      <div id="seaBanterBubble"></div>
       <div id="mapBottomToast">
         <span id="toastText">⚓ 已抵达里斯本港</span>
         <button class="wood-btn gold" id="btnToastAction">⚓ 立即进港</button>
@@ -1869,6 +1999,7 @@
       <div class="town-title-badge">
         <h3 id="townNameTxt">里斯本港 · 葡萄牙</h3>
         <div id="townSubTxt">点击地面或建筑招牌自由走动 · 靠近NPC可对话</div>
+        <div id="townChestBadge">🎁 本城秘宝 0/3</div>
       </div>
       <button class="wood-btn gold" id="btnTownSailOut" style="min-height:38px;">⛵ 扬帆出海</button>
     </div>
@@ -1907,13 +2038,34 @@
         <button class="wood-btn" id="btnClosePortNav" style="padding:4px 10px; font-size:12px; min-height:30px;">✕</button>
       </div>
     </div>
-    <div id="portNavTabs" style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:8px 0;">
-      <button class="wood-btn gold" data-navreg="eu" style="padding:5px 2px; font-size:11px; min-height:32px;">🇪🇺 欧洲地中海</button>
-      <button class="wood-btn" data-navreg="af" style="padding:5px 2px; font-size:11px; min-height:32px;">🌙 非洲印度洋</button>
-      <button class="wood-btn" data-navreg="as" style="padding:5px 2px; font-size:11px; min-height:32px;">🐉 东南亚大明</button>
-      <button class="wood-btn" data-navreg="am" style="padding:5px 2px; font-size:11px; min-height:32px;">🏴‍☠️ 美洲大洋洲</button>
+    <div id="portNavTabs" style="display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:8px 0;">
+      <button class="wood-btn" data-navreg="all" style="padding:5px 2px; font-size:10.5px; min-height:32px;">🌍 全部</button>
+      <button class="wood-btn gold" data-navreg="eu" style="padding:5px 2px; font-size:10.5px; min-height:32px;">🇪🇺 欧洲</button>
+      <button class="wood-btn" data-navreg="af" style="padding:5px 2px; font-size:10.5px; min-height:32px;">🌙 非印</button>
+      <button class="wood-btn" data-navreg="as" style="padding:5px 2px; font-size:10.5px; min-height:32px;">🐉 大明</button>
+      <button class="wood-btn" data-navreg="am" style="padding:5px 2px; font-size:10.5px; min-height:32px;">🏴‍☠️ 美澳</button>
     </div>
     <div id="portNavList" style="overflow-y:auto; display:flex; flex-direction:column; gap:7px; padding-right:2px; flex:1;"></div>
+  </div>
+</div>
+
+<!-- ==================== 10.6 深海撒网捕鱼与漂流瓶小游戏 ==================== -->
+<div id="fishingModal" class="modal-backdrop">
+  <div id="eventCard" style="width:min(420px, 94vw); text-align:center;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0; color:#ffe7ad; font-size:15.5px;">🎣 深海撒网捕鱼</h3>
+      <button class="wood-btn" id="btnCloseFishing" style="padding:4px 10px; font-size:12px; min-height:30px;">✕</button>
+    </div>
+    <div style="font-size:12px; color:#d8c49e; line-height:1.5;">当白色浮标滑入中央<b style="color:#ffe07d;">金色完美区</b>时立即点击收网！有机会捞起深海珍宝、蓝鳍金枪鱼或藏宝漂流瓶！</div>
+    <div class="fish-bar-wrap">
+      <div class="fish-zone-good"></div>
+      <div class="fish-zone-gold"></div>
+      <div id="fishNeedle"></div>
+    </div>
+    <div id="fishResultTxt" style="min-height:36px; font-size:12.5px; color:#95f2c6; background:#19110a; border:1px solid #593e22; border-radius:6px; padding:7px 10px; line-height:1.45;">
+      海面波光粼粼，鱼群正在船底游过……找准时机立即收网！
+    </div>
+    <button class="wood-btn gold" id="btnFishPull" style="width:100%; min-height:42px; font-size:14.5px; font-weight:800;">🎣 立即收网！</button>
   </div>
 </div>
 
@@ -2038,9 +2190,15 @@
     </div>
     <div id="battleCanvasWrap">
       <canvas id="battleCanvas" width="380" height="295"></canvas>
+      <div id="btIntentBadge">🎯 敌舰瞄准齐射</div>
       <div id="btTitle" style="display:none;"></div>
     </div>
     <div class="bt-log-strip" id="btLog">敌方海盗舰队逼近！调整舵轮抢占侧舷 T 字炮位，下达齐射指令！</div>
+    <div class="bt-ammo-bar" id="btAmmoBar">
+      <button class="bt-ammo-chip active" data-ammo="solid">💣 实心弹(高伤)</button>
+      <button class="bt-ammo-chip" data-ammo="fire">🔥 燃烧弹(灼烧)</button>
+      <button class="bt-ammo-chip" data-ammo="grape">🍇 葡萄弹(接舷+35%)</button>
+    </div>
     <div class="bt-deck-dock">
       <div class="bt-rudder-box">
         <div class="bt-rudder-wheel" id="btRudderWheel">
@@ -3696,16 +3854,57 @@
       claimedAch: [],
       blackMarketBoughtDay: {},
       battlesWon: 0,
+      bankGold: 0,
+      formation: 'line',
+      tradeStreak: 0,
+      maxTradeStreak: 0,
+      fishCaught: 0,
+      flotsamCollected: 0,
+      ammoType: 'solid',
       visitedPorts: [startP.id],
       market,
       ship: { x: sx, y: sy, angle: 0.15, speedKnots: 0, route: [], destName: '', destPortId: null, trail: [] },
       eventCooldown: 30,
       logs: [
         { text: `1502年4月，${hero.name}在【${startP.name}】升起白帆，开启环游七大洲四大洋的蔚蓝航程！`, cls: 'gold' },
-        { text: '新玩法：航海录新增【船长天赋树】与【12枚成就勋章】，酒馆开放每日黑市特惠与庆功宴，商行自带全球比价雷达！', cls: 'teal' }
+        { text: 'v21.0 新玩法：海上可【🎣 撒网捕鱼】与拾取漂浮金箱，总督府开放【🏦 皇家钱庄(日息6%)】，酒馆新增【🃏 海盗21点】，船厂可切换【⛵ 三大舰队阵型】，海战支持三类弹药与意图预警！', cls: 'teal' }
       ]
     };
   }
+
+  // v21.0 手机轻触觉反馈（Android 自动生效，iOS/桌面端静默安全跳过）
+  function haptic(ms = 14) {
+    try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch (e) {}
+  }
+
+  // v21.0 三大舰队阵型（船厂/海战备战随时切换）
+  const FLEET_FORMATIONS = {
+    line:   { id:'line',   icon:'🔥', name:'雁行齐射阵', desc:'火炮 +14% · 暴击 +6%', gunsPct:0.14, crit:0.06, speed:0,    board:0,    dmgRed:0,    hpPct:0 },
+    spear:  { id:'spear',  icon:'🔺', name:'锋矢冲锋阵', desc:'接舷 +20% · 航速 +8%', gunsPct:0,    crit:0,    speed:0.08, board:0.20, dmgRed:0,    hpPct:0 },
+    turtle: { id:'turtle', icon:'🛡️', name:'龟甲铁壁阵', desc:'减伤 15% · 耐久 +12%', gunsPct:0,    crit:0,    speed:0,    board:0,    dmgRed:0.15, hpPct:0.12 }
+  };
+
+  // v21.0 远洋航行伙伴实时气泡闲聊
+  const SEA_BANTER = {
+    alfonso:  ['“顺风满帆！父亲当年一定也见过这片如宝石般的蔚蓝！”', '“大家盯紧瞭望塔，海面上说不定漂着商船遗落的补给箱！”'],
+    claudia:  ['“我刚测过星象，今天的贸易航线绝对顺风顺水～”', '“船长，要不要撒一网捕点金枪鱼给大家加餐呀？”'],
+    barbossa: ['“哈哈哈！这风浪够劲儿！前面要是撞见海盗船，老子正好活动活动筋骨！”', '“嘿，听说酒馆新开了21点赌局，靠岸后陪老子赢他几百金！”'],
+    lin:      ['“趁着连胜商运势头正旺，下一座港口定能卖出天价。”', '“把富余的金币存进总督府皇家钱庄，每日复利 6% 稳赚不赔哦。”'],
+    vasco:    ['“海鸥往左飞，那儿多半藏着鱼群或漂流瓶！”', '“保持队形！有我在，任何沉船宝藏都逃不过我们的眼睛。”'],
+    aisha:    ['“海风微凉，我给水手们煮了热姜茶，大家精神饱满呢。”', '“要是船体有划痕别担心，靠岸或海战中我随时能抢修。”']
+  };
+
+  // v21.0 海上漂浮补给金箱池（航行路过自动拾取！）
+  const SEA_FLOTSAMS = [
+    { id:'fl1', lon:-13.2, lat:36.5, kind:'gold',   val:140, cd:0 },
+    { id:'fl2', lon:4.8,   lat:39.2, kind:'supply', val:24,  cd:0 },
+    { id:'fl3', lon:18.5,  lat:36.0, kind:'gold',   val:165, cd:0 },
+    { id:'fl4', lon:-24.0, lat:24.5, kind:'timber', val:28,  cd:0 },
+    { id:'fl5', lon:62.0,  lat:15.5, kind:'gold',   val:210, cd:0 },
+    { id:'fl6', lon:114.5, lat:18.5, kind:'spice',  val:2,   cd:0 },
+    { id:'fl7', lon:-66.0, lat:21.0, kind:'gold',   val:190, cd:0 },
+    { id:'fl8', lon:10.5,  lat:-24.0,kind:'supply', val:30,  cd:0 }
+  ];
 
   function getTalentPoints() {
     if (!state) return { total: 1, spent: 0, avail: 1 };
@@ -3718,8 +3917,15 @@
   }
 
   function getGameplayBonuses() {
-    const out = { guns: 0, hp: 0, cargo: 0, speed: 0, crit: 0, evade: 0, board: 0, trade: 0, loot: 0, fameMult: 0 };
+    const out = { guns: 0, hp: 0, cargo: 0, speed: 0, crit: 0, evade: 0, board: 0, trade: 0, loot: 0, fameMult: 0, dmgRed: 0, gunsPct: 0, hpPct: 0 };
     if (!state) return out;
+    const fm = FLEET_FORMATIONS[state.formation || 'line'] || FLEET_FORMATIONS.line;
+    out.gunsPct += fm.gunsPct || 0;
+    out.crit += fm.crit || 0;
+    out.speed += fm.speed || 0;
+    out.board += fm.board || 0;
+    out.dmgRed += fm.dmgRed || 0;
+    out.hpPct += fm.hpPct || 0;
     const rf = state.refits || {};
     const cLv = SHIP_REFITS.cannons.levels[rf.cannons || 0] || SHIP_REFITS.cannons.levels[0];
     const sLv = SHIP_REFITS.sails.levels[rf.sails || 0] || SHIP_REFITS.sails.levels[0];
@@ -3806,6 +4012,7 @@
       if (!state.foundTreasures.includes(site.id)) state.foundTreasures.push(site.id);
       state.treasureMap = null;
       MusicEngine.sfxVictory();
+      haptic(35);
       addLog(`🗺️ 成功打捞【${site.name}】！收获 💰+${goldWon.toLocaleString()}金 · 🌟+${fameWon}声望${relicTxt}${dmgHp > 0 ? `（暗礁擦伤 -${dmgHp}血）` : ''}`, 'gold');
       checkProofsUnlock(); updateSidePanel(); saveGame();
     };
@@ -3839,6 +4046,13 @@
     if (!s.crewBonds || typeof s.crewBonds !== 'object') s.crewBonds = {};
     if (!s.blackMarketBoughtDay || typeof s.blackMarketBoughtDay !== 'object') s.blackMarketBoughtDay = {};
     if (typeof s.battlesWon !== 'number') s.battlesWon = 0;
+    if (typeof s.bankGold !== 'number') s.bankGold = 0;
+    if (!s.formation || !FLEET_FORMATIONS[s.formation]) s.formation = 'line';
+    if (typeof s.tradeStreak !== 'number') s.tradeStreak = 0;
+    if (typeof s.maxTradeStreak !== 'number') s.maxTradeStreak = 0;
+    if (typeof s.fishCaught !== 'number') s.fishCaught = 0;
+    if (typeof s.flotsamCollected !== 'number') s.flotsamCollected = 0;
+    if (!s.ammoType) s.ammoType = 'solid';
     if (!Array.isArray(s.crew) || !s.crew.length) s.crew = [s.protagonist || 'alfonso'];
     if (!s.nations) s.nations = { '葡萄牙':{rep:20},'西班牙':{rep:10},'威尼斯':{rep:15},'奥斯曼':{rep:0},'大明':{rep:15},'英格兰':{rep:10} };
     if (!s.portInvest) s.portInvest = {};
@@ -3877,8 +4091,8 @@
     });
     const gb = getGameplayBonuses();
     cargo += gb.cargo;
-    maxHp += gb.hp;
-    guns += gb.guns;
+    maxHp = Math.round((maxHp + gb.hp) * (1 + (gb.hpPct || 0)));
+    guns = Math.round((guns + gb.guns) * (1 + (gb.gunsPct || 0)));
     const hasNorth = state && state.proofs && state.proofs.includes('north');
     const fhSpd = (typeof getActiveFigurehead === 'function' && state) ? getActiveFigurehead().speedBonus : 0;
     const ptSpeedPerk = (state && getNationRep('葡萄牙') >= 40) ? 0.06 : 0;
@@ -4577,7 +4791,42 @@
       mctx.restore();
     }
 
-    // 4. 在高清屏幕空间绘制圆形像素港口徽章、夜港灯火光晕与港名
+    // v21.0 顺风飘移的唯美海面流云（柔和云影，增强高空俯瞰大洋纵深感）
+    if (dn.nightAlpha < 0.65) {
+      mctx.save();
+      const cloudAlpha = 0.14 * (1 - dn.nightAlpha * 0.7);
+      const cwX = Math.cos(state.windAngle || 0.3) * 14, cwY = Math.sin(state.windAngle || 0.3) * 8;
+      for (let ci = 0; ci < 5; ci++) {
+        const cx = ((ci * 230 + nowSec * cwX + W * 4) % (W + 180)) - 90;
+        const cy = ((ci * 145 + nowSec * cwY + H * 4) % (H + 120)) - 60;
+        mctx.fillStyle = `rgba(255, 250, 240, ${cloudAlpha.toFixed(3)})`;
+        mctx.beginPath();
+        mctx.ellipse(cx, cy, 44 + (ci % 3) * 14, 15 + (ci % 2) * 6, 0, 0, 6.28);
+        mctx.ellipse(cx + 22, cy - 6, 28, 12, 0, 0, 6.28);
+        mctx.fill();
+      }
+      mctx.restore();
+    }
+
+    // v21.0 跃出海面的俏皮海豚与远洋鲸尾浪花（鲜活大洋生态！）
+    if (cam.zoom >= 0.85) {
+      const [psx, psy] = mapToScreen(state.ship.x, state.ship.y);
+      const dCycle = nowSec % 9.5;
+      if (dCycle < 2.2) {
+        const prog = dCycle / 2.2;
+        const dx = psx + 42 + prog * 34;
+        const dy = psy + 22 - Math.sin(prog * Math.PI) * 18;
+        mctx.save();
+        mctx.strokeStyle = `rgba(225, 252, 255, ${(Math.sin(prog * Math.PI) * 0.8).toFixed(2)})`;
+        mctx.lineWidth = 1.4;
+        mctx.beginPath(); mctx.ellipse(dx, psy + 24, 6 + prog * 8, 2.5, 0, 0, 6.28); mctx.stroke();
+        mctx.fillStyle = '#5a94ba';
+        mctx.beginPath(); mctx.ellipse(dx, dy, 6.5, 2.8, (prog - 0.5) * 1.1, 0, 6.28); mctx.fill();
+        mctx.restore();
+      }
+    }
+
+    // 4. 在高清屏幕空间绘制圆形像素港口徽章、夜港灯火光晕与旋转灯塔光束
     const lanternGlow = Math.max(dn.nightAlpha, dn.duskAlpha * 0.55);
     for (const p of PORTS) {
       const [mx, my] = geoToMap(p.lon, p.lat);
@@ -4607,7 +4856,7 @@
         mctx.restore();
       }
 
-      // 黄昏与夜晚：港口燃起温暖灯塔光晕！
+      // 黄昏与夜晚：港口燃起温暖灯塔光晕 + 旋转扫射金色灯塔光束！
       if (lanternGlow > 0.12) {
         const pulse = 0.85 + Math.sin(nowSec * 3.2 + sx * 0.05) * 0.15;
         const gR = rad * 2.5 * pulse;
@@ -4616,6 +4865,23 @@
         lg.addColorStop(1, 'rgba(255, 168, 60, 0)');
         mctx.fillStyle = lg;
         mctx.beginPath(); mctx.arc(sx, sy, gR, 0, 6.28); mctx.fill();
+        if (!isGlobalZoom) {
+          const beamAng = nowSec * 1.1 + p.lon * 0.15;
+          mctx.save();
+          mctx.translate(sx, sy);
+          mctx.rotate(beamAng);
+          const bg = mctx.createLinearGradient(0, 0, rad * 4.2, 0);
+          bg.addColorStop(0, `rgba(255, 232, 148, ${(0.34 * lanternGlow).toFixed(2)})`);
+          bg.addColorStop(1, 'rgba(255, 220, 120, 0)');
+          mctx.fillStyle = bg;
+          mctx.beginPath();
+          mctx.moveTo(0, 0);
+          mctx.lineTo(rad * 4.2, -rad * 0.85);
+          mctx.lineTo(rad * 4.2, rad * 0.85);
+          mctx.closePath();
+          mctx.fill();
+          mctx.restore();
+        }
       }
 
       mctx.fillStyle = 'rgba(20, 32, 48, 0.35)';
@@ -4662,6 +4928,27 @@
         mctx.strokeText(p.name, sx, sy + rad + 3);
         mctx.fillStyle = (isSel || isQuestPort) ? '#ffe27a' : '#fff8e4';
         mctx.fillText(p.name, sx, sy + rad + 3);
+      }
+    }
+
+    // 4.4 海面漂浮金色补给箱（航经即可自动拾取金币/木料/补给！）
+    if (cam.zoom >= 0.75) {
+      for (const fl of SEA_FLOTSAMS) {
+        if (fl.cd > 0) continue;
+        const [fx, fy] = geoToMap(fl.lon, fl.lat);
+        const [fsx, fsy] = mapToScreen(fx, fy);
+        if (fsx < -20 || fsx > W + 20 || fsy < -20 || fsy > H + 20) continue;
+        const bob = Math.sin(nowSec * 3.8 + fl.lon) * 2.2;
+        mctx.save();
+        mctx.strokeStyle = 'rgba(255, 224, 118, 0.72)';
+        mctx.lineWidth = 1.4;
+        mctx.beginPath(); mctx.arc(fsx, fsy + bob, 9 + Math.sin(nowSec * 4) * 2, 0, 6.28); mctx.stroke();
+        mctx.fillStyle = '#c4832b';
+        mctx.strokeStyle = '#ffe58f';
+        mctx.lineWidth = 1.5;
+        mctx.fillRect(fsx - 5, fsy - 4 + bob, 10, 8);
+        mctx.strokeRect(fsx - 5, fsy - 4 + bob, 10, 8);
+        mctx.restore();
       }
     }
 
@@ -4888,6 +5175,27 @@
     supEl.textContent = `${Math.floor(state.supply)}/${state.maxSupply}`;
     supEl.classList.toggle('warn', state.supply < 25);
     document.getElementById('barSupply').style.width = `${Math.max(0, Math.min(100, (state.supply / state.maxSupply) * 100))}%`;
+    // v21.0 航海录红点角标（未领成就 + 可用船长天赋点）
+    const navJ = document.getElementById('navJournal');
+    if (navJ) {
+      const tpNow = getTalentPoints();
+      const claimedA = state.claimedAch || [];
+      const readyA = ACHIEVEMENTS.filter(a => a.check(state) && !claimedA.includes(a.id)).length;
+      const badgeTotal = (tpNow.avail || 0) + readyA;
+      let dot = document.getElementById('navJournalBadge');
+      if (!dot) {
+        dot = document.createElement('span');
+        dot.id = 'navJournalBadge';
+        dot.className = 'nav-badge-dot';
+        navJ.appendChild(dot);
+      }
+      if (badgeTotal > 0) {
+        dot.style.display = 'inline-block';
+        if (dot.textContent !== String(badgeTotal)) dot.textContent = String(badgeTotal);
+      } else {
+        dot.style.display = 'none';
+      }
+    }
     updateQuestCard();
   }
 
@@ -4932,17 +5240,18 @@
     const tariff = getNationTariff(natRep);
     const rank = getRankInfo(state.fame);
     const invLv = (state.portInvest && state.portInvest[portId]) ? state.portInvest[portId] : 1;
+    const effTaxDelta = invLv >= 5 ? Math.min(0, tariff.taxDelta) : tariff.taxDelta;
     const invBonus = Math.min(0.12, Math.max(0, (invLv - 1) * 0.025));
     const fhTrade = (typeof getActiveFigurehead === 'function') ? getActiveFigurehead().tradeBonus : 0;
     const medProof = (state.proofs && state.proofs.includes('med')) ? 0.08 : 0;
     const venicePerk = (natKey === '威尼斯' && natRep >= 40) ? 0.04 : 0;
     const mingPerk = (natKey === '大明' && natRep >= 40 && (gid === 'porcelain' || gid === 'tea')) ? 0.05 : 0;
     const gbTrade = (typeof getGameplayBonuses === 'function') ? (getGameplayBonuses().trade || 0) : 0;
-    const buySpread  = Math.max(0.78, (hasLin ? 1.01 : 1.04) + tariff.taxDelta - invBonus - rank.tradeDisc - venicePerk - mingPerk);
-    const sellSpread = Math.max(0.72, (hasLin ? 0.99 : 0.95) - Math.max(0, tariff.taxDelta) * 0.65 + invBonus + fhTrade * 0.5 + medProof * 0.5 + gbTrade + (tariff.taxDelta < 0 ? Math.abs(tariff.taxDelta) * 0.45 : 0));
+    const buySpread  = Math.max(0.78, (hasLin ? 1.01 : 1.04) + effTaxDelta - invBonus - rank.tradeDisc - venicePerk - mingPerk);
+    const sellSpread = Math.max(0.72, (hasLin ? 0.99 : 0.95) - Math.max(0, effTaxDelta) * 0.65 + invBonus + fhTrade * 0.5 + medProof * 0.5 + gbTrade + (effTaxDelta < 0 ? Math.abs(effTaxDelta) * 0.45 : 0));
     const buyPrice  = Math.max(12, Math.round(mid * buySpread));
     const sellPrice = Math.max(10, Math.min(buyPrice - 1, Math.round(mid * sellSpread)));
-    return { mid, buyPrice, sellPrice, isBoom, tariffPct: Math.round(tariff.taxDelta * 100) };
+    return { mid, buyPrice, sellPrice, isBoom, tariffPct: Math.round(effTaxDelta * 100) };
   }
 
   function getCargoValuation() {
@@ -4965,13 +5274,14 @@
     const cv = getCargoValuation();
     const totalPnlColor = cv.pnl > 0 ? '#8ff5be' : (cv.pnl < 0 ? '#ff9682' : '#d8c5a0');
     const totalPnlSign = cv.pnl > 0 ? '+' : '';
-    const netWorth = state.gold + cv.val;
+    const netWorth = state.gold + (state.bankGold || 0) + cv.val;
     const boomPort = state.boom ? PORTS.find(p => p.id === state.boom.portId) : null;
     const boomGood = state.boom ? GOODS[state.boom.goodId] : null;
     const natKey = getPortNationKey(currentPort);
     const tariff = getNationTariff(getNationRep(natKey));
     const rank = getRankInfo(state.fame);
     const invLv = (state.portInvest && state.portInvest[currentPort.id]) ? state.portInvest[currentPort.id] : 1;
+    const streak = Math.min(5, state.tradeStreak || 0);
 
     let html = `
       <div style="background:#291d14; border:1px solid #8a6439; border-radius:5px; padding:10px 12px; margin-bottom:10px; font-size:12px; display:flex; flex-direction:column; gap:6px;">
@@ -4982,7 +5292,8 @@
           <span>🏦 净资产 <b style="color:#ffedc0;">${netWorth.toLocaleString()}</b></span>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11px; color:#d6be92; border-top:1px dashed #5c4024; padding-top:5px;">
-          <span>${NATION_FLAGS[natKey]} ${natKey} <b style="color:${tariff.col};">${tariff.label}</b> · 繁荣 <b>Lv.${invLv}</b> · ${rank.name} · 买<b>-${Math.round(rank.tradeDisc*100)}%</b></span>
+          <span>${NATION_FLAGS[natKey]} ${natKey} <b style="color:${invLv>=5?'#8ff5be':tariff.col};">${invLv>=5?'👑 名誉总督免税':tariff.label}</b> · 繁荣 <b>Lv.${invLv}</b> · ${rank.name}</span>
+          ${streak > 0 ? `<span class="pill cheap" style="font-size:10.5px;">🔥 盈利连胜 ×${streak} (+${streak * 3}%红利)</span>` : ''}
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <span style="color:#d6be92;">剩余舱位 <b style="color:#8fe3e8;">${free}</b>/${spec.cargo} · 累计盈利 <b style="color:${(state.totalProfit||0)>=0?'#8ff5be':'#ff9682'};">${(state.totalProfit||0)>=0?'+':''}${(state.totalProfit||0).toLocaleString()}</b></span>
@@ -5135,13 +5446,24 @@
         }
       });
       if (totalRev > 0) {
-        const profit = Math.round(totalRev - totalCost);
+        let profit = Math.round(totalRev - totalCost);
+        let streakBonus = 0;
+        if (profit > 0) {
+          state.tradeStreak = Math.min(5, (state.tradeStreak || 0) + 1);
+          state.maxTradeStreak = Math.max(state.maxTradeStreak || 0, state.tradeStreak);
+          streakBonus = Math.round(profit * state.tradeStreak * 0.03);
+          profit += streakBonus;
+          totalRev += streakBonus;
+        } else if (profit < 0) {
+          state.tradeStreak = 0;
+        }
         state.gold += totalRev;
         state.totalProfit = (state.totalProfit || 0) + profit;
         const tradeFame = profit > 0 ? Math.min(45, Math.floor(profit / 150)) : 0;
         if (tradeFame > 0) state.fame += tradeFame;
         MusicEngine.sfxCoin();
-        addLog(`在${currentPort.name}清仓卖出，回收 ${totalRev.toLocaleString()} 金（净盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金${tradeFame > 0 ? ` · 声望 +${tradeFame}` : ''}）！`, profit >= 0 ? 'gold' : 'rose');
+        haptic(18);
+        addLog(`在${currentPort.name}清仓卖出，回收 ${totalRev.toLocaleString()} 金（净盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金${streakBonus > 0 ? ` · 🔥连胜×${state.tradeStreak}红利+${streakBonus}` : ''}${tradeFame > 0 ? ` · 声望+${tradeFame}` : ''}）！`, profit >= 0 ? 'gold' : 'rose');
         renderMarketTab(body); updateSidePanel(); saveGame();
       }
     };
@@ -5158,6 +5480,7 @@
         prev.avgCost = (prev.avgCost * prev.qty + q.buyPrice * qty) / (prev.qty + qty);
         prev.qty += qty;
         MusicEngine.sfxCoin();
+        haptic(10);
         addLog(`购入 ${GOODS[gid].name} ×${qty}（单价 ${q.buyPrice}，花费 ${(qty * q.buyPrice).toLocaleString()} 金）。`, 'teal');
         renderMarketTab(body); updateSidePanel(); saveGame();
       };
@@ -5170,8 +5493,18 @@
         const req = Number(btn.dataset.sellQty || c.qty);
         const qty = Math.min(req, c.qty);
         const q = getPortQuote(currentPort.id, gid);
-        const rev = qty * q.sellPrice;
-        const profit = Math.round(rev - qty * c.avgCost);
+        let rev = qty * q.sellPrice;
+        let profit = Math.round(rev - qty * c.avgCost);
+        let streakBonus = 0;
+        if (profit > 0) {
+          state.tradeStreak = Math.min(5, (state.tradeStreak || 0) + 1);
+          state.maxTradeStreak = Math.max(state.maxTradeStreak || 0, state.tradeStreak);
+          streakBonus = Math.round(profit * state.tradeStreak * 0.03);
+          profit += streakBonus;
+          rev += streakBonus;
+        } else if (profit < 0) {
+          state.tradeStreak = 0;
+        }
         state.gold += rev;
         state.totalProfit = (state.totalProfit || 0) + profit;
         const tradeFame = profit > 0 ? Math.min(35, Math.floor(profit / 150)) : 0;
@@ -5180,7 +5513,8 @@
         c.qty -= qty;
         if (c.qty <= 0) delete state.cargo[gid];
         MusicEngine.sfxCoin();
-        addLog(`卖出 ${GOODS[gid].name} ×${qty}，收入 ${rev.toLocaleString()} 金（盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金${tradeFame > 0 ? ` · 声望 +${tradeFame}` : ''}）！`, profit >= 0 ? 'gold' : 'rose');
+        haptic(14);
+        addLog(`卖出 ${GOODS[gid].name} ×${qty}，收入 ${rev.toLocaleString()} 金（盈亏 ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 金${streakBonus > 0 ? ` · 🔥连胜×${state.tradeStreak}+${streakBonus}` : ''}${tradeFame > 0 ? ` · 声望+${tradeFame}` : ''}）！`, profit >= 0 ? 'gold' : 'rose');
         renderMarketTab(body); updateSidePanel(); saveGame();
       };
     });
@@ -5296,6 +5630,22 @@
         ${(state.notoriety || 0) > 0 || curRep < 0 ? `<button class="wood-btn sea" id="btnAmnesty" style="width:100%; margin-top:8px;" ${state.gold < amnestyCost ? 'disabled' : ''}>🕊️ 缴纳特赦金洗白恶名 (${amnestyCost.toLocaleString()} 金)</button>` : ''}
       </div>
 
+      <div class="good-card" style="padding:12px; margin-bottom:10px; border-color:#e6b85c; background:linear-gradient(135deg,#2e2312,#1a140b);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+          <b style="font-size:13.5px; color:#ffe79e;">🏦 皇家航海钱庄（日息 6% 复利 · 战败免损）</b>
+          <span class="pill cheap">存款 ${(state.bankGold || 0).toLocaleString()} 金</span>
+        </div>
+        <div style="font-size:11.5px; color:#d8c49e; margin-bottom:7px;">
+          明日预计生息：<b style="color:#8ff5be;">+${Math.round((state.bankGold || 0) * 0.06).toLocaleString()} 金</b> · 随存随取，存入钱庄的资金绝不因海战失利受损！
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">
+          <button class="wood-btn gold" data-bank-dep="200" style="padding:5px 2px; font-size:11px;" ${state.gold < 200 ? 'disabled' : ''}>存 200</button>
+          <button class="wood-btn gold" data-bank-dep="500" style="padding:5px 2px; font-size:11px;" ${state.gold < 500 ? 'disabled' : ''}>存 500</button>
+          <button class="wood-btn sea" data-bank-wd="200" style="padding:5px 2px; font-size:11px;" ${(state.bankGold || 0) < 200 ? 'disabled' : ''}>取 200</button>
+          <button class="wood-btn sea" data-bank-wd="all" style="padding:5px 2px; font-size:11px;" ${(state.bankGold || 0) < 1 ? 'disabled' : ''}>全取</button>
+        </div>
+      </div>
+
       <div class="good-card" style="padding:12px; margin-bottom:10px; border-color:#74c7b8; background:linear-gradient(135deg,#1d2e2c,#141d1c);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <b style="font-size:13.5px; color:#9ef7e6;">⛵ 自动远洋贸易分舰队（挂机每日躺赚）</b>
@@ -5324,6 +5674,32 @@
       <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">🌍 世界六大强权外交与国策总览</div>
       <div class="nation-grid">${nationsHtml}</div>
     `;
+
+    body.querySelectorAll('[data-bank-dep]').forEach(btn => {
+      btn.onclick = () => {
+        const amt = Number(btn.dataset.bankDep);
+        if (state.gold < amt) return;
+        state.gold -= amt;
+        state.bankGold = (state.bankGold || 0) + amt;
+        MusicEngine.sfxCoin(); haptic(12);
+        const msg = `🏦 已向皇家钱庄存入 ${amt.toLocaleString()} 金（当前存款 ${state.bankGold.toLocaleString()} 金，每日复利 6%）！`;
+        addLog(msg, 'gold');
+        renderGovTab(body, msg); updateSidePanel(); saveGame();
+      };
+    });
+    body.querySelectorAll('[data-bank-wd]').forEach(btn => {
+      btn.onclick = () => {
+        const cur = state.bankGold || 0;
+        if (cur < 1) return;
+        const amt = btn.dataset.bankWd === 'all' ? cur : Math.min(cur, Number(btn.dataset.bankWd));
+        state.bankGold -= amt;
+        state.gold += amt;
+        MusicEngine.sfxCoin(); haptic(12);
+        const msg = `🏦 已从皇家钱庄取出 ${amt.toLocaleString()} 金（剩余存款 ${state.bankGold.toLocaleString()} 金）！`;
+        addLog(msg, 'teal');
+        renderGovTab(body, msg); updateSidePanel(); saveGame();
+      };
+    });
 
     body.querySelectorAll('[data-dispatch]').forEach(btn => {
       btn.onclick = () => {
@@ -5660,9 +6036,13 @@
 
   function openFacilityModal(tab) {
     if (!currentPort) return;
+    const nk = getPortNationKey(currentPort);
+    const invLv = (state.portInvest && state.portInvest[currentPort.id]) ? state.portInvest[currentPort.id] : 1;
+    const tariff = getNationTariff(getNationRep(nk));
+    const taxTxt = invLv >= 5 ? '👑 名誉总督 0% 免税' : (tariff.tradeTax > 0 ? `关税 +${Math.round(tariff.tradeTax * 100)}%` : '友好免税特权');
     document.getElementById('portHeroImg').src = ART[getPortArtKey(currentPort)];
-    document.getElementById('portHeroTitle').textContent = `${currentPort.name} · ${currentPort.nation}`;
-    document.getElementById('portHeroDesc').textContent = currentPort.desc;
+    document.getElementById('portHeroTitle').textContent = `${NATION_FLAGS[nk] || '⚓'} ${currentPort.name} · ${currentPort.nation} (Lv.${invLv})`;
+    document.getElementById('portHeroDesc').textContent = `${currentPort.desc} ｜ ${taxTxt}`;
     document.getElementById('portModal').classList.add('open');
     switchPortTab(tab);
   }
@@ -5844,13 +6224,16 @@
       }
     }
 
-    // 1.5 走近城内宝箱自动开启拾取奖励！
+    // 1.5 走近城内宝箱自动开启拾取奖励 + 实时秘宝方向雷达！
     if (townState.chests) {
+      let openedCnt = 0, nearCh = null, nearDist = 1e9;
       for (const ch of townState.chests) {
-        if (!ch.opened && Math.hypot(townState.px - ch.x, townState.py - ch.y) < 36) {
+        const dCh = Math.hypot(townState.px - ch.x, townState.py - ch.y);
+        if (!ch.opened && dCh < 36) {
           ch.opened = true;
           state.openedChests[ch.id] = true;
           MusicEngine.sfxChest();
+          haptic(28);
           if (ch.rewardType === 'gold') {
             const g = 180 + Math.floor(Math.random() * 140);
             state.gold += g;
@@ -5878,6 +6261,19 @@
             addLog(`🎁 在【${townState.port.name}】发现古老航海手札：名声 +35！`, 'teal');
           }
           updateSidePanel(); saveGame();
+        }
+        if (ch.opened) openedCnt++;
+        else if (dCh < nearDist) { nearDist = dCh; nearCh = ch; }
+      }
+      const badgeEl = document.getElementById('townChestBadge');
+      if (badgeEl) {
+        if (!nearCh) {
+          badgeEl.textContent = `✨ 本城秘宝 ${openedCnt}/${townState.chests.length} 已全寻获`;
+        } else {
+          const ang = Math.atan2(nearCh.y - townState.py, nearCh.x - townState.px);
+          const arrows = ['→','↘','↓','↙','←','↖','↑','↗'];
+          const aIdx = Math.round(((ang + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
+          badgeEl.textContent = `🎁 秘宝 ${openedCnt}/${townState.chests.length} · 最近 ${arrows[aIdx]}`;
         }
       }
     }
@@ -6377,7 +6773,7 @@
           <button class="wood-btn" id="btnCrewChat">💬 伙伴闲聊</button>
         </div>
       </div>
-      <div class="good-card" style="padding:14px; background:linear-gradient(135deg,#2f1f14,#22150d); border-color:#c99b4f;">
+      <div class="good-card" style="padding:14px; background:linear-gradient(135deg,#2f1f14,#22150d); border-color:#c99b4f; margin-bottom:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
           <span style="font-size:14px; font-weight:800; color:#ffe082; white-space:nowrap;">🎲 水手骰子豪赌</span>
           <span class="pill" style="white-space:nowrap;">双6爆3倍大奖!</span>
@@ -6389,6 +6785,23 @@
           <button class="wood-btn gold" data-bet="100" ${state.gold < 100 ? 'disabled' : ''}>🎲 押 100 金</button>
           <button class="wood-btn gold" data-bet="300" ${state.gold < 300 ? 'disabled' : ''}>🎲 押 300 金</button>
           <button class="wood-btn crimson" data-bet="800" ${state.gold < 800 ? 'disabled' : ''}>🔥 豪赌 800 金</button>
+        </div>
+      </div>
+      <div class="good-card" style="padding:14px; background:linear-gradient(135deg,#192b24,#111d18); border-color:#5ec49f;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+          <span style="font-size:14px; font-weight:800; color:#9effd4; white-space:nowrap;">🃏 海盗 21 点</span>
+          <span class="pill cheap" style="white-space:nowrap;">天牌 2.5 倍派彩!</span>
+        </div>
+        <div id="bjArena" style="margin:8px 0; padding:10px; background:#0d1713; border:1px solid #356e57; border-radius:6px; text-align:center; font-size:12.5px; color:#d9f5e8; line-height:1.5;">
+          荷官老海盗已洗好扑克：点数最接近 21 点且不爆牌者获胜！
+        </div>
+        <div id="bjBetRow" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="wood-btn gold" data-bjbet="100" style="flex:1;" ${state.gold < 100 ? 'disabled' : ''}>🃏 下注 100 金</button>
+          <button class="wood-btn crimson" data-bjbet="300" style="flex:1;" ${state.gold < 300 ? 'disabled' : ''}>🔥 下注 300 金</button>
+        </div>
+        <div id="bjActRow" style="display:none; gap:8px;">
+          <button class="wood-btn sea" id="btnBjHit" style="flex:1;">🃏 要牌 (Hit)</button>
+          <button class="wood-btn gold" id="btnBjStand" style="flex:1;">✋ 停牌比大小</button>
         </div>
       </div>
     `;
@@ -6569,12 +6982,12 @@
         if (p1 === 6 && p2 === 6) {
           const win = bet * 3;
           state.gold += win; state.fame += 15;
-          MusicEngine.sfxVictory();
+          MusicEngine.sfxVictory(); haptic(35);
           arena.innerHTML = `${diceRow}<div style="color:#ffe27a; font-weight:800;">🎉 传说双六暴击！净赚 +${win.toLocaleString()} 金，名声 +15！</div>`;
           addLog(`🎲 酒馆骰子掷出双六！狂赢 ${win.toLocaleString()} 杜卡特！`, 'gold');
         } else if (pSum > eSum) {
           state.gold += bet;
-          MusicEngine.sfxCoin();
+          MusicEngine.sfxCoin(); haptic(20);
           arena.innerHTML = `${diceRow}<div style="color:#8cf2be; font-weight:700;">✨ 你赢了！净赚 +${bet.toLocaleString()} 杜卡特！</div>`;
           addLog(`🎲 酒馆骰子局获胜，净赚 +${bet.toLocaleString()} 金！`, 'gold');
         } else if (pSum === eSum) {
@@ -6587,8 +7000,111 @@
         }
         updateSidePanel(); saveGame();
         body.querySelectorAll('[data-bet]').forEach(b2 => { b2.disabled = state.gold < Number(b2.dataset.bet); });
+        body.querySelectorAll('[data-bjbet]').forEach(b2 => { b2.disabled = state.gold < Number(b2.dataset.bjbet); });
       };
     });
+
+    // v21.0 海盗 21 点纸牌小游戏（支持要牌 / 停牌 / 2.5 倍天牌派彩）
+    let bj = null;
+    const bjSuits = ['♠','♥','♦','♣'];
+    const bjRanks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+    const drawBjCard = () => ({
+      suit: bjSuits[Math.floor(Math.random() * 4)],
+      rank: bjRanks[Math.floor(Math.random() * 13)]
+    });
+    const bjScore = (hand) => {
+      let sum = 0, aces = 0;
+      for (const c of hand) {
+        if (c.rank === 'A') { sum += 11; aces++; }
+        else if (['K','Q','J'].includes(c.rank)) sum += 10;
+        else sum += Number(c.rank);
+      }
+      while (sum > 21 && aces > 0) { sum -= 10; aces--; }
+      return sum;
+    };
+    const fmtCards = (hand, hideSecond = false) => hand.map((c, idx) => {
+      if (hideSecond && idx === 1) return `<span style="display:inline-block;padding:2px 6px;margin:0 2px;border-radius:4px;background:#264a3b;border:1px solid #6ec7a5;color:#9effd4;font-weight:800;">🂠</span>`;
+      const isRed = c.suit === '♥' || c.suit === '♦';
+      return `<span style="display:inline-block;padding:2px 6px;margin:0 2px;border-radius:4px;background:#fbf2dc;border:1px solid #c89a48;color:${isRed ? '#c92a2a' : '#1b1610'};font-weight:800;">${c.suit}${c.rank}</span>`;
+    }).join('');
+    const bjArena = body.querySelector('#bjArena');
+    const bjBetRow = body.querySelector('#bjBetRow');
+    const bjActRow = body.querySelector('#bjActRow');
+    const syncBjBtns = () => {
+      body.querySelectorAll('[data-bjbet]').forEach(b2 => { b2.disabled = state.gold < Number(b2.dataset.bjbet); });
+      body.querySelectorAll('[data-bet]').forEach(b2 => { b2.disabled = state.gold < Number(b2.dataset.bet); });
+    };
+    const renderBjState = (reveal, msgHtml) => {
+      const pVal = bjScore(bj.player);
+      const dVal = reveal ? bjScore(bj.dealer) : '?';
+      bjArena.innerHTML = `
+        <div style="margin-bottom:5px; font-size:12px;">🏴‍☠️ 荷官 (${dVal})：${fmtCards(bj.dealer, !reveal)}</div>
+        <div style="margin-bottom:6px; font-size:12px;">⛵ 你的牌 (<b style="color:#ffe07d;">${pVal}</b>)：${fmtCards(bj.player, false)}</div>
+        <div>${msgHtml}</div>
+      `;
+    };
+    const finishBj = (outcome) => {
+      const bet = bj.bet;
+      let msg = '';
+      if (outcome === 'bj') {
+        const pay = Math.round(bet * 2.5);
+        state.gold += pay; state.fame += 12;
+        MusicEngine.sfxVictory(); haptic(35);
+        msg = `<b style="color:#ffe07d;">🎉 BLACKJACK 天牌！狂赢 +${(pay - bet).toLocaleString()} 净利 (+12声望)！</b>`;
+        addLog(`🃏 海盗21点抽中天牌！狂赚 +${(pay - bet).toLocaleString()} 金！`, 'gold');
+      } else if (outcome === 'win') {
+        state.gold += bet * 2;
+        MusicEngine.sfxCoin(); haptic(22);
+        msg = `<b style="color:#8ff5be;">✨ 获胜！净赚 +${bet.toLocaleString()} 杜卡特！</b>`;
+        addLog(`🃏 海盗21点获胜！净赚 +${bet.toLocaleString()} 金！`, 'gold');
+      } else if (outcome === 'push') {
+        state.gold += bet;
+        MusicEngine.sfxClick();
+        msg = `<b style="color:#e6d5b3;">🤝 平局！${bet} 金筹码原数退还。</b>`;
+      } else {
+        MusicEngine.sfxAlert();
+        msg = `<b style="color:#ff9e8e;">💸 ${outcome === 'bust' ? '爆牌了！' : '荷官点数更高！'}损失 ${bet} 金。</b>`;
+      }
+      renderBjState(true, msg);
+      bj = null;
+      bjBetRow.style.display = 'flex';
+      bjActRow.style.display = 'none';
+      updateSidePanel(); saveGame(); syncBjBtns();
+    };
+    body.querySelectorAll('[data-bjbet]').forEach(btn => {
+      btn.onclick = () => {
+        const bet = Number(btn.dataset.bjbet);
+        if (state.gold < bet) return;
+        state.gold -= bet;
+        bj = { bet, player: [drawBjCard(), drawBjCard()], dealer: [drawBjCard(), drawBjCard()] };
+        MusicEngine.sfxClick();
+        updateSidePanel();
+        if (bjScore(bj.player) === 21) { finishBj('bj'); return; }
+        bjBetRow.style.display = 'none';
+        bjActRow.style.display = 'flex';
+        renderBjState(false, `<span style="color:#9effd4;">筹码 ${bet} 金已下注——选择「要牌」或「停牌比大小」！</span>`);
+        setTimeout(() => { try { bjActRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 30);
+      };
+    });
+    const btnHit = body.querySelector('#btnBjHit');
+    if (btnHit) btnHit.onclick = () => {
+      if (!bj) return;
+      bj.player.push(drawBjCard());
+      MusicEngine.sfxClick();
+      const pv = bjScore(bj.player);
+      if (pv > 21) finishBj('bust');
+      else if (pv === 21) body.querySelector('#btnBjStand').click();
+      else renderBjState(false, `<span style="color:#ffe7ad;">当前 ${pv} 点，可继续要牌或停牌！</span>`);
+    };
+    const btnStand = body.querySelector('#btnBjStand');
+    if (btnStand) btnStand.onclick = () => {
+      if (!bj) return;
+      while (bjScore(bj.dealer) < 17) bj.dealer.push(drawBjCard());
+      const pv = bjScore(bj.player), dv = bjScore(bj.dealer);
+      if (dv > 21 || pv > dv) finishBj('win');
+      else if (pv === dv) finishBj('push');
+      else finishBj('lose');
+    };
   }
 
   function renderShipyardTab(body) {
@@ -6638,6 +7154,22 @@
         </div>
       </div>
       <div class="fleet-roster">${rosterHtml}</div>
+
+      <div class="good-card" style="padding:10px 11px; margin-bottom:10px; border-color:#5ec4c8; background:linear-gradient(135deg,#182a33,#101c24);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+          <b style="font-size:13px; color:#95f2f7;">⛵ 三大舰队战术阵型（免费随时切换）</b>
+          <span class="pill cheap" style="font-size:10px;">${(FLEET_FORMATIONS[state.formation || 'line'] || FLEET_FORMATIONS.line).icon} ${(FLEET_FORMATIONS[state.formation || 'line'] || FLEET_FORMATIONS.line).name}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+          ${Object.values(FLEET_FORMATIONS).map(fm => {
+            const active = (state.formation || 'line') === fm.id;
+            return `<button class="wood-btn ${active ? 'gold' : ''}" data-formation="${fm.id}" style="padding:6px 4px; font-size:11px; display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; white-space:normal; line-height:1.25;">
+              <span><b>${fm.icon} ${fm.name.replace('阵','')}</b></span>
+              <span style="font-size:9.5px; opacity:0.92;">${fm.desc}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
 
       <div style="background:linear-gradient(135deg,#332215,#1d130b); border:1px solid #b58645; border-radius:6px; padding:9px 11px; margin-bottom:9px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
@@ -6752,6 +7284,21 @@
       </div>
     `;
     body.innerHTML = html;
+
+    body.querySelectorAll('[data-formation]').forEach(btn => {
+      btn.onclick = () => {
+        const fid = btn.dataset.formation;
+        if (!FLEET_FORMATIONS[fid] || state.formation === fid) return;
+        const oldMax = getShipSpec().maxHp;
+        const ratio = oldMax > 0 ? Math.min(1, state.hp / oldMax) : 1;
+        state.formation = fid;
+        const newMax = getShipSpec().maxHp;
+        state.hp = Math.min(newMax, Math.max(1, Math.round(newMax * ratio)));
+        MusicEngine.sfxClick(); haptic(18);
+        addLog(`⛵ 舰队变阵为【${FLEET_FORMATIONS[fid].icon}${FLEET_FORMATIONS[fid].name}】（${FLEET_FORMATIONS[fid].desc}）！`, 'teal');
+        renderShipyardTab(body); updateSidePanel(); saveGame();
+      };
+    });
 
     body.querySelectorAll('[data-refit]').forEach(btn => {
       btn.onclick = () => {
@@ -7623,16 +8170,48 @@
     document.getElementById('btEnemyHpTxt').textContent = `${Math.max(0, Math.round(battle.enemy.hp))}/${battle.enemy.maxHp}`;
     document.getElementById('btEnemyHpBar').style.width = `${ePct}%`;
 
+    // v21.0 实时敌舰意图预告牌 + 特殊弹种同步
+    const intentEl = document.getElementById('btIntentBadge');
+    if (intentEl) {
+      if (battle.over) {
+        intentEl.textContent = battle.enemy.hp <= 0 ? '🏆 敌舰溃败！大获全胜' : '⛵ 战局已结束';
+        intentEl.classList.remove('warn');
+      } else if (battle.enemy.charging) {
+        intentEl.textContent = `⚠️ 蓄力【${battle.enemy.rageName || '毁灭齐射'}】！快打断`;
+        intentEl.classList.add('warn');
+      } else if (battle.enemy.stunned) {
+        intentEl.textContent = '💫 眩晕失衡 · 下轮跳过反击';
+        intentEl.classList.remove('warn');
+      } else if ((battle.enemy.burn || 0) > 0) {
+        intentEl.textContent = `🔥 灼烧(${battle.enemy.burn}轮) · 准备齐射`;
+        intentEl.classList.remove('warn');
+      } else if (battle.enemy.phase2) {
+        intentEl.textContent = '💢 狂暴二阶段 · 强化齐射';
+        intentEl.classList.add('warn');
+      } else {
+        intentEl.textContent = '🎯 敌舰瞄准齐射';
+        intentEl.classList.remove('warn');
+      }
+    }
+    const curAmmo = state.ammoType || 'solid';
+    document.querySelectorAll('#btAmmoBar [data-ammo]').forEach(b => {
+      b.classList.toggle('active', b.dataset.ammo === curAmmo);
+    });
+    const fireSub = document.querySelector('#btBtnFire .sub');
+    if (fireSub) {
+      fireSub.textContent = curAmmo === 'fire' ? '🔥燃烧弹(灼烧2轮)' : (curAmmo === 'grape' ? '🍇葡萄弹(接舷+35%)' : '💣实心弹(高直伤)');
+    }
+
     const lock = battle.busy || battle.over;
     document.getElementById('btBtnFire').disabled = lock;
     document.getElementById('btBtnChain').disabled = lock || battle.chainCd > 0;
-    document.getElementById('btChainSub').textContent = battle.chainCd > 0 ? `冷却 ${battle.chainCd}回合` : (battle.enemy.charging ? '⚡ 立即打断蓄力!' : '破帆减速(CD 2)');
+    document.getElementById('btChainSub').textContent = battle.chainCd > 0 ? `冷却 ${battle.chainCd}回合` : (battle.enemy.charging ? '⚡ 打断蓄力+25%怒!' : '破帆减速(CD 2)');
     const boardBtn = document.getElementById('btBtnBoard');
     boardBtn.disabled = lock;
     const canExec = !battle.over && battle.enemy.hp > 0 && ePct <= 40;
-    boardBtn.style.boxShadow = canExec ? '0 0 14px rgba(255, 212, 92, 0.85), inset 0 0 10px rgba(255, 224, 120, 0.4)' : '';
+    boardBtn.style.boxShadow = (canExec || battle.grapeBuff) ? '0 0 14px rgba(255, 212, 92, 0.85), inset 0 0 10px rgba(255, 224, 120, 0.4)' : '';
     const boardSub = boardBtn.querySelector('.sub');
-    if (boardSub) boardSub.textContent = canExec ? '🔥 斩杀1.65×赏金!' : '残血双倍战利';
+    if (boardSub) boardSub.textContent = battle.grapeBuff ? '🍇 葡萄增伤+35%!' : (canExec ? '🔥 斩杀1.65×赏金!' : '残血双倍战利');
     document.getElementById('btBtnEvade').disabled = lock || battle.evadeCd > 0;
     document.getElementById('btEvadeSub').textContent = battle.evadeCd > 0 ? `冷却 ${battle.evadeCd}回合` : '减伤65%+回血';
     const ultBtn = document.getElementById('btBtnUlt');
@@ -7673,17 +8252,32 @@
     MusicEngine.sfxCannon();
   }
 
-  function addImpactFX(x, y, dmgText, color = '#ffeb85') {
+  function addImpactFX(x, y, dmgText, color = '#ffeb85', shakeAmt = 0.28) {
     if (!battle) return;
-    battle.shake = 0.28;
-    battle.floaters.push({ x, y: y - 16, text: dmgText, col: color, life: 1.25 });
-    for (let i = 0; i < 12; i++) {
+    battle.shake = Math.max(battle.shake || 0, shakeAmt);
+    if (shakeAmt >= 0.35) haptic(28);
+    battle.floaters.push({ x, y: y - 16, text: dmgText, col: color, life: 1.3 });
+    for (let i = 0; i < 14; i++) {
       battle.particles.push({
         x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 8,
-        vx: (Math.random() - 0.5) * 55, vy: -15 - Math.random() * 35,
+        vx: (Math.random() - 0.5) * 58, vy: -15 - Math.random() * 38,
         col: i % 3 === 0 ? '#ff8b38' : (i % 3 === 1 ? '#ffe484' : '#7a4d28'),
         life: 0.65 + Math.random() * 0.35, size: 2 + (i % 2)
       });
+    }
+  }
+
+  function checkBossPhase2() {
+    if (!battle || battle.over || !battle.enemy.isBoss || battle.enemy.phase2) return;
+    if (battle.enemy.hp > 0 && battle.enemy.hp < battle.enemy.maxHp * 0.5) {
+      battle.enemy.phase2 = true;
+      battle.enemy.guns = Math.round((Number(battle.enemy.guns) || 18) * 1.18);
+      battle.shake = 0.48;
+      haptic(35);
+      MusicEngine.sfxAlert();
+      battle.floaters.push({ x: battle.enemyX, y: 42, text: '💢 狂暴二阶段!!', col: '#ff5247', life: 1.7 });
+      addLog(`💢 七海霸主【${battle.enemy.name}】血量跌破半数，进入狂暴二阶段！火力飙升 18%！`, 'rose');
+      document.getElementById('btLog').textContent = `💢 【${battle.enemy.name}】怒吼进入二阶段狂暴！火力飙升 18%，注意用链弹或奥义打断蓄力！`;
     }
   }
 
@@ -7697,6 +8291,21 @@
     const spec = getShipSpec();
     const logEl = document.getElementById('btLog');
     if (win) {
+      // v21.0 海战大捷金色礼花粒子庆典！
+      battle.fireworks = [];
+      const fwCols = ['#ffe066', '#ff7b54', '#72f2c8', '#fff4c2', '#ff9ecd'];
+      for (let b = 0; b < 3; b++) {
+        const cx = 85 + b * 105, cy = 58 + (b % 2) * 36;
+        for (let k = 0; k < 14; k++) {
+          const ang = (k / 14) * Math.PI * 2 + Math.random() * 0.25;
+          const spd = 28 + Math.random() * 54;
+          battle.fireworks.push({
+            x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 14,
+            col: fwCols[(b + k) % fwCols.length], life: 1.5 + Math.random() * 0.7, size: 2.5 + (k % 2)
+          });
+        }
+      }
+      haptic(40);
       if (battle.enemy && battle.enemy.npcRef) battle.enemy.npcRef.respawn = 45;
       const gb = getGameplayBonuses();
       const mult = boarded ? 1.65 : 1.0;
@@ -7838,6 +8447,18 @@
       if (!battle || battle.over) return;
       const spec = getShipSpec();
       const gb = getGameplayBonuses();
+
+      // v21.0 燃烧弹持续灼烧结算！
+      if ((battle.enemy.burn || 0) > 0) {
+        const burnDmg = Math.max(6, Math.round(battle.enemy.maxHp * 0.08));
+        battle.enemy.hp = Math.max(0, battle.enemy.hp - burnDmg);
+        battle.enemy.burn--;
+        addImpactFX(battle.enemyX, 54, `🔥 灼烧 -${burnDmg}`, '#ff7b3b', 0.2);
+        updateBattleUI();
+        if (battle.enemy.hp <= 0) { finishBattle(true, false); return; }
+        checkBossPhase2();
+      }
+
       // 若 Boss 刚被链弹/奥义打断蓄力，则本回合眩晕跳过反击！
       if (battle.enemy.stunned) {
         battle.enemy.stunned = false;
@@ -7857,7 +8478,7 @@
         if (battle.chainCd > 0) battle.chainCd--;
         if (battle.evadeCd > 0) battle.evadeCd--;
         battle.round++;
-        addImpactFX(battle.enemyX, 62, '⚠️ 蓄力!', '#ff7052');
+        addImpactFX(battle.enemyX, 62, '⚠️ 蓄力!', '#ff7052', 0.3);
         document.getElementById('btLog').textContent =
           `⚠️ 警告！【${battle.enemy.name}】正在蓄力【${battle.enemy.rageName || '毁灭齐射'}】！快用「⛓️ 链弹」或「🌟 奥义」打断！`;
         battle.busy = false; battle.busyTimer = 0; updateBattleUI();
@@ -7870,13 +8491,14 @@
       const slowMult = battle.enemy.slowed > 0 ? 0.65 : 1.0;
       const evadeBase = battle.evading ? (battle.hasClau ? 0.25 : 0.35) : 1.0;
       const evadeMult = Math.max(0.18, evadeBase * (1 - Math.min(0.35, gb.evade || 0)));
+      const formRed = 1 - Math.min(0.4, gb.dmgRed || 0);
       const rageMult = isRageHit ? 1.55 : 1.0;
-      const rawDmg = Math.max(4, Math.round((8 + eGuns * 0.62) * (0.85 + Math.random() * 0.3) * slowMult * evadeMult * rageMult));
+      const rawDmg = Math.max(4, Math.round((8 + eGuns * 0.62) * (0.85 + Math.random() * 0.3) * slowMult * evadeMult * formRed * rageMult));
       spawnVolley(false, Math.min(6, Math.max(2, Math.round(eGuns / (isRageHit ? 5 : 8)))), isRageHit ? '#ff3b3b' : '#ff7c4d', false, () => {
         if (!battle || battle.over) return;
         state.hp = Math.max(0, state.hp - rawDmg);
         battle.rage = Math.min(100, (battle.rage || 0) + 25);
-        addImpactFX(battle.playerX, 72, isRageHit ? `必杀 -${rawDmg}!` : (battle.evading ? `规避 -${rawDmg}` : `-${rawDmg}`), '#ff9482');
+        addImpactFX(battle.playerX, 72, isRageHit ? `必杀 -${rawDmg}!` : (battle.evading ? `规避 -${rawDmg}` : (gb.dmgRed > 0 ? `🛡️铁壁 -${rawDmg}` : `-${rawDmg}`)), '#ff9482', isRageHit ? 0.45 : 0.28);
         let aishaTxt = '';
         if (battle.hasAisha && state.hp > 0) {
           const autoHeal = Math.max(4, Math.round(spec.maxHp * 0.06));
@@ -7884,7 +8506,7 @@
           aishaTxt = ` · 🧪阿依莎自动修船+${autoHeal}`;
         }
         document.getElementById('btLog').textContent =
-          `${isRageHit ? `💥 【${battle.enemy.name}】释放${battle.enemy.rageName}！` : '敌舰还击！'}我方承受 ${rawDmg} 伤害${battle.evading ? '（规避减伤）' : ''}${aishaTxt}。`;
+          `${isRageHit ? `💥 【${battle.enemy.name}】释放${battle.enemy.rageName}！` : '敌舰还击！'}我方承受 ${rawDmg} 伤害${battle.evading ? '（规避减伤）' : ''}${gb.dmgRed > 0 ? '（🛡️龟甲减伤）' : ''}${aishaTxt}。`;
         battle.evading = false;
         if (battle.enemy.slowed > 0) battle.enemy.slowed--;
         if (battle.chainCd > 0) battle.chainCd--;
@@ -7915,17 +8537,18 @@
       const heal = Math.round(spec.maxHp * (ult.healPct || 0.1));
       state.hp = Math.min(spec.maxHp, state.hp + heal);
       const brokeCharge = !!battle.enemy.charging;
-      if (brokeCharge) { battle.enemy.charging = false; battle.enemy.stunned = true; }
+      if (brokeCharge) { battle.enemy.charging = false; battle.enemy.stunned = true; battle.rage = Math.min(100, (battle.rage || 0) + 25); }
       if (state.protagonist === 'claudia') battle.enemy.slowed = 2;
-      document.getElementById('btLog').textContent = `🌟 释放绝世奥义【${ult.name}】！${brokeCharge ? '强行打断敌将蓄力并震晕！' : ''}全舰士气沸腾！`;
+      document.getElementById('btLog').textContent = `🌟 释放绝世奥义【${ult.name}】！${brokeCharge ? '强行打断敌将蓄力并震晕（返还+25%怒气）！' : ''}全舰士气沸腾！`;
       const fireUltVolley = () => {
         if (!battle || battle.over) return;
         battle.ultFlash = 1.0;
         spawnVolley(true, 8, ult.col || '#ffe27a', false, () => {
           if (!battle || battle.over) return;
           battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
-          addImpactFX(battle.enemyX, 66, `奥义 -${dmg}!!`, ult.col || '#ffe27a');
+          addImpactFX(battle.enemyX, 66, `奥义 -${dmg}!!`, ult.col || '#ffe27a', 0.45);
           if (heal > 0) battle.floaters.push({ x: battle.playerX, y: 50, text: `振奋 +${heal}`, col: '#8ff5be', life: 1.2 });
+          checkBossPhase2();
           updateBattleUI();
           if (battle.enemy.hp <= 0) finishBattle(true, false);
           else enemyCounterTurn();
@@ -7938,15 +8561,23 @@
       }
     } else if (type === 'fire') {
       battle.rage = Math.min(100, (battle.rage || 0) + 34);
+      const ammo = state.ammoType || 'solid';
+      const ammoMult = ammo === 'solid' ? 1.06 : (ammo === 'fire' ? 0.88 : 0.86);
+      const ammoCol = ammo === 'fire' ? '#ff6b35' : (ammo === 'grape' ? '#c98bff' : '#ffe17d');
       const tBonus = battle.tAngle === 1 ? 1.28 : 1.0;
       const critChance = (battle.hasBarb ? 0.35 : 0.22) + (gb.crit || 0);
       const crit = Math.random() < critChance;
-      const dmg = Math.round((14 + battle.playerGuns * 0.95) * tBonus * (crit ? 1.48 : (0.9 + Math.random() * 0.25)));
-      document.getElementById('btLog').textContent = `🔥 全舷火炮齐射！${battle.tAngle === 1 ? '【T字抢风+28%】' : ''}${crit ? '精准命中敌舰弹药舱！' : ''}`;
-      spawnVolley(true, Math.min(6, Math.max(3, Math.round(battle.playerGuns / 7))), '#ffe17d', false, () => {
+      const dmg = Math.round((14 + battle.playerGuns * 0.95) * ammoMult * tBonus * (crit ? 1.48 : (0.9 + Math.random() * 0.25)));
+      const ammoNote = ammo === 'fire' ? '🔥燃烧弹引燃敌舰甲板(灼烧2轮)！' : (ammo === 'grape' ? '🍇葡萄弹扫清甲板(下次接舷+35%)！' : '💣实心穿甲弹重创敌舰！');
+      document.getElementById('btLog').textContent = `🔥 全舷火炮齐射！${battle.tAngle === 1 ? '【T字抢风+28%】' : ''}${ammoNote}${crit ? ' 💥精准暴击！' : ''}`;
+      spawnVolley(true, Math.min(6, Math.max(3, Math.round(battle.playerGuns / 7))), ammoCol, false, () => {
         if (!battle || battle.over) return;
         battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
-        addImpactFX(battle.enemyX, 72, crit ? `暴击 -${dmg}!` : `-${dmg}`, crit ? '#ffcf48' : '#fff2b0');
+        if (ammo === 'fire') battle.enemy.burn = 2;
+        if (ammo === 'grape') battle.grapeBuff = true;
+        const popTxt = crit ? `💥 暴击 -${dmg}!` : (ammo === 'fire' ? `🔥 燃弹 -${dmg}` : (ammo === 'grape' ? `🍇 葡萄 -${dmg}` : `-${dmg}`));
+        addImpactFX(battle.enemyX, 72, popTxt, crit ? '#ffcf48' : ammoCol, crit ? 0.42 : 0.28);
+        checkBossPhase2();
         updateBattleUI();
         if (battle.enemy.hp <= 0) finishBattle(true, false);
         else enemyCounterTurn();
@@ -7955,16 +8586,21 @@
       battle.rage = Math.min(100, (battle.rage || 0) + 34);
       battle.chainCd = 2;
       const brokeCharge = !!battle.enemy.charging;
-      if (brokeCharge) { battle.enemy.charging = false; battle.enemy.stunned = true; }
+      if (brokeCharge) {
+        battle.enemy.charging = false;
+        battle.enemy.stunned = true;
+        battle.rage = Math.min(100, (battle.rage || 0) + 25);
+      }
       const dmg = Math.round((10 + battle.playerGuns * 0.65) * (brokeCharge ? 1.45 : (0.9 + Math.random() * 0.2)));
       document.getElementById('btLog').textContent = brokeCharge
-        ? `⛓️ 精准链弹击碎敌帆！完美打断【${battle.enemy.name}】大招蓄力并使其眩晕！`
+        ? `⛓️ 精准链弹击碎敌帆！完美打断【${battle.enemy.name}】蓄力并眩晕（额外 +25% 怒气）！`
         : `⛓️ 发射旋转链弹！撕裂敌舰主帆，敌方火力与航速骤降 2 回合！`;
       spawnVolley(true, 3, '#9be8ff', true, () => {
         if (!battle || battle.over) return;
         battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
         battle.enemy.slowed = 2;
-        addImpactFX(battle.enemyX, 64, brokeCharge ? `打断 -${dmg}!` : `破帆 -${dmg}`, '#8ceeff');
+        addImpactFX(battle.enemyX, 64, brokeCharge ? `⚡打断 -${dmg}!` : `破帆 -${dmg}`, '#8ceeff', brokeCharge ? 0.42 : 0.28);
+        checkBossPhase2();
         updateBattleUI();
         if (battle.enemy.hp <= 0) finishBattle(true, false);
         else enemyCounterTurn();
@@ -7972,15 +8608,18 @@
     } else if (type === 'board') {
       battle.rage = Math.min(100, (battle.rage || 0) + 38);
       const enemyLow = battle.enemy.hp <= battle.enemy.maxHp * 0.55;
-      const dmg = Math.round(((enemyLow ? 34 : 18) + battle.playerGuns * (battle.hasBarb ? 0.95 : 0.65)) * (1 + (gb.board || 0)));
+      const grapeMult = battle.grapeBuff ? 1.35 : 1.0;
+      battle.grapeBuff = false;
+      const dmg = Math.round(((enemyLow ? 34 : 18) + battle.playerGuns * (battle.hasBarb ? 0.95 : 0.65)) * (1 + (gb.board || 0)) * grapeMult);
       document.getElementById('btLog').textContent =
-        `⚔️ 满帆冲锋投掷钩索！${battle.hasBarb ? '巴博萨怒吼带头跃上敌舰甲板！' : '水手们展开激烈白刃战！'}`;
+        `⚔️ 满帆冲锋投掷钩索！${grapeMult > 1 ? '【🍇葡萄弹清甲+35%】' : ''}${battle.hasBarb ? '巴博萨怒吼带头跃上敌舰甲板！' : '水手们展开激烈白刃战！'}`;
       battle.playerX = 195;
       setTimeout(() => {
         if (!battle || battle.over) return;
         battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
-        addImpactFX(battle.enemyX, 70, `接舷 -${dmg}!`, '#ffd25c');
+        addImpactFX(battle.enemyX, 70, grapeMult > 1 ? `🍇接舷 -${dmg}!` : `接舷 -${dmg}!`, '#ffd25c', 0.38);
         MusicEngine.sfxCannon();
+        checkBossPhase2();
         updateBattleUI();
         setTimeout(() => { if (battle) battle.playerX = 92; }, 320);
         if (battle.enemy.hp <= 0) finishBattle(true, true);
@@ -8226,7 +8865,15 @@
       }
     }
 
-    // 5. 粒子特效（硝烟、火光、水柱溅射）
+    // 5. 粒子特效（硝烟、火光、水柱溅射）+ 敌舰灼烧烈焰 + 胜利金色礼花
+    if (battle.enemy.hp > 0 && (battle.enemy.burn || 0) > 0) {
+      for (let f = 0; f < 3; f++) {
+        const fx = eBaseX + (f - 1) * 14 + Math.sin(nowSec * 12 + f) * 3;
+        const fy = eBaseY - 12 - Math.abs(Math.sin(nowSec * 9 + f * 2)) * 8;
+        g.fillStyle = f === 1 ? '#ffe066' : '#ff6b2b';
+        g.beginPath(); g.arc(fx, fy, 4.5, 0, 6.28); g.fill();
+      }
+    }
     for (let i = battle.particles.length - 1; i >= 0; i--) {
       const p = battle.particles[i];
       p.life -= dt;
@@ -8235,6 +8882,17 @@
       g.globalAlpha = Math.min(1, p.life * 1.4);
       g.fillStyle = p.col;
       g.fillRect(Math.round(p.x), Math.round(p.y + 42), p.size + 1, p.size + 1);
+    }
+    if (battle.fireworks && battle.fireworks.length) {
+      for (let i = battle.fireworks.length - 1; i >= 0; i--) {
+        const fw = battle.fireworks[i];
+        fw.life -= dt;
+        fw.x += fw.vx * dt; fw.y += fw.vy * dt; fw.vy += 28 * dt;
+        if (fw.life <= 0) { battle.fireworks.splice(i, 1); continue; }
+        g.globalAlpha = Math.min(1, fw.life);
+        g.fillStyle = fw.col;
+        g.beginPath(); g.arc(fw.x, fw.y, fw.size, 0, 6.28); g.fill();
+      }
     }
     g.globalAlpha = 1;
 
@@ -8265,6 +8923,17 @@
       runPlayerBattleAction(act);
     }
   }
+
+  document.querySelectorAll('#btAmmoBar [data-ammo]').forEach(btn => {
+    btn.onclick = () => {
+      if (!battle || battle.over) return;
+      state.ammoType = btn.dataset.ammo;
+      MusicEngine.sfxClick(); haptic(12);
+      const aNames = { solid:'💣 实心弹（高直伤）', fire:'🔥 燃烧弹（附带2回合灼烧）', grape:'🍇 葡萄弹（下次接舷增伤+35%）' };
+      document.getElementById('btLog').textContent = `炮手已装填【${aNames[state.ammoType] || '实心弹'}】！`;
+      updateBattleUI(); saveGame();
+    };
+  });
 
   document.getElementById('btTurnLeft').onclick = () => {
     if (!battle || battle.over) return;
@@ -8360,7 +9029,9 @@
     }).join('');
     const rank = getRankInfo(state.fame);
     const cv = getCargoValuation();
-    const netWorth = state.gold + cv.val;
+    const bankBal = state.bankGold || 0;
+    const bankDaily = bankBal > 0 ? Math.max(1, Math.round(bankBal * 0.06)) : 0;
+    const netWorth = state.gold + bankBal + cv.val;
     const totalDiv = state.portInvest ? Object.values(state.portInvest).reduce((s, lv) => s + Math.max(0, (lv - 1) * 40), 0) : 0;
     const dispRates = { disp_med: 95, disp_india: 210, disp_ming: 380 };
     const dispIncome = (state.dispatches || []).reduce((s, id) => s + (dispRates[id] || 0), 0);
@@ -8414,15 +9085,23 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
           <div>
             <div style="font-size:15px; font-weight:800; color:#ffe7ad; display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px;"><span>${rank.name}</span><span style="color:#d6c096; font-size:13px;">${spec.name}</span><span class="pill cheap" style="font-size:11px;">🌟 ${Math.floor(state.fame)}</span></div>
-            <div style="font-size:11.5px; color:#d1ba93; margin-top:4px;">${fh.icon}${fh.name} · 霸主 ${(state.defeatedBosses||[]).length}/6 · 遗物 ${(state.relics||[]).length}/${Object.keys(LEGENDARY_RELICS).length} · 沉船 ${(state.foundTreasures||[]).length}/${TREASURE_SITES.length}</div>
+            <div style="font-size:11.5px; color:#d1ba93; margin-top:4px;">${fh.icon}${fh.name} · ${(FLEET_FORMATIONS[state.formation || 'line'] || FLEET_FORMATIONS.line).icon}${(FLEET_FORMATIONS[state.formation || 'line'] || FLEET_FORMATIONS.line).name} · 霸主 ${(state.defeatedBosses||[]).length}/6 · 遗物 ${(state.relics||[]).length}/${Object.keys(LEGENDARY_RELICS).length}</div>
           </div>
           <button class="wood-btn crimson" id="btnResetGame" style="padding:5px 10px; font-size:11.5px;">重开航程</button>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; background:#18100a; border:1px solid #593e22; border-radius:5px; padding:7px 9px; font-size:11.5px;">
           <div>🏦 总净资产：<b style="color:#ffe082;">${netWorth.toLocaleString()} 金</b></div>
-          <div>💰 每日被动：<b style="color:#8ff5be;">+${(totalDiv + rank.stipend + dispIncome).toLocaleString()} 金/天</b></div>
+          <div>💰 每日被动：<b style="color:#8ff5be;">+${(totalDiv + rank.stipend + dispIncome + bankDaily).toLocaleString()} 金/天</b></div>
           <div>⛵ 舰队编制：<b style="color:#8fe3e8;">${getFleet().length} / ${getMaxFleet()} 艘</b></div>
           <div>📈 累计贸易：<b style="color:${(state.totalProfit||0)>=0?'#8ff5be':'#ff9682'};">${(state.totalProfit||0)>=0?'+':''}${(state.totalProfit||0).toLocaleString()}</b></div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:6px; background:#140e09; border:1px solid #4c351c; border-radius:5px; padding:6px 8px; font-size:10.5px; color:#d8c49e; text-align:center;">
+          <div>📅 航行 <b style="color:#ffe7ad;">${state.day || 1}天</b></div>
+          <div>🏦 钱庄 <b style="color:#8ff5be;">${bankBal.toLocaleString()}金</b></div>
+          <div>🔥 最高连胜 <b style="color:#ffd878;">×${state.maxTradeStreak || 0}</b></div>
+          <div>🎣 捕鱼 <b style="color:#95f2f7;">${state.fishCaught || 0}次</b></div>
+          <div>📦 漂流箱 <b style="color:#ffe07d;">${state.flotsamCollected || 0}个</b></div>
+          <div>⚔️ 胜场 <b style="color:#ff9e8e;">${state.battlesWon || 0}胜</b></div>
         </div>
         <div style="margin-top:7px;">
           <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#cbb48a; margin-bottom:3px;">
@@ -8531,7 +9210,40 @@
            document.getElementById('townOverlay').classList.contains('open') ||
            document.getElementById('huntModal').classList.contains('open') ||
            document.getElementById('portNavModal').classList.contains('open') ||
+           document.getElementById('fishingModal').classList.contains('open') ||
            document.getElementById('encounterModal').classList.contains('open');
+  }
+
+  let seaBanterCd = 24;
+  let seaBanterHideTimer = null;
+  function showSeaBanter(whoId, text) {
+    const el = document.getElementById('seaBanterBubble');
+    if (!el) return;
+    const ch = CHARACTERS[whoId] || CHARACTERS.alfonso;
+    el.innerHTML = `<b style="color:#ffe28c;">💬 ${ch.name}</b>：${text}`;
+    el.classList.add('show');
+    if (seaBanterHideTimer) clearTimeout(seaBanterHideTimer);
+    seaBanterHideTimer = setTimeout(() => el.classList.remove('show'), 5200);
+  }
+
+  let fishingState = null;
+  function resetFishingCast() {
+    fishingState = { pos: 0.14, dir: 1, speed: 0.92 + Math.random() * 0.28, locked: false };
+    const needle = document.getElementById('fishNeedle');
+    if (needle) needle.style.left = '14%';
+    const res = document.getElementById('fishResultTxt');
+    if (res) res.innerHTML = '海面波光粼粼，鱼群正在船底游过……找准<b style="color:#ffe07d;">金色完美区</b>立即收网！';
+    const btn = document.getElementById('btnFishPull');
+    if (btn) btn.textContent = '🎣 立即收网！';
+  }
+  function openFishingModal() {
+    if (!state || !state.started) return;
+    resetFishingCast();
+    document.getElementById('fishingModal').classList.add('open');
+  }
+  function closeFishingModal() {
+    fishingState = null;
+    document.getElementById('fishingModal').classList.remove('open');
   }
 
   let emergencyPort = null;
@@ -8610,16 +9322,18 @@
     if (state.timeOfDay >= 1) {
       state.timeOfDay -= 1; state.day += 1;
       fluctuateMarkets();
-      // 每日发放全球已投资港口分红 + 皇家爵位俸禄 + 远洋贸易分舰队利润！
+      // 每日发放全球已投资港口分红 + 皇家爵位俸禄 + 远洋贸易分舰队利润 + 皇家钱庄6%复利！
       const div = state.portInvest ? Object.values(state.portInvest).reduce((s, lv) => s + Math.max(0, (lv - 1) * 40), 0) : 0;
       const rankInfo = getRankInfo(state.fame);
       const stipend = rankInfo.stipend || 0;
       const dispRates = { disp_med: 95, disp_india: 210, disp_ming: 380 };
       const dispProfit = (state.dispatches || []).reduce((s, id) => s + (dispRates[id] || 0), 0);
+      const bankInt = (state.bankGold || 0) > 0 ? Math.max(1, Math.round(state.bankGold * 0.06)) : 0;
+      if (bankInt > 0) state.bankGold += bankInt;
       const totalDaily = div + stipend + dispProfit;
-      if (totalDaily > 0) {
+      if (totalDaily > 0 || bankInt > 0) {
         state.gold += totalDaily;
-        addLog(`💰 每日收益到账：+${totalDaily.toLocaleString()} 金（投资+${div} · 俸禄+${stipend}${dispProfit > 0 ? ` · 分舰队+${dispProfit}` : ''}）！`, 'gold');
+        addLog(`💰 每日收益到账：现金 +${totalDaily.toLocaleString()} 金（投资+${div} · 俸禄+${stipend}${dispProfit > 0 ? ` · 分舰队+${dispProfit}` : ''}）${bankInt > 0 ? ` · 🏦钱庄复利 +${bankInt} 金` : ''}！`, 'gold');
       }
       state.windAngle += (Math.random() - 0.5) * 0.8;
       state.windPower = 0.4 + Math.random() * 0.6;
@@ -8656,6 +9370,9 @@
       if (npc.respawn > 0) { npc.respawn = Math.max(0, npc.respawn - dt); continue; }
       if (npc.cd > 0) npc.cd = Math.max(0, npc.cd - dt);
       npc.t = (npc.t + npc.speed * dt) % 2;
+    }
+    for (const fl of SEA_FLOTSAMS) {
+      if (fl.cd > 0) fl.cd = Math.max(0, fl.cd - dt);
     }
 
     if (!state.started || isModalOpen()) { state.ship.speedKnots = 0; return; }
@@ -8712,6 +9429,55 @@
       }
       const aishaSupMult = (state.crew && state.crew.includes('aisha')) ? 0.75 : 1.0;
       state.supply = Math.max(0, state.supply - dt * 0.36 * Math.sqrt(sailSpeedMult) * aishaSupMult);
+
+      // v21.0 海上漂浮补给金箱自动打捞拾取！
+      for (const fl of SEA_FLOTSAMS) {
+        if (fl.cd > 0) continue;
+        const [fx, fy] = geoToMap(fl.lon, fl.lat);
+        if (Math.hypot(state.ship.x - fx, state.ship.y - fy) < 16) {
+          fl.cd = 120;
+          state.flotsamCollected = (state.flotsamCollected || 0) + 1;
+          MusicEngine.sfxCoin(); haptic(22);
+          let flMsg = '';
+          if (fl.kind === 'gold') {
+            state.gold += fl.val;
+            flMsg = `📦 打捞海上漂浮金箱！获得 💰+${fl.val} 杜卡特！`;
+          } else if (fl.kind === 'supply') {
+            state.supply = Math.min(state.maxSupply, state.supply + fl.val);
+            flMsg = `📦 拾取海上漂流补给桶！全舰补给 +${fl.val}！`;
+          } else if (fl.kind === 'timber') {
+            state.hp = Math.min(getShipSpec().maxHp, state.hp + fl.val);
+            flMsg = `🪵 捞起优质漂浮修船木料！旗舰耐久恢复 +${fl.val}！`;
+          } else {
+            const free = Math.max(0, getShipSpec().cargo - getCargoCount());
+            const q = Math.min(fl.val, free);
+            if (q > 0) {
+              if (!state.cargo.spice) state.cargo.spice = { qty: 0, avgCost: 0 };
+              const prev = state.cargo.spice;
+              prev.avgCost = (prev.avgCost * prev.qty) / (prev.qty + q);
+              prev.qty += q;
+              flMsg = `🌶️ 捞起密封香料漂流箱！获得 🌶️东印度香料 ×${q}！`;
+            } else {
+              state.gold += 180;
+              flMsg = `📦 捞起漂流香料箱（货舱已满，直接变现 +180 金）！`;
+            }
+          }
+          addLog(flMsg, 'gold');
+          showGloryToast(flMsg);
+          saveGame();
+          break;
+        }
+      }
+
+      // v21.0 远洋航行伙伴实时气泡闲聊
+      seaBanterCd -= dt;
+      if (seaBanterCd <= 0 && !townState && !battle) {
+        seaBanterCd = 34 + Math.random() * 14;
+        const crewList = (state.crew && state.crew.length) ? state.crew : [state.protagonist || 'alfonso'];
+        const speaker = crewList[Math.floor(Math.random() * crewList.length)];
+        const lines = SEA_BANTER[speaker] || SEA_BANTER.alfonso;
+        showSeaBanter(speaker, lines[Math.floor(Math.random() * lines.length)]);
+      }
 
       // 多阶段公会任务中途事件：三星护航伏击战 / 暗夜走私缉私盘查！
       if (state.contract && !nearbyTarget && state.eventCooldown < 24) {
@@ -8800,6 +9566,13 @@
       renderMap(now / 1000);
       if (battle) renderBattle(dt, now / 1000);
       if (townState) updateAndRenderTown(dt, now / 1000);
+      if (fishingState && !fishingState.locked) {
+        fishingState.pos += fishingState.dir * fishingState.speed * dt;
+        if (fishingState.pos >= 0.96) { fishingState.pos = 0.96; fishingState.dir = -1; }
+        else if (fishingState.pos <= 0.04) { fishingState.pos = 0.04; fishingState.dir = 1; }
+        const nd = document.getElementById('fishNeedle');
+        if (nd) nd.style.left = `${(fishingState.pos * 100).toFixed(1)}%`;
+      }
     }
     requestAnimationFrame(loop);
   }
@@ -8935,8 +9708,9 @@
     else { cam.follow = false; cam.x = MAP_W * 0.50; cam.y = MAP_H * 0.48; cam.zoom = Math.max(0.155, Math.min(0.62, (mapCanvas.getBoundingClientRect().width - 12) / MAP_W)); }
     updateSidePanel();
   };
-  function openPortNavModal(region = 'eu') {
+  function openPortNavModal(region = 'all') {
     const REG_IDS = {
+      all: PORTS.map(p => p.id),
       eu: ['lisbon','seville','london','amsterdam','marseille','genoa','venice','naples','athens','istanbul'],
       af: ['algiers','alexandria','jaffa','capetown','calicut','canary'],
       as: ['malacca','quanzhou','hangzhou','nagasaki'],
@@ -8946,9 +9720,10 @@
       b.classList.toggle('gold', b.dataset.navreg === region);
     });
     const activeStory = getActiveStoryChapters()[state.storyStep];
-    const questPortId = activeStory ? (state.storyStep === 0 ? activeStory.triggerPort : activeStory.triggerPort) : null;
+    const questPortId = activeStory ? activeStory.triggerPort : null;
+    const contractPortId = state.contract && state.contract.destPortId ? state.contract.destPortId : null;
     const listEl = document.getElementById('portNavList');
-    const ids = REG_IDS[region] || REG_IDS.eu;
+    const ids = REG_IDS[region] || REG_IDS.all;
     const rows = ids.map(id => PORTS.find(p => p.id === id)).filter(Boolean).map(p => {
       const [px, py] = geoToMap(p.lon, p.lat);
       const nm = Math.round(Math.hypot(state.ship.x - px, state.ship.y - py) * 4.5);
@@ -8956,18 +9731,21 @@
       const invLv = (state.portInvest && state.portInvest[p.id]) ? state.portInvest[p.id] : 1;
       const isBoom = state.boom && state.boom.portId === p.id;
       const isQuest = questPortId === p.id;
+      const isContract = contractPortId === p.id;
       const specTxt = p.specialty.map(g => GOODS[g] ? `${GOODS[g].icon}${GOODS[g].name}` : '').join(' ');
       const demTxt = p.demand.slice(0, 2).map(g => GOODS[g] ? `${GOODS[g].icon}${GOODS[g].name}` : '').join(' ');
-      return { p, nm, nk, invLv, isBoom, isQuest, specTxt, demTxt };
-    }).sort((a, b) => a.nm - b.nm);
+      const prio = (isQuest ? 3 : 0) + (isContract ? 2 : 0) + (isBoom ? 1 : 0);
+      return { p, nm, nk, invLv, isBoom, isQuest, isContract, prio, specTxt, demTxt };
+    }).sort((a, b) => (b.prio - a.prio) || (a.nm - b.nm));
 
     listEl.innerHTML = rows.map(r => `
-      <div style="background:#261a11; border:1px solid ${r.isQuest ? '#ffd875' : (r.isBoom ? '#ff9c6e' : '#785630')}; border-radius:6px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="background:#261a11; border:1px solid ${r.isQuest ? '#ffd875' : (r.isContract ? '#8ff5be' : (r.isBoom ? '#ff9c6e' : '#785630'))}; border-radius:6px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div style="flex:1; min-width:0;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px;">
             <b style="color:#ffedc2; font-size:13px;">${NATION_FLAGS[r.nk]} ${r.p.name}</b>
-            <span style="font-size:10.5px; color:#8fe3e8;">${r.nm}海里 · Lv.${r.invLv}</span>
+            <span style="font-size:10.5px; color:#8fe3e8;">${r.nm}海里 · Lv.${r.invLv}${r.invLv >= 5 ? '👑' : ''}</span>
             ${r.isQuest ? '<span class="pill cheap" style="font-size:10px;">✨ 主线</span>' : ''}
+            ${r.isContract ? '<span class="pill cheap" style="font-size:10px;">📜 任务</span>' : ''}
             ${r.isBoom ? '<span class="pill high" style="font-size:10px;">🔥 暴涨</span>' : ''}
           </div>
           <div style="font-size:10.5px; color:#95f2c6; margin-top:3px;">特产：${r.specTxt}</div>
@@ -9010,9 +9788,48 @@
       addLog(`🔭 瞭望手报告：前方发现【${nearest.npc.name}】(${nearest.npc.ships}艘)，点击船队可接战或致意！`, 'gold');
     }
   };
-  document.getElementById('btnSailScout').onclick = () => {
-    const startReg = state.ship.x > MAP_W * 0.68 ? 'as' : (state.ship.x < MAP_W * 0.36 ? 'am' : 'eu');
-    openPortNavModal(startReg);
+  document.getElementById('btnSailScout').onclick = () => openPortNavModal('all');
+  document.getElementById('btnSailFish').onclick = () => openFishingModal();
+  document.getElementById('btnCloseFishing').onclick = () => closeFishingModal();
+  document.getElementById('btnFishPull').onclick = () => {
+    if (!fishingState) { resetFishingCast(); return; }
+    if (fishingState.locked) { resetFishingCast(); return; }
+    fishingState.locked = true;
+    const p = fishingState.pos;
+    const resEl = document.getElementById('fishResultTxt');
+    const btn = document.getElementById('btnFishPull');
+    state.fishCaught = (state.fishCaught || 0) + 1;
+    if (p >= 0.44 && p <= 0.56) {
+      MusicEngine.sfxVictory(); haptic(35);
+      const roll = Math.random();
+      if (roll < 0.25 && !state.treasureMap) {
+        const site = grantTreasureMap();
+        state.supply = Math.min(state.maxSupply, state.supply + 20);
+        state.fame += 20;
+        resEl.innerHTML = `<b style="color:#ffe07d;">🌟 完美一网！捞起神秘【藏宝漂流瓶】！</b><br>海图已标出【${site.name}】红叉，补给 +20 · 声望 +20！`;
+        addLog(`🎣 深海完美捕鱼！捞起藏宝漂流瓶，标出【${site.name}】红叉！`, 'gold');
+      } else if (roll < 0.65) {
+        state.gold += 260; state.supply = Math.min(state.maxSupply, state.supply + 28); state.fame += 15;
+        resEl.innerHTML = `<b style="color:#ffe07d;">🐟 完美金区！捕获【深海蓝鳍金枪鱼王】！</b><br>赏 💰+260 金 · 💧补给 +28 · 🌟声望 +15！`;
+        addLog('🎣 深海完美捕鱼：捕获蓝鳍金枪鱼王！+260金 · 补给+28 · 声望+15！', 'gold');
+      } else {
+        state.gold += 320; state.supply = Math.min(state.maxSupply, state.supply + 15); state.fame += 18;
+        resEl.innerHTML = `<b style="color:#ffe07d;">🦪 完美金区！捞起【南海夜明珍珠蚌】！</b><br>变现 💰+320 金 · 💧补给 +15 · 🌟声望 +18！`;
+        addLog('🎣 深海完美捕鱼：捞起南海夜明珍珠蚌！+320金 · 补给+15 · 声望+18！', 'gold');
+      }
+      showGloryToast('🎣 完美收网！深海大丰收！');
+    } else if (p >= 0.34 && p <= 0.66) {
+      MusicEngine.sfxCoin(); haptic(20);
+      state.gold += 110; state.supply = Math.min(state.maxSupply, state.supply + 20); state.fame += 6;
+      resEl.innerHTML = `<b style="color:#8ff5be;">🐠 精准收网！满载一网鲜美海鲷与龙虾！</b><br>获得 💰+110 金 · 💧补给 +20 · 🌟声望 +6！`;
+      addLog('🎣 深海捕鱼丰收：+110金 · 补给+20！', 'teal');
+    } else {
+      MusicEngine.sfxClick();
+      state.supply = Math.min(state.maxSupply, state.supply + 8);
+      resEl.innerHTML = `<b style="color:#e6d5b3;">🦐 稍有偏差，捞起一筐沙丁鱼与海虾</b>（💧补给 +8），再接再厉瞄准金色区！`;
+    }
+    btn.textContent = '🎣 再撒一网！';
+    updateSidePanel(); saveGame();
   };
   document.getElementById('btnSailBattle').onclick = () => openBattleHuntModal();
   document.getElementById('btnSailDock').onclick = () => {
