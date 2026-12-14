@@ -167,22 +167,22 @@
   }
   #gloryToast {
     position: fixed;
-    top: 102px;
+    top: 114px;
     left: 50%;
     transform: translateX(-50%) translateY(-14px);
     z-index: 9999;
     width: max-content;
-    max-width: min(368px, 92vw);
-    padding: 7px 14px;
+    max-width: min(352px, 90vw);
+    padding: 6px 13px;
     border-radius: 18px;
     background: linear-gradient(135deg, rgba(44, 28, 13, 0.96), rgba(22, 14, 8, 0.96));
     border: 1.5px solid #f2ca74;
     box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 16px rgba(242, 202, 116, 0.35);
     color: #fff3cc;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     text-align: center;
-    line-height: 1.4;
+    line-height: 1.38;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.28s ease, transform 0.28s ease;
@@ -635,6 +635,31 @@
   .disc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
   .disc-item { background: #2c1f15; border: 1px solid #75532f; border-radius: 4px; padding: 10px; font-size: 12px; }
   .disc-item.found { border-color: #ecc676; background: #382719; }
+
+  /* v19.0 羊皮卷鎏金质感与触觉微动效升级 */
+  .wood-btn { transition: transform 0.1s ease, filter 0.14s ease, box-shadow 0.14s ease; }
+  .wood-btn:active:not(:disabled) { transform: scale(0.96) translateY(1px); box-shadow: inset 0 2px 6px rgba(0,0,0,0.45); }
+  #portModalCard, #journalCard, #eventCard, #battleCard, #charSelectCard {
+    box-shadow: inset 0 0 0 1px rgba(255, 226, 150, 0.24), 0 18px 50px rgba(0, 0, 0, 0.82);
+  }
+  .good-card {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 232, 175, 0.08);
+  }
+  .talent-grid, .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 7px; }
+  .talent-card, .ach-card {
+    background: linear-gradient(180deg, #2b1e14 0%, #1d140d 100%);
+    border: 1px solid #6b4d2b;
+    border-radius: 5px;
+    padding: 8px 9px;
+    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .talent-card.unlocked, .ach-card.done { border-color: #ebc46e; background: linear-gradient(135deg, #3c2916 0%, #24180d 100%); }
+  .ach-card.claimable { border-color: #8ff5be; box-shadow: 0 0 12px rgba(143, 245, 190, 0.22); }
 
   
   /* ==================== 6. 经典 JRPG 像素立绘剧情对话框 ==================== */
@@ -2168,6 +2193,7 @@
     golden_chalice:    { id:'golden_chalice',    icon:'🏆', name:'阿兹特克黄金圣杯', source:'深海沉船打捞', trade:0.08, fameMult:0.15, desc:'贸易卖出 +8%，名声获取 +15%' },
     ming_jade_seal:    { id:'ming_jade_seal',    icon:'🐉', name:'宣德青花龙纹印',   source:'深海沉船打捞', cargo:45, hp:40, desc:'货舱 +45，舰队耐久 +40' },
     poseidon_trident:  { id:'poseidon_trident',  icon:'🔱', name:'爱琴海神青铜戟',   source:'深海沉船打捞', guns:12, hp:55, desc:'火炮 +12，舰队耐久 +55' },
+    atlantis_crown:    { id:'atlantis_crown',    icon:'👑', name:'亚特兰蒂斯黄金王冠', source:'击败隐藏终极Boss', guns:22, hp:80, speed:0.12, trade:0.10, fameMult:0.20, desc:'全属性巅峰：炮+22 · 血+80 · 速+12% · 商+10% · 声望+20%' },
   };
 
   const TREASURE_SITES = [
@@ -2186,6 +2212,80 @@
     { id:'boss_abdullah',   name:'季风霸主·阿卜杜拉', title:'印度洋弯刀之王', sea:'印度洋',   nation:'奥斯曼', maxHp:245, guns:36, reward:1950, fame:310, loot:'spice',     relic:'sultan_scimitar',   taunt:'“印度洋的每一粒胡椒都归我管！交出船货，或者沉入海底！”', rageName:'🌙 新月弯刀突袭' },
     { id:'boss_wangzhi',    name:'东海海王·汪直',     title:'五峰船主东亚枭雄', sea:'东亚海', nation:'大明',   maxHp:310, guns:48, reward:2850, fame:440, loot:'porcelain', relic:'wangzhi_compass',   taunt:'“东海万里皆挂五峰大旗！今日便让你见识大明佛朗机重炮！”', rageName:'🐉 五峰天雷齐射' },
   ];
+
+  // v19.0 隐藏终极挑战：亚特兰蒂斯黄金舰队（集齐 ≥2 件传奇遗物或击败 ≥2 位海盗王解锁）
+  const ATLANTIS_BOSS = {
+    id:'boss_atlantis', name:'亚特兰蒂斯·黄金旗舰', title:'失落大洋的远古守护者', sea:'深海秘境', nation:'葡萄牙',
+    maxHp:420, guns:62, reward:5200, fame:850, loot:'goldDust', relic:'atlantis_crown',
+    taunt:'“穿越迷雾的凡人啊，唯有征服失落的太阳黄金舰队，方能加冕七海永恒之王！”',
+    rageName:'☀️ 太阳金光审判炮'
+  };
+
+  // v19.0 船长天赋树（3 大分支 × 3 阶 = 9 项永久天赋，开局赠 1 点，每 100 声望 +1 点）
+  const CAPTAIN_TALENTS = [
+    { id:'t_trade_1', branch:'商道', icon:'⚖️', name:'黄金算盘',   cost:1, trade:0.05, desc:'全球贸易卖出价 +5%' },
+    { id:'t_trade_2', branch:'商道', icon:'📦', name:'远洋巨舱',   cost:1, cargo:30,   desc:'全舰队载货容量 +30' },
+    { id:'t_trade_3', branch:'商道', icon:'👑', name:'七海商圣',   cost:2, trade:0.09, fameMult:0.12, desc:'卖出价 +9% · 名声 +12%' },
+    { id:'t_war_1',   branch:'海战', icon:'🔥', name:'精准齐射',   cost:1, guns:10, crit:0.06, desc:'火炮 +10 · 暴击率 +6%' },
+    { id:'t_war_2',   branch:'海战', icon:'🛡️', name:'钢铁船骨',   cost:1, hp:45, evade:0.05, desc:'舰队耐久 +45 · 闪避 +5%' },
+    { id:'t_war_3',   branch:'海战', icon:'⚔️', name:'白刃狂澜',   cost:2, board:0.25, guns:14, desc:'接舷 +25% · 火炮 +14' },
+    { id:'t_exp_1',   branch:'探索', icon:'⛵', name:'御风操帆',   cost:1, speed:0.10, desc:'全舰大地图航速 +10%' },
+    { id:'t_exp_2',   branch:'探索', icon:'🗺️', name:'深海寻宝家', cost:1, loot:0.28,  desc:'沉船打捞收益 +28%' },
+    { id:'t_exp_3',   branch:'探索', icon:'🌟', name:'传奇航海王', cost:2, speed:0.12, fameMult:0.18, desc:'航速 +12% · 声望 +18%' }
+  ];
+
+  // v19.0 12 枚航海成就勋章（达成即可一键领取金币与声望奖励！）
+  const ACHIEVEMENTS = [
+    { id:'ach_profit1',  icon:'💰', name:'第一桶金',   desc:'累计贸易盈利达 500 金',     gold:260,  fame:35,  check: s => (s.totalProfit || 0) >= 500 },
+    { id:'ach_profit2',  icon:'🏦', name:'商道巨擘',   desc:'累计贸易盈利达 4,000 金',   gold:850,  fame:110, check: s => (s.totalProfit || 0) >= 4000 },
+    { id:'ach_ports',    icon:'🧭', name:'四海行者',   desc:'造访至少 5 座不同港口',     gold:420,  fame:65,  check: s => (s.visitedPorts || []).length >= 5 },
+    { id:'ach_ports2',   icon:'🌍', name:'环球航海家', desc:'造访至少 12 座世界名港',    gold:1200, fame:180, check: s => (s.visitedPorts || []).length >= 12 },
+    { id:'ach_battle1',  icon:'⚔️', name:'初露锋芒',   desc:'赢得至少 1 场海战胜利',     gold:320,  fame:45,  check: s => (s.battlesWon || 0) >= 1 },
+    { id:'ach_battle5',  icon:'🔥', name:'海上战神',   desc:'赢得至少 5 场海战胜利',     gold:1100, fame:150, check: s => (s.battlesWon || 0) >= 5 },
+    { id:'ach_boss1',    icon:'👑', name:'讨伐海盗王', desc:'击败任意 1 位七海海盗王',   gold:750,  fame:120, check: s => (s.defeatedBosses || []).length >= 1 },
+    { id:'ach_treasure', icon:'🗺️', name:'深海摸金校尉', desc:'成功打捞至少 1 处沉船宝藏', gold:520,  fame:80,  check: s => (s.foundTreasures || []).length >= 1 },
+    { id:'ach_relics',   icon:'💎', name:'传奇收藏家', desc:'集齐至少 3 件传奇遗物',     gold:1350, fame:200, check: s => (s.relics || []).length >= 3 },
+    { id:'ach_fleet',    icon:'⛵', name:'无敌舰队',   desc:'同时编组至少 3 艘战船',     gold:680,  fame:95,  check: s => (s.fleet || [0]).length >= 3 },
+    { id:'ach_bond',     icon:'💖', name:'生死之交',   desc:'任意伙伴羁绊达 Lv.2 以上',  gold:380,  fame:55,  check: s => Object.values(s.crewBonds || {}).some(v => v >= 40) },
+    { id:'ach_fame',     icon:'🏆', name:'名扬七海',   desc:'航海名声达到 600 点',       gold:950,  fame:120, check: s => (s.fame || 0) >= 600 }
+  ];
+
+  // v19.0 四位主角抵达六大风情港湾的专属独白
+  const HERO_PORT_QUOTES = {
+    alfonso: {
+      europe:    '“熟悉的石板码头与钟楼海风……父亲，我一定会带着新航路的星图凯旋！”',
+      venice:    '“夕阳把威尼斯运河染成了熔金，水城的繁荣令人心驰神往。”',
+      athens:    '“爱琴海的白色石柱在日光下熠熠生辉，这里藏着最古老的航海智慧。”',
+      oriental:  '“空气里弥漫着肉桂与檀香的气息，东方丝路的门户就在眼前！”',
+      ming:      '“刺桐古港百帆林立、青瓦飞檐……终于亲眼见到传说中的东方大明！”',
+      caribbean: '“加勒比翡翠般的海水下，不知埋藏着多少新大陆的宝藏与传说！”'
+    },
+    claudia: {
+      europe:    '“海图上的经纬又准确了一分，去酒馆听听商人们的新鲜行情吧～”',
+      venice:    '“啊，水城的贡多拉和假面舞会！真想在这儿多画几张星空速写呢。”',
+      athens:    '“古希腊天文学家曾在这里仰望星海，星象仪都微微发烫啦！”',
+      oriental:  '“这里的香料和阿拉伯星盘举世闻名，绝不能空手离开！”',
+      ming:      '“飘落的花瓣、红灯笼与青花瓷……大明的风雅比星图上描绘的还要美！”',
+      caribbean: '“飓风与宝藏并存的翡翠群岛，测好风向我们就能抢先别人一步！”'
+    },
+    barbossa: {
+      europe:    '“哼，皇家海军的港口还是这么规矩森严……老子先去喝杯烈酒再说！”',
+      venice:    '“哈哈！威尼斯贵族兜里的金币叮当作响，真是个做大买卖的好地方！”',
+      athens:    '“爱琴海的酒劲儿不错，顺便打听打听哪个海盗王最近最嚣张！”',
+      oriental:  '“香料和弯刀！走，去码头看看有没有值得打捞的沉船图！”',
+      ming:      '“好家伙，大明的水师宝船可真气派！老子的战船也得在这儿好好改装一番！”',
+      caribbean: '“哈哈哈！闻到朗姆酒和火药味儿了！加勒比才是真正海男儿的天堂！”'
+    },
+    lin: {
+      europe:    '“西洋诸港红瓦尖塔林立，江南的丝绸青花在此定能售出天价。”',
+      venice:    '“水巷小桥竟有几分江南韵味，这趟跨洋商路必将名震亚得里亚海。”',
+      athens:    '“海风清朗，白石映碧波，此地哲人与商贾云集，正好互通有无。”',
+      oriental:  '“西域香料与大明瓷器历来相得益彰，算盘一响便是黄金万两。”',
+      ming:      '“回到故土刺桐港，闻着茶香听着乡音，心中满是安宁与豪情。”',
+      caribbean: '“万里之外的碧海新大陆，我林家商帮的旗帜今日亦要插遍此间！”'
+    }
+  };
+
 
   const SHIP_REFITS = {
     cannons: { name:'🔥 主炮铸造强化', desc:'提升全舰队火炮威力与暴击率', levels:[
@@ -2230,10 +2330,10 @@
   };
 
   const HERO_ULTIMATES = {
-    alfonso:  { name:'🌟 星盘破晓齐射', desc:'2.3× 毁灭炮击 + 必暴击 + 震慑敌舰', dmgMult:2.35, healPct:0.10, col:'#ffe27a' },
-    claudia:  { name:'🌪️ 威尼斯星辰风暴', desc:'1.9× 狂风炮击 + 破帆2回合 + 恢复22%耐久', dmgMult:1.95, healPct:0.22, col:'#8ceeff' },
-    barbossa: { name:'🔥 黑帆地狱火雨', desc:'2.65× 毁天灭地狂轰！', dmgMult:2.65, healPct:0.06, col:'#ff8252' },
-    lin:      { name:'🐉 大明神机宝船阵', desc:'2.15× 连弩炮轰 + 恢复20%耐久 + 额外赏金+25%', dmgMult:2.15, healPct:0.20, col:'#8ff5be' },
+    alfonso:  { name:'🌟 星盘破晓齐射', shortName:'星盘破晓', desc:'2.3× 毁灭炮击 + 必暴击 + 震慑敌舰', dmgMult:2.35, healPct:0.10, col:'#ffe27a' },
+    claudia:  { name:'🌪️ 威尼斯星辰风暴', shortName:'星辰风暴', desc:'1.9× 狂风炮击 + 破帆2回合 + 恢复22%耐久', dmgMult:1.95, healPct:0.22, col:'#8ceeff' },
+    barbossa: { name:'🔥 黑帆地狱火雨', shortName:'黑帆烈焰', desc:'2.65× 毁天灭地狂轰！', dmgMult:2.65, healPct:0.06, col:'#ff8252' },
+    lin:      { name:'🐉 大明神机宝船阵', shortName:'神机宝船', desc:'2.15× 连弩炮轰 + 恢复20%耐久 + 额外赏金+25%', dmgMult:2.15, healPct:0.20, col:'#8ff5be' },
   };
 
   // =========================================================================
@@ -3216,15 +3316,29 @@
       treasureMap: null,
       foundTreasures: [],
       dispatches: [],
+      talents: [],
+      claimedAch: [],
+      blackMarketBoughtDay: {},
+      battlesWon: 0,
       visitedPorts: [startP.id],
       market,
       ship: { x: sx, y: sy, angle: 0.15, speedKnots: 0, route: [], destName: '', destPortId: null, trail: [] },
       eventCooldown: 30,
       logs: [
         { text: `1502年4月，${hero.name}在【${startP.name}】升起白帆，开启环游七大洲四大洋的蔚蓝航程！`, cls: 'gold' },
-        { text: '新玩法：酒馆可接多阶段公会悬赏与购买古藏宝图，海战可讨伐五大海盗王赢传奇遗物，船厂可深度改装旗舰！', cls: 'teal' }
+        { text: '新玩法：航海录新增【船长天赋树】与【12枚成就勋章】，酒馆开放每日黑市特惠与庆功宴，商行自带全球比价雷达！', cls: 'teal' }
       ]
     };
+  }
+
+  function getTalentPoints() {
+    if (!state) return { total: 1, spent: 0, avail: 1 };
+    const total = 1 + Math.floor((state.fame || 0) / 100);
+    const spent = (state.talents || []).reduce((s, tid) => {
+      const t = CAPTAIN_TALENTS.find(x => x.id === tid);
+      return s + (t ? t.cost : 0);
+    }, 0);
+    return { total, spent, avail: Math.max(0, total - spent) };
   }
 
   function getGameplayBonuses() {
@@ -3252,8 +3366,23 @@
       if (r.trade) out.trade += r.trade;
       if (r.fameMult) out.fameMult += r.fameMult;
     });
+    (state.talents || []).forEach(tid => {
+      const t = CAPTAIN_TALENTS.find(x => x.id === tid);
+      if (!t) return;
+      if (t.guns) out.guns += t.guns;
+      if (t.hp) out.hp += t.hp;
+      if (t.cargo) out.cargo += t.cargo;
+      if (t.speed) out.speed += t.speed;
+      if (t.crit) out.crit += t.crit;
+      if (t.evade) out.evade += t.evade;
+      if (t.board) out.board += t.board;
+      if (t.trade) out.trade += t.trade;
+      if (t.loot) out.loot += t.loot;
+      if (t.fameMult) out.fameMult += t.fameMult;
+    });
     const crew = state.crew || [];
     if (crew.includes('vasco')) { out.speed += 0.10; out.loot += 0.30; }
+    if (state.moraleBoost) { out.speed += 0.10; }
     // 伙伴羁绊等级加成（每升1级羁绊带来额外属性成长）
     const bonds = state.crewBonds || {};
     const totalBondLv = Object.values(bonds).reduce((s, v) => s + Math.min(5, Math.floor((v || 0) / 20)), 0);
@@ -3319,12 +3448,37 @@
     });
   }
 
+  function normalizeState(s) {
+    if (!s || typeof s !== 'object') return s;
+    if (!Array.isArray(s.talents)) s.talents = [];
+    if (!Array.isArray(s.claimedAch)) s.claimedAch = [];
+    if (!Array.isArray(s.relics)) s.relics = [];
+    if (!Array.isArray(s.defeatedBosses)) s.defeatedBosses = [];
+    if (!Array.isArray(s.foundTreasures)) s.foundTreasures = [];
+    if (!Array.isArray(s.dispatches)) s.dispatches = [];
+    if (!Array.isArray(s.visitedPorts)) s.visitedPorts = ['lisbon'];
+    if (!Array.isArray(s.discoveries)) s.discoveries = [];
+    if (!Array.isArray(s.proofs)) s.proofs = [];
+    if (!s.refits || typeof s.refits !== 'object') s.refits = { cannons: 0, sails: 0, armor: 0, hold: 0 };
+    if (!s.crewBonds || typeof s.crewBonds !== 'object') s.crewBonds = {};
+    if (!s.blackMarketBoughtDay || typeof s.blackMarketBoughtDay !== 'object') s.blackMarketBoughtDay = {};
+    if (typeof s.battlesWon !== 'number') s.battlesWon = 0;
+    if (!Array.isArray(s.crew) || !s.crew.length) s.crew = [s.protagonist || 'alfonso'];
+    if (!s.nations) s.nations = { '葡萄牙':{rep:20},'西班牙':{rep:10},'威尼斯':{rep:15},'奥斯曼':{rep:0},'大明':{rep:15},'英格兰':{rep:10} };
+    if (!s.portInvest) s.portInvest = {};
+    if (!Array.isArray(s.fleet) || !s.fleet.length) s.fleet = [s.shipId || 0];
+    if (!s.openedChests) s.openedChests = {};
+    if (!s.cargo) s.cargo = {};
+    if (s.ship && !Array.isArray(s.ship.trail)) s.ship.trail = [];
+    return s;
+  }
+
   function saveGame() {
     if (!state || !state.started) return;
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
   }
   function loadGame() {
-    try { const r = localStorage.getItem(SAVE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+    try { const r = localStorage.getItem(SAVE_KEY); return r ? normalizeState(JSON.parse(r)) : null; } catch (e) { return null; }
   }
   const MAX_FLEET = 8;
   function getMaxFleet() {
@@ -3696,16 +3850,21 @@
     g.translate(sx, sy + bob);
     g.scale(dir, 1);
 
-    // 唯美白色双道破浪尾迹与投影
-    const wakePulse = 0.7 + Math.sin(nowSec * 5 + (opts.phase || 0)) * 0.3;
-    g.strokeStyle = `rgba(255, 255, 255, ${(0.48 * wakePulse).toFixed(2)})`;
-    g.lineWidth = 2.0 * scale;
+    // 唯美白色双道破浪尾迹、船首浪花飞沫与深海投影
+    const wakePulse = 0.72 + Math.sin(nowSec * 5.2 + (opts.phase || 0)) * 0.28;
+    g.strokeStyle = `rgba(255, 255, 255, ${(0.55 * wakePulse).toFixed(2)})`;
+    g.lineWidth = 2.2 * scale;
     g.beginPath();
-    g.moveTo(-6 * scale, 4 * scale); g.quadraticCurveTo(-18 * scale, 1 * scale, -28 * scale, -3 * scale);
-    g.moveTo(-6 * scale, 8 * scale); g.quadraticCurveTo(-18 * scale, 10 * scale, -28 * scale, 13 * scale);
+    g.moveTo(-5 * scale, 4 * scale); g.quadraticCurveTo(-18 * scale, 0.5 * scale, -32 * scale, -4.5 * scale);
+    g.moveTo(-5 * scale, 8 * scale); g.quadraticCurveTo(-18 * scale, 10.5 * scale, -32 * scale, 14.5 * scale);
     g.stroke();
-    g.fillStyle = 'rgba(14, 38, 62, 0.36)';
-    g.beginPath(); g.ellipse(0, 8 * scale, 15 * scale, 4.2 * scale, 0, 0, 6.28); g.fill();
+    g.fillStyle = `rgba(235, 248, 255, ${(0.65 * wakePulse).toFixed(2)})`;
+    for (let sp = 0; sp < 3; sp++) {
+      const sOff = ((nowSec * 16 + sp * 7) % 20) * scale;
+      g.beginPath(); g.arc(-8 * scale - sOff, (sp % 2 === 0 ? 1 : 9) * scale, 1.5 * scale, 0, 6.28); g.fill();
+    }
+    g.fillStyle = 'rgba(12, 34, 58, 0.42)';
+    g.beginPath(); g.ellipse(0, 8 * scale, 16 * scale, 4.5 * scale, 0, 0, 6.28); g.fill();
 
     if (sprite && sprite.complete && sprite.naturalWidth > 0) {
       const sz = Math.round(46 * scale);
@@ -3959,7 +4118,23 @@
           const sz = s % 4 === 0 ? 3 : 2;
           mctx.fillRect(sx, sy, sz, sz);
         }
+        // 偶发浪漫流星划过夜空海面
+        const meteorT = (nowSec * 0.28) % 1;
+        if (meteorT < 0.18) {
+          const mp = meteorT / 0.18;
+          const mx0 = W * 0.78 - mp * 120, my0 = H * 0.12 + mp * 55;
+          mctx.strokeStyle = `rgba(255, 250, 215, ${(Math.sin(mp * Math.PI) * dn.nightAlpha * 0.85).toFixed(2)})`;
+          mctx.lineWidth = 1.6;
+          mctx.beginPath(); mctx.moveTo(mx0, my0); mctx.lineTo(mx0 + 26, my0 - 12); mctx.stroke();
+        }
       } else if (cam.zoom >= 1.1) {
+        if (dn.duskAlpha > 0.25) {
+          const sunG = mctx.createRadialGradient(W * 0.5, H * 0.22, 6, W * 0.5, H * 0.22, 130);
+          sunG.addColorStop(0, `rgba(255, 198, 118, ${(0.34 * dn.duskAlpha).toFixed(2)})`);
+          sunG.addColorStop(1, 'rgba(255, 140, 72, 0)');
+          mctx.fillStyle = sunG;
+          mctx.beginPath(); mctx.arc(W * 0.5, H * 0.22, 130, 0, 6.28); mctx.fill();
+        }
         mctx.strokeStyle = dn.duskAlpha > 0.3 ? 'rgba(255, 232, 198, 0.85)' : 'rgba(255, 253, 245, 0.85)';
         mctx.lineWidth = 1.6;
         for (let b = 0; b < 3; b++) {
@@ -4491,6 +4666,22 @@
         ? `<span>库存 <b style="color:${m.stock > 0 ? '#8fe3e8' : '#ff9682'};">${m.stock}/${maxSt}</b> · ${buyEval}</span>`
         : `<span style="color:#ffd878;">${m.stock > 0 ? `转售库存 ${m.stock}` : '仅高价收购 · 产地进货'}</span>`;
 
+      // v19.0 全球比价雷达：有库存时直接标出最佳跨港盈利目的地
+      let bestRadar = '';
+      if (m.stock > 0) {
+        let bestDest = null, bestDiff = 0;
+        for (const dp of PORTS) {
+          if (dp.id === currentPort.id) continue;
+          const dq = getPortQuote(dp.id, gid);
+          const diff = dq.sellPrice - q.buyPrice;
+          if (diff > bestDiff) { bestDiff = diff; bestDest = dp; }
+        }
+        if (bestDest && bestDiff >= 12) {
+          const pctR = Math.round((bestDiff / Math.max(1, q.buyPrice)) * 100);
+          bestRadar = `<div style="font-size:11px; color:#95e8ec; background:rgba(18,38,48,0.55); border:1px solid rgba(100,196,214,0.32); border-radius:3px; padding:2px 6px; display:flex; justify-content:space-between; gap:4px;"><span>💡 运往【${bestDest.name}】</span><b style="color:#8ff5be; white-space:nowrap;">约赚 +${bestDiff}/件 (+${pctR}%)</b></div>`;
+        }
+      }
+
       const sellHalf = Math.max(1, Math.floor(owned / 2));
 
       html += `
@@ -4500,6 +4691,7 @@
             <span>买 <b style="color:#ffe296;">${q.buyPrice}</b> · 卖 <b style="color:#95f2c6;">${q.sellPrice}</b></span>
             ${stockLine}
           </div>
+          ${bestRadar}
           ${pnlBadge}
           ${m.stock > 0 ? `
           <div class="good-actions" style="grid-template-columns:repeat(4,1fr); display:grid; gap:4px;">
@@ -4548,7 +4740,7 @@
       box.querySelectorAll('[data-navdest]').forEach(b => {
         b.onclick = () => {
           const dp = PORTS.find(p => p.id === b.dataset.navdest);
-          if (dp) { closePort(); selectedPort = dp; planSeaRouteToPort(dp); }
+          if (dp) { closeTownView(); selectedPort = dp; planSeaRouteToPort(dp); }
         };
       });
       box.style.display = 'block';
@@ -5019,7 +5211,19 @@
         { name: '海港吟游诗人', sprite: 'npc_bard',          chat: `“听着海风与当地乐声，每一座港湾的日出日落都如画卷般动人啊……”` }
       ]
     };
-    const npcRoles = REGIONAL_NPCS[tKey] || REGIONAL_NPCS.europe;
+    const npcRoles = (REGIONAL_NPCS[tKey] || REGIONAL_NPCS.europe).map(r => ({ ...r }));
+    // v19.0 活态港口传闻：NPC 动态播报全球实时暴涨商情与未讨伐海盗王动向
+    const liveBoomP = state.boom ? PORTS.find(p => p.id === state.boom.portId) : null;
+    const liveBoomG = state.boom ? GOODS[state.boom.goodId] : null;
+    if (liveBoomP && liveBoomG && npcRoles[2]) {
+      npcRoles[2].chat = `“嘘，刚靠岸的快船传回最新商情：【${liveBoomP.name}】眼下正疯狂高价抢购 ${liveBoomG.icon}${liveBoomG.name}（暴涨+48%）！快去商行瞧瞧全球比价雷达！”`;
+    }
+    const aliveBoss = PIRATE_LORDS.find(b => !(state.defeatedBosses || []).includes(b.id));
+    if (npcRoles[3]) {
+      npcRoles[3].chat = aliveBoss
+        ? `“听说【${aliveBoss.sea}】的霸主「${aliveBoss.name}」最近又在劫掠商队，赏金高达 ${aliveBoss.reward} 金，击败他必掉传奇遗物呢！”`
+        : `“七海五大海盗王全被您清剿殆尽啦！传说失落大洋深处浮现了【亚特兰蒂斯黄金旗舰】，船长敢去挑战吗？”`;
+    }
     const mainZone = layout.walkZones[0];
     const npcs = npcRoles.map((r, idx) => {
       const nx = mainZone[0] + 200 + idx * ((mainZone[2] - 400) / 4);
@@ -5056,7 +5260,15 @@
     resizeTownCanvas();
     requestAnimationFrame(resizeTownCanvas);
     updateSidePanel(); saveGame();
-    setTimeout(() => checkAndTriggerStory(port.id), 260);
+    setTimeout(() => {
+      const triggered = checkAndTriggerStory(port.id);
+      if (!triggered && townState && townState.port.id === port.id) {
+        const hid = state.protagonist || 'alfonso';
+        const heroObj = CHARACTERS[hid] || CHARACTERS.alfonso;
+        const quote = (HERO_PORT_QUOTES[hid] && HERO_PORT_QUOTES[hid][tKey]) || '';
+        if (quote) showTownBubble(`⛵ ${heroObj.name.split('·')[0]}：${quote}`, null);
+      }
+    }, 260);
   }
 
   function closeTownView() {
@@ -5406,6 +5618,30 @@
         tctx.beginPath(); tctx.arc(fx, fy, 2.3, 0, 6.28); tctx.fill();
       }
       tctx.restore();
+    } else {
+      // 白昼唯美氛围：大明/威尼斯飘落花瓣与金光微尘 + 港口上空悠闲滑翔的海鸥
+      tctx.save();
+      const isPetalTown = (townState.tKey === 'ming' || townState.tKey === 'venice');
+      for (let p = 0; p < 12; p++) {
+        const px = ((p * 127 + nowSec * (18 + (p % 3) * 6)) % TOWN_W);
+        const py = ((p * 69 + nowSec * (14 + (p % 2) * 5) + Math.sin(nowSec * 2 + p) * 18) % TOWN_H);
+        tctx.fillStyle = isPetalTown ? 'rgba(255, 206, 224, 0.78)' : 'rgba(255, 246, 202, 0.55)';
+        tctx.beginPath();
+        tctx.ellipse(px, py, isPetalTown ? 3.2 : 2.0, isPetalTown ? 1.8 : 2.0, nowSec + p, 0, 6.28);
+        tctx.fill();
+      }
+      tctx.strokeStyle = 'rgba(255, 253, 242, 0.78)';
+      tctx.lineWidth = 1.6;
+      for (let g = 0; g < 3; g++) {
+        const gx = ((nowSec * (32 + g * 8) + g * 380) % (TOWN_W + 80)) - 40;
+        const gy = 140 + g * 72 + Math.sin(nowSec * 2.4 + g) * 16;
+        const flp = Math.sin(nowSec * 7 + g * 2) * 4;
+        tctx.beginPath();
+        tctx.moveTo(gx - 7, gy - flp); tctx.quadraticCurveTo(gx - 2, gy - 4, gx, gy);
+        tctx.quadraticCurveTo(gx + 2, gy - 4, gx + 7, gy - flp);
+        tctx.stroke();
+      }
+      tctx.restore();
     }
 
     // 5. 绘制 5 大建筑地标悬浮鎏金招牌（点击或走近即刻高亮！）
@@ -5533,9 +5769,28 @@
       `;
     }).join('');
 
+    const atlUnlocked = (state.relics || []).length >= 2 || (state.defeatedBosses || []).length >= 2;
+    const atlDone = (state.defeatedBosses || []).includes(ATLANTIS_BOSS.id);
+    const atlRelic = LEGENDARY_RELICS[ATLANTIS_BOSS.relic];
+    const atlantisHtml = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; background:linear-gradient(135deg,#3b2b0d,#1c1408); border:1.5px solid ${atlUnlocked ? '#ffe07d' : '#7a6335'}; border-radius:6px; font-size:12px; opacity:${atlUnlocked ? 1 : 0.78};">
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px;">
+            <b style="color:#fff2a6; white-space:nowrap;">☀️ ${ATLANTIS_BOSS.name}</b>
+            <span class="pill ${atlDone ? 'cheap' : 'high'}" style="font-size:10px;">${atlDone ? '✓ 已加冕' : (atlUnlocked ? '隐藏终极挑战' : '🔒 未解锁')}</span>
+          </div>
+          <div style="font-size:11px; color:#e6d2a2; margin-top:2px;">${atlUnlocked ? `${ATLANTIS_BOSS.title} · 血${ATLANTIS_BOSS.maxHp} · ${ATLANTIS_BOSS.guns}炮 · 必杀：${ATLANTIS_BOSS.rageName}` : `解锁条件：拥有 ≥2 件传奇遗物 (${(state.relics||[]).length}/2) 或 讨伐 ≥2 位海盗王 (${(state.defeatedBosses||[]).length}/2)`}</div>
+          <div style="font-size:11px; color:#95f2c6; margin-top:2px;">💰 ${ATLANTIS_BOSS.reward.toLocaleString()}金 · 🌟 +${ATLANTIS_BOSS.fame}声望 · 🎁 必掉 ${atlRelic.icon}${atlRelic.name}</div>
+        </div>
+        <button class="wood-btn gold" id="btnHuntAtlantis" ${atlUnlocked ? '' : 'disabled'} style="min-height:36px; white-space:nowrap;">${atlUnlocked ? (atlDone ? '再战神舰' : '☀️ 终极决战') : '未解锁'}</button>
+      </div>
+    `;
+
     list.innerHTML = `
       ${moraleBanner}
-      <div style="font-size:12px; color:#ffe082; font-weight:800;">👑 七海五大海盗王通缉榜 <span style="white-space:nowrap;">(首杀必掉传奇遗物!)</span></div>
+      <div style="font-size:12px; color:#fff0a3; font-weight:800;">☀️ 失落大洋 · 隐藏终极传说</div>
+      ${atlantisHtml}
+      <div style="font-size:12px; color:#ffe082; font-weight:800; margin-top:6px;">👑 七海五大海盗王通缉榜 <span style="white-space:nowrap;">(首杀必掉传奇遗物!)</span></div>
       ${bossTargets}
       <div style="font-size:12px; color:#95e8ec; font-weight:700; margin-top:6px;">⚔️ 常规海盗舰队 <span style="white-space:nowrap;">(友好+12 · 接舷1.65×赏金)</span></div>
       ${pirateTargets}
@@ -5550,6 +5805,13 @@
       { nation:'大明',   name:'大明宝船青花瓷商队', maxHp:155, guns:24, reward:1380, fame:90, loot:'porcelain', isMerchant:true }
     ];
 
+    const btnAtl = list.querySelector('#btnHuntAtlantis');
+    if (btnAtl && atlUnlocked) {
+      btnAtl.onclick = () => {
+        document.getElementById('huntModal').classList.remove('open');
+        startNavalBattle(null, { ...ATLANTIS_BOSS, isBoss: true });
+      };
+    }
     list.querySelectorAll('[data-hunt-boss]').forEach(b => {
       b.onclick = () => {
         const boss = PIRATE_LORDS[Number(b.dataset.huntBoss)];
@@ -5677,6 +5939,30 @@
       </div>
     `;
 
+    // v19.0 每日港口黑市限时特惠（按 天数+港口 轮换 4 种超值稀缺包）
+    if (!state.blackMarketBoughtDay) state.blackMarketBoughtDay = {};
+    const bmKey = `${state.day}_${currentPort.id}`;
+    const bmBought = !!state.blackMarketBoughtDay[bmKey];
+    const portHash = currentPort.id.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const bmDeals = [
+      { id:'bm_letter', icon:'📜', name:'皇家外交推荐信', cost:150, desc:`立即提升 ${natKey} 友好 +15 与 航海声望 +45！` },
+      { id:'bm_elixir', icon:'🧪', name:'秘制炼金修船膏', cost:110, desc:'全舰耐久恢复 +40 · 补给恢复 +30 · 立刻激活士气高昂！' },
+      { id:'bm_crate',  icon:'🎁', name:'黑市特价秘货箱', cost:170, desc:`半价收 4 件【${GOODS[specGid].icon}${GOODS[specGid].name}】（若舱满折现+240金）` },
+      { id:'bm_map',    icon:'🗺️', name:'五折古沉船残图', cost:95,  desc:'特惠半价入手一张神秘沉船藏宝图，直指深海遗物！' }
+    ];
+    const bmDeal = bmDeals[(state.day + portHash) % bmDeals.length];
+    const blackMarketHtml = `
+      <div class="good-card" style="padding:12px; margin-bottom:10px; border-color:#8b5cf6; background:linear-gradient(135deg,#251738,#161021);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+          <b style="font-size:13.5px; color:#e4d0ff;">🕶️ 每日暗巷黑市 · 今日限定</b>
+          <span class="pill" style="border-color:#a78bfa; color:#e4d0ff;">第${state.day}天特供</span>
+        </div>
+        <div style="font-size:12px; color:#ffe7ad; font-weight:700;">${bmDeal.icon} ${bmDeal.name} <span style="color:#8ff5be;">(仅 ${bmDeal.cost} 金)</span></div>
+        <div style="font-size:11.5px; color:#d8c9eb; margin:3px 0 7px;">${bmDeal.desc}</div>
+        <button class="wood-btn ${bmBought ? '' : 'gold'}" id="btnBuyBlackMarket" style="width:100%;" ${(bmBought || state.gold < bmDeal.cost) ? 'disabled' : ''}>${bmBought ? '✓ 今日已购得本港黑市特惠' : `💎 抢购今日特惠 (${bmDeal.cost} 金)`}</button>
+      </div>
+    `;
+
     const tm = state.treasureMap;
     const treasureHtml = `
       <div class="good-card" style="padding:12px; margin-bottom:10px; border-color:#c77092; background:linear-gradient(135deg,#2e1824,#1c1118);">
@@ -5697,17 +5983,19 @@
 
     body.innerHTML = `
       ${contractHtml}
+      ${blackMarketHtml}
       ${treasureHtml}
       <div class="good-card" style="padding:14px; margin-bottom:10px;">
         <div style="font-size:15px; font-weight:700; color:#ffe7ad; margin-bottom:6px;">🍺 ${currentPort.name}海员酒馆</div>
         <p style="font-size:12.5px; color:#e3d4b6; line-height:1.6;">炉火温暖，鲁特琴声悠扬。老水手与酒馆女侍正低声交流着七海奇观、暴利行情与传奇秘宝。</p>
         <div id="tavernOut" style="margin:8px 0 10px; padding:10px; background:#1c140e; border:1px solid #6b4b2b; border-radius:4px; font-size:12.5px; color:#f9e4b5; line-height:1.55;">
-          “船长，要不要请大家喝一杯朗姆酒，或者和老水手来一局惊心动魄的骰子豪赌？”
+          “船长，要不要请大家喝一杯朗姆酒、摆一桌水手庆功宴，或者来一局骰子豪赌？”
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
-          <button class="wood-btn gold" id="btnTreat">🍻 请水手喝酒 (40 金 · 奇观线索)</button>
-          <button class="wood-btn sea" id="btnHostessWine">🍷 请女侍品酒 (60 金 · 全球暴利港+补给)</button>
-          <button class="wood-btn" id="btnTradeTip">📈 本地航线 (25 金)</button>
+          <button class="wood-btn gold" id="btnFeast" style="width:100%; white-space:normal; line-height:1.3;" ${state.gold < 90 ? 'disabled' : ''}>🍖 水手庆功宴 (90金 · 补给+35 · 航速+10% · 炮+18%)</button>
+          <button class="wood-btn gold" id="btnTreat">🍻 请水手喝酒 (40金 · 奇观)</button>
+          <button class="wood-btn sea" id="btnHostessWine">🍷 请女侍品酒 (60金 · 商情+补给)</button>
+          <button class="wood-btn" id="btnTradeTip">📈 本地航线 (25金)</button>
           <button class="wood-btn" id="btnCrewChat">💬 伙伴闲聊</button>
         </div>
       </div>
@@ -5726,6 +6014,53 @@
         </div>
       </div>
     `;
+    const btnBM = body.querySelector('#btnBuyBlackMarket');
+    if (btnBM) btnBM.onclick = () => {
+      if (bmBought || state.gold < bmDeal.cost) return;
+      state.gold -= bmDeal.cost;
+      state.blackMarketBoughtDay[bmKey] = true;
+      MusicEngine.sfxVictory();
+      if (bmDeal.id === 'bm_letter') {
+        if (state.nations && state.nations[natKey]) state.nations[natKey].rep = Math.min(100, (state.nations[natKey].rep || 0) + 15);
+        state.fame += 45;
+        addLog(`🕶️ 黑市购得【皇家外交推荐信】：${natKey}友好 +15，航海声望 +45！`, 'gold');
+      } else if (bmDeal.id === 'bm_elixir') {
+        state.hp = Math.min(getShipSpec().maxHp, state.hp + 40);
+        state.supply = Math.min(state.maxSupply, state.supply + 30);
+        state.moraleBoost = true;
+        addLog('🕶️ 黑市购得【秘制炼金修船膏】：船体 +40、补给 +30，全舰士气高昂！', 'gold');
+      } else if (bmDeal.id === 'bm_crate') {
+        const free = Math.max(0, getShipSpec().cargo - getCargoCount());
+        const qty = Math.min(4, free);
+        if (qty > 0) {
+          if (!state.cargo[specGid]) state.cargo[specGid] = { qty: 0, avgCost: 0 };
+          const prev = state.cargo[specGid];
+          prev.avgCost = (prev.avgCost * prev.qty + Math.round(bmDeal.cost / qty) * qty) / (prev.qty + qty);
+          prev.qty += qty;
+          addLog(`🕶️ 黑市抢购秘货箱成功！获得 ${GOODS[specGid].icon}${GOODS[specGid].name} ×${qty}！`, 'gold');
+        } else {
+          state.gold += 240;
+          addLog('🕶️ 货舱已满，黑市秘货箱当场转手净赚 +70 金！', 'gold');
+        }
+      } else if (bmDeal.id === 'bm_map') {
+        const site = grantTreasureMap();
+        addLog(`🕶️ 五折抢购古藏宝图！海图已标出【${site.name}】(${site.sea})红叉！`, 'gold');
+      }
+      showGloryToast(`🕶️ 黑市交易成功：${bmDeal.icon} ${bmDeal.name}！`);
+      renderTavernTab(body); updateSidePanel(); saveGame();
+    };
+    const btnFeast = body.querySelector('#btnFeast');
+    if (btnFeast) btnFeast.onclick = () => {
+      if (state.gold < 90) return;
+      state.gold -= 90;
+      state.supply = Math.min(state.maxSupply, state.supply + 35);
+      state.moraleBoost = true;
+      MusicEngine.sfxVictory();
+      body.querySelector('#tavernOut').innerHTML = '🍖 <b>全舰队水手庆功宴圆满举行！</b> 补给恢复 +35，水手齐声高歌，激活【士气高昂】（航速 +10% · 下场海战火炮威力 +18%）！';
+      addLog('🍖 举办水手庆功宴：补给 +35，激活【士气高昂】航速+10% / 火炮+18%！', 'gold');
+      showGloryToast('🔥 全舰士气高昂！航速 +10% · 海战火炮 +18%');
+      updateSidePanel(); saveGame();
+    };
     const btnBuyTM = body.querySelector('#btnBuyTreasureMap');
     if (btnBuyTM) btnBuyTM.onclick = () => {
       if (state.gold < 180) return;
@@ -5739,7 +6074,7 @@
     if (btnSailTM) btnSailTM.onclick = () => {
       if (!state.treasureMap) return;
       const site = state.treasureMap;
-      closePort();
+      closeTownView();
       planSeaRouteToGeo(site.lon, site.lat, `🗺️ ${site.name}`);
     };
     const btnAE = body.querySelector('#btnAcceptEscort');
@@ -5775,10 +6110,10 @@
     const btnNavC = body.querySelector('#btnNavContract');
     if (btnNavC) btnNavC.onclick = () => {
       const dp = PORTS.find(p => p.id === state.contract.destPortId);
-      if (dp) { closePort(); selectedPort = dp; planSeaRouteToPort(dp); }
+      if (dp) { closeTownView(); selectedPort = dp; planSeaRouteToPort(dp); }
     };
     const btnHuntC = body.querySelector('#btnHuntContract');
-    if (btnHuntC) btnHuntC.onclick = () => { closePort(); openBattleHuntModal(); };
+    if (btnHuntC) btnHuntC.onclick = () => { closeTownView(); openBattleHuntModal(); };
     const btnClaim = body.querySelector('#btnClaimContract');
     if (btnClaim) btnClaim.onclick = () => {
       const ct = state.contract;
@@ -6502,21 +6837,24 @@
         b.textContent = c.label;
         b.onclick = (e) => {
           e.stopPropagation();
+          let choiceTag = '';
           if (c.gold) {
             state.gold += c.gold;
             MusicEngine.sfxCoin();
             addLog(`✨ 剧情抉择奖励：金币 +${c.gold.toLocaleString()}！`, 'gold');
+            choiceTag += `【💰 +${c.gold.toLocaleString()}金】`;
           }
           if (c.fame) {
             state.fame += c.fame;
             if (!c.gold) MusicEngine.sfxDiscovery();
             addLog(`✨ 剧情抉择奖励：名声 +${c.fame}！`, 'teal');
+            choiceTag += `【🌟 +${c.fame}名声】`;
           }
           if (c.gold || c.fame) updateSidePanel();
           // 插入回复台词后继续
           dlgState.lines = [
             ...dlgState.lines.slice(0, dlgState.idx + 1),
-            { who: item.who, text: c.reply },
+            { who: item.who, text: (choiceTag ? choiceTag + ' ' : '') + c.reply },
             ...dlgState.lines.slice(dlgState.idx + 1)
           ];
           showDialogueLine(dlgState.idx + 1);
@@ -6628,13 +6966,50 @@
     }
   }
 
-  const BOND_LINES = {
-    alfonso:  '“只要星盘还亮着，无论风暴多大，我都绝不会放开掌舵的双手！”',
-    claudia:  '“船长送的这份心意……我偷偷藏进星象仪暗格里啦！今晚为你多测两条顺风洋流～”',
-    barbossa: '“哈哈哈！懂老子心意！喝完这杯，下一场海战老子替你把敌船甲板炸开花！”',
-    lin:      '“船长待清婉如此厚爱，清婉定将江南商道绝学倾囊相授，助君富甲七海。”',
-    vasco:    '“好酒！有了这份情谊，任何沉船宝藏都逃不过我达·伽马的罗盘！”',
-    aisha:    '“谢谢船长的珍稀草药与礼遇，我已配好新一批炼金修船膏，海战定保诸位无虞。”'
+  // v19.0 6 位伙伴 × 5 阶递进羁绊心语（共 30 段独立深情小剧情）
+  const BOND_STORIES = {
+    alfonso: [
+      '“谢谢这份航海手礼！父亲留下的星盘仿佛也因你的信任亮了几分。”',
+      '“深夜守舵时总觉得孤单，但只要知道你在甲板另一头，狂风骤雨也变得温柔起来。”',
+      '“其实我也曾害怕辜负所有人的期待……可每次回望身后这支舰队，我就重新充满了勇气。”',
+      '“无论前方是幽灵海域还是黄金国度，我的舵轮永远为你留着最稳的一条航线！”',
+      '“【满羁绊·蔚蓝之誓】从里斯本到世界尽头，你是我毕生最信赖的航海挚友。此生碧海蓝天，生死相托！”'
+    ],
+    claudia: [
+      '“哇！这份小礼物太合我心意啦！今晚我给你多算两条顺风洋流当作回礼～”',
+      '“我把咱们走过的每一座港口都画进了星空手账里，你看，连夕阳的浪花都有记录呢！”',
+      '“从前威尼斯的贵族只把我当花瓶，只有你真正相信我的星象图能穿越七海……”',
+      '“今晚银河好亮啊。船长，等咱们找齐所有奇观，能不能一起在爱琴海看一场完整的日出？”',
+      '“【满羁绊·星海之约】这枚星盘我刻上了咱俩的名字！无论星辰斗转，我都会永远站在你身旁测风引航！”'
+    ],
+    barbossa: [
+      '“哈哈哈！懂老子心意！这桶陈年朗姆够劲儿，下一战老子替你轰穿敌舰甲板！”',
+      '“嘿，别看老子平时吊儿郎当，当年亲兄弟沉在加勒比时，我发誓绝不让身边人再掉队。”',
+      '“跟着你闯七海比单干痛快一百倍！有酒有肉有硬仗，这才是真汉子的大航海！”',
+      '“谁敢动咱们的商船一根桅杆，老子就把他的炮台连根拔起扔进海底喂鲨鱼！”',
+      '“【满羁绊·黑帆铁誓】干了这碗血酒！从今往后，七海之上谁想动你，得先问过老子手里的弯刀和重炮！”'
+    ],
+    lin: [
+      '“船长送来如此雅致的礼物，清婉心领了。江南丝茶商道的窍门，今日便细细说与你听。”',
+      '“离家万里难免思乡，可每次甲板上飘起你泡的清茶香，我便觉得四海皆是故乡。”',
+      '“世人只道商贾逐利，却不知每一艘满载瓷器与香料的帆船，连接的都是万家灯火与人心。”',
+      '“这把象牙算盘伴我半生，如今我将商帮密印交给你一半——从此荣辱与共，富甲七海。”',
+      '“【满羁绊·山海同舟】青花易碎，誓言长存。愿与君共掌万里海疆，把大明与世界的星河织成锦绣！”'
+    ],
+    vasco: [
+      '“好酒！船长果然识货，有这份情谊，任何深海沉船都逃不过我达·伽马的罗盘！”',
+      '“绕过好望角那年，我以为自己再也见不到阳光。如今随你再闯印度洋，热血又沸腾了！”',
+      '“我把我压箱底的暗礁海图全抄了一份给你——记住，真正的秘宝永远藏在最险的浪尖后。”',
+      '“全舰队听令！有这位船长掌舵，就算是亚特兰蒂斯黄金舰队，咱们也能打他个落花流水！”',
+      '“【满羁绊·开拓者之魂】我达·伽马一生只服气过两样东西：无尽的大洋，和眼前这位创造奇迹的船长！”'
+    ],
+    aisha: [
+      '“谢谢船长寻来的珍稀草药，我已配好新一批炼金修船膏，足够咱们横跨半个大洋。”',
+      '“在亚历山大灯塔下长大的人，最懂得光亮对夜航者的意义——你就是这支舰队的灯塔。”',
+      '“我把阿拉伯古代医典和星辰航海术结合起来，今后不管受多重的炮伤，我都能救回大家！”',
+      '“别总是独自扛着风暴呀，船长。累的时候就来医务室喝杯薄荷甜茶，我一直都在。”',
+      '“【满羁绊·星月守护】愿星辰与仁慈常伴你的白帆。只要我还能呼吸，就绝不让你的舰队沉没！”'
+    ]
   };
 
   function openCrewModal() {
@@ -6693,7 +7068,7 @@
     }).join('');
 
     document.getElementById('crewBody').innerHTML = `
-      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:6px;">⛵ 核心主角团与羁绊养成 (每升1级羁绊全队+2炮/+1.2%速/+0.8%商利)</div>
+      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:6px;">⛵ 核心主角团与羁绊养成 (每升1级羁绊全队+2炮/+1.2%速/+0.8%商利 · 5阶独立剧情)</div>
       <div class="crew-grid" style="margin-bottom:14px;">${crewHtml}</div>
       <div style="font-size:13px; font-weight:700; color:#95e8ec; margin-bottom:6px;">🌟 七海特邀传奇航海士（达标声望即可招募入队！）</div>
       <div class="crew-grid" style="margin-bottom:14px;">${extraHtml}</div>
@@ -6708,16 +7083,18 @@
         if ((state.crewBonds[cid] || 0) >= 100) return;
         state.gold -= 120;
         state.crewBonds[cid] = Math.min(100, (state.crewBonds[cid] || 0) + 20);
-        const lv = Math.floor(state.crewBonds[cid] / 20);
+        const lv = Math.min(5, Math.floor(state.crewBonds[cid] / 20));
         const whoObj = CHARACTERS[cid] || EXTRA_OFFICERS[cid];
+        const stories = BOND_STORIES[cid] || [];
+        const bondLine = stories[Math.max(0, lv - 1)] || '“谢谢船长这份珍贵的礼物，我会一直陪在你身旁！”';
         MusicEngine.sfxDiscovery();
         addLog(`💖 赠送珍礼给【${whoObj.name}】！羁绊升至 Lv.${lv}，全舰战力与商利永久提升！`, 'gold');
         updateSidePanel(); saveGame();
         openCrewModal();
         document.getElementById('gloryToast')?.classList.remove('show');
         playDialogueSequence({
-          chapterTitle: `💖 羁绊 Lv.${lv} · ${whoObj.name.split('·')[0]}`,
-          lines: [{ who: cid, text: BOND_LINES[cid] || '“谢谢船长这份珍贵的礼物，我会一直陪在你身旁！”' }]
+          chapterTitle: `💖 羁绊 Lv.${lv}/5 · ${whoObj.name.split('·')[0]}`,
+          lines: [{ who: cid, text: bondLine }]
         });
       };
     });
@@ -6840,7 +7217,7 @@
       const rPct = Math.min(100, Math.floor(battle.rage || 0));
       const ult = HERO_ULTIMATES[state.protagonist || 'alfonso'] || HERO_ULTIMATES.alfonso;
       ultBtn.disabled = lock || rPct < 100;
-      ultBtn.textContent = rPct >= 100 ? `🌟 ${ult.name.slice(2, 6)}!` : `⚡ 怒气 ${rPct}%`;
+      ultBtn.textContent = rPct >= 100 ? `🌟 ${ult.shortName || '奥义全开'}!` : `⚡ 怒气 ${rPct}%`;
       ultBtn.style.boxShadow = rPct >= 100 && !battle.over ? '0 0 14px rgba(255, 218, 92, 0.9)' : '';
     }
     document.getElementById('btBtnFlee').disabled = false; // 随时允许紧急撤离，永不卡死
@@ -7108,6 +7485,7 @@
 
     if (type === 'ult') {
       battle.rage = 0;
+      battle.ultFlash = 1.0;
       const ult = HERO_ULTIMATES[state.protagonist || 'alfonso'] || HERO_ULTIMATES.alfonso;
       if (state.protagonist === 'lin') battle.usedLinUlt = true;
       const dmg = Math.round((20 + battle.playerGuns * 1.05) * ult.dmgMult);
@@ -7291,6 +7669,27 @@
         eGlow.addColorStop(1, 'rgba(255, 90, 40, 0)');
         g.fillStyle = eGlow; g.beginPath(); g.arc(eBaseX, eBaseY, 54, 0, 6.28); g.fill();
       }
+    }
+
+    // Boss 专属暗红压迫霸气光环 + 蓄力警告脉冲圈！
+    if (battle.enemy.isBoss && battle.enemy.hp > 0) {
+      const bPulse = 0.75 + Math.sin(nowSec * (battle.enemy.charging ? 11 : 4)) * 0.25;
+      const bRad = battle.enemy.charging ? 64 : 46;
+      const bG = g.createRadialGradient(eBaseX, eBaseY, 6, eBaseX, eBaseY, bRad);
+      bG.addColorStop(0, battle.enemy.charging ? `rgba(255, 58, 42, ${(0.55 * bPulse).toFixed(2)})` : `rgba(220, 62, 85, ${(0.30 * bPulse).toFixed(2)})`);
+      bG.addColorStop(1, 'rgba(180, 20, 30, 0)');
+      g.fillStyle = bG; g.beginPath(); g.arc(eBaseX, eBaseY, bRad, 0, 6.28); g.fill();
+    }
+    // 绝世奥义全屏光束冲击波闪光特效！
+    if (battle.ultFlash > 0) {
+      battle.ultFlash = Math.max(0, battle.ultFlash - dt * 1.4);
+      g.save();
+      g.fillStyle = `rgba(255, 232, 138, ${(battle.ultFlash * 0.48).toFixed(2)})`;
+      g.fillRect(0, 0, W, H);
+      g.strokeStyle = `rgba(255, 246, 198, ${(battle.ultFlash * 0.92).toFixed(2)})`;
+      g.lineWidth = 4 + battle.ultFlash * 8;
+      g.beginPath(); g.moveTo(pBaseX + 10, pBaseY - 10); g.lineTo(eBaseX, eBaseY - 12); g.stroke();
+      g.restore();
     }
 
     g.save();
@@ -7539,12 +7938,51 @@
     const contractRow = ct ? `<div style="margin-top:8px; padding:7px 9px; background:#1c130c; border:1px solid #8c6432; border-radius:5px; font-size:11.5px; color:#f4e3be;">📜 <b>公会任务</b>：${ctTxt} · 赏 <b style="color:#8ff5be;">+${ct.gold}金 / +${ct.fame}声望</b></div>` : '';
     const tmRow = state.treasureMap ? `<div style="margin-top:6px; padding:7px 9px; background:#2b1621; border:1px solid #c77092; border-radius:5px; font-size:11.5px; color:#ffd6e5;">🗺️ <b>藏宝图线索</b>：【${state.treasureMap.name}】(${state.treasureMap.sea}) — ${state.treasureMap.hint}</div>` : '';
 
+    const tp = getTalentPoints();
+    const talentsHtml = CAPTAIN_TALENTS.map(t => {
+      const got = (state.talents || []).includes(t.id);
+      const canLearn = !got && tp.avail >= t.cost;
+      return `
+        <div class="talent-card ${got ? 'unlocked' : ''}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <b style="color:${got ? '#ffe896' : '#e6d5b3'};">${t.icon} ${t.name}</b>
+              <span class="pill ${got ? 'cheap' : ''}" style="font-size:10px;">${got ? '✓ 已习得' : `${t.branch}·${t.cost}点`}</span>
+            </div>
+            <div style="font-size:11px; color:${got ? '#95f2c6' : '#cbb48a'}; margin-top:3px;">${t.desc}</div>
+          </div>
+          ${got ? '' : `<button class="wood-btn ${canLearn ? 'gold' : ''}" data-learn-talent="${t.id}" style="width:100%; padding:4px 6px; font-size:11px; min-height:28px;" ${canLearn ? '' : 'disabled'}>${canLearn ? `⚡ 习得天赋 (-${t.cost}点)` : `需 ${t.cost} 天赋点`}</button>`}
+        </div>
+      `;
+    }).join('');
+
+    const claimedAch = state.claimedAch || [];
+    const achHtml = ACHIEVEMENTS.map(a => {
+      const done = a.check(state);
+      const claimed = claimedAch.includes(a.id);
+      const canClaim = done && !claimed;
+      return `
+        <div class="ach-card ${claimed ? 'done' : (canClaim ? 'claimable' : '')}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <b style="color:${done ? '#ffe896' : '#a89678'};">${a.icon} ${a.name}</b>
+              <span class="pill ${claimed ? 'cheap' : (canClaim ? 'high' : '')}" style="font-size:10px;">${claimed ? '✓ 已领' : (canClaim ? '可领赏!' : '进行中')}</span>
+            </div>
+            <div style="font-size:10.5px; color:#cbb48a; margin-top:2px;">${a.desc}</div>
+            <div style="font-size:10.5px; color:#95f2c6; margin-top:2px;">赏 💰+${a.gold} · 🌟+${a.fame}</div>
+          </div>
+          ${canClaim ? `<button class="wood-btn gold" data-claim-ach="${a.id}" style="width:100%; padding:4px 6px; font-size:11px; min-height:28px;">🎁 领取勋章奖励</button>` : ''}
+        </div>
+      `;
+    }).join('');
+    const readyAchCount = ACHIEVEMENTS.filter(a => a.check(state) && !claimedAch.includes(a.id)).length;
+
     document.getElementById('journalBody').innerHTML = `
       <div style="margin-bottom:12px; background:linear-gradient(135deg,#352416,#1d130b); padding:12px; border:1px solid #d8b268; border-radius:6px;">
         <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
           <div>
             <div style="font-size:15px; font-weight:800; color:#ffe7ad; display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px;"><span>${rank.name}</span><span style="color:#d6c096; font-size:13px;">${spec.name}</span><span class="pill cheap" style="font-size:11px;">🌟 ${Math.floor(state.fame)}</span></div>
-            <div style="font-size:11.5px; color:#d1ba93; margin-top:4px;">${fh.icon}${fh.name} · 霸主 ${(state.defeatedBosses||[]).length}/5 · 遗物 ${(state.relics||[]).length}/8 · 沉船 ${(state.foundTreasures||[]).length}/${TREASURE_SITES.length}</div>
+            <div style="font-size:11.5px; color:#d1ba93; margin-top:4px;">${fh.icon}${fh.name} · 霸主 ${(state.defeatedBosses||[]).length}/6 · 遗物 ${(state.relics||[]).length}/${Object.keys(LEGENDARY_RELICS).length} · 沉船 ${(state.foundTreasures||[]).length}/${TREASURE_SITES.length}</div>
           </div>
           <button class="wood-btn crimson" id="btnResetGame" style="padding:5px 10px; font-size:11.5px;">重开航程</button>
         </div>
@@ -7568,6 +8006,20 @@
         ${tmRow}
       </div>
       <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:4px;">
+          <span style="font-size:13px; font-weight:800; color:#ffe082;">⚡ 船长天赋树 (${(state.talents||[]).length}/${CAPTAIN_TALENTS.length} · 每100声望+1点)</span>
+          <span class="pill ${tp.avail > 0 ? 'cheap' : ''}">✨ 可用天赋点: ${tp.avail}</span>
+        </div>
+        <div class="talent-grid">${talentsHtml}</div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:4px;">
+          <span style="font-size:13px; font-weight:800; color:#95e8ec;">🏅 七海航海成就勋章 (${claimedAch.length}/${ACHIEVEMENTS.length})</span>
+          ${readyAchCount > 0 ? `<span class="pill cheap">🎁 ${readyAchCount} 枚可领赏!</span>` : ''}
+        </div>
+        <div class="ach-grid">${achHtml}</div>
+      </div>
+      <div style="margin-bottom:14px;">
         <div style="font-size:13px; font-weight:700; color:#f0cd86; margin-bottom:6px;">📦 当前货舱 (${getCargoCount()}/${spec.cargo})</div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">${cargoHtml}</div>
       </div>
@@ -7580,6 +8032,41 @@
         <div class="disc-grid">${discHtml}</div>
       </div>
     `;
+    document.querySelectorAll('[data-learn-talent]').forEach(btn => {
+      btn.onclick = () => {
+        const tid = btn.dataset.learnTalent;
+        const t = CAPTAIN_TALENTS.find(x => x.id === tid);
+        if (!t) return;
+        if (!state.talents) state.talents = [];
+        if (state.talents.includes(tid)) return;
+        const curTp = getTalentPoints();
+        if (curTp.avail < t.cost) return;
+        state.talents.push(tid);
+        if (t.hp) state.hp = Math.min(getShipSpec().maxHp, state.hp + t.hp);
+        MusicEngine.sfxVictory();
+        addLog(`⚡ 习得船长天赋【${t.icon}${t.name}】！（${t.desc}）`, 'gold');
+        showGloryToast(`⚡ 习得天赋：${t.icon} ${t.name}（${t.desc}）`);
+        updateSidePanel(); saveGame();
+        openJournal();
+      };
+    });
+    document.querySelectorAll('[data-claim-ach]').forEach(btn => {
+      btn.onclick = () => {
+        const aid = btn.dataset.claimAch;
+        const a = ACHIEVEMENTS.find(x => x.id === aid);
+        if (!a || !a.check(state)) return;
+        if (!state.claimedAch) state.claimedAch = [];
+        if (state.claimedAch.includes(aid)) return;
+        state.claimedAch.push(aid);
+        state.gold += a.gold;
+        state.fame += a.fame;
+        MusicEngine.sfxVictory();
+        addLog(`🏅 领取成就勋章【${a.icon}${a.name}】！获赏 💰+${a.gold}金 · 🌟+${a.fame}声望！`, 'gold');
+        showGloryToast(`🏅 达成成就【${a.name}】！+${a.gold}金 · +${a.fame}声望`);
+        updateSidePanel(); saveGame();
+        openJournal();
+      };
+    });
     document.getElementById('btnResetGame').onclick = () => {
       localStorage.removeItem(SAVE_KEY);
       state = createInitialState(); state.started = true;
@@ -7899,7 +8386,7 @@
   }
 
   function enterGame(useSaved, heroId = 'alfonso') {
-    state = (useSaved && saved) ? saved : createInitialState(heroId);
+    state = normalizeState((useSaved && saved) ? saved : createInitialState(heroId));
     const startPortObj = PORTS.find(p => p.id === (CHARACTERS[state.protagonist]?.startPort || 'lisbon')) || PORTS[0];
     selectedPort = startPortObj;
     // 兼容旧存档：补齐新增的全球港口与新特产行情，以及校准坐标
@@ -7916,12 +8403,6 @@
         }
       });
     });
-    if (!state.crew) state.crew = [state.protagonist || 'alfonso'];
-    if (!state.nations) state.nations = { '葡萄牙':{rep:20},'西班牙':{rep:10},'威尼斯':{rep:15},'奥斯曼':{rep:0},'大明':{rep:15},'英格兰':{rep:10} };
-    if (!state.portInvest) state.portInvest = {};
-    if (!Array.isArray(state.fleet) || state.fleet.length === 0) state.fleet = [state.shipId || 0];
-    if (!state.openedChests) state.openedChests = {};
-    if (!state.ship.trail) state.ship.trail = [];
     syncPirateFlagBtn();
     state.started = true;
     document.getElementById('titleScreen').style.display = 'none';
