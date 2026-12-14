@@ -804,6 +804,172 @@
     object-fit: cover;
     flex-shrink: 0;
   }
+  /* v25.0 舰船八大舱位官职委任 & 传奇伙伴招募样式 */
+  .crew-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #1d140d;
+    border-bottom: 1px solid #6b4d2a;
+  }
+  .crew-tabs button {
+    flex: 1;
+    min-width: 0;
+    font-size: 11.5px;
+    padding: 6px 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ship-blueprint-wrap {
+    position: relative;
+    background: radial-gradient(ellipse at 50% 25%, #1c3a57 0%, #102438 58%, #0b1826 100%);
+    border: 1.5px solid #d8b268;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: inset 0 0 28px rgba(0,0,0,0.5);
+  }
+  .ship-blueprint-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .station-deck-title {
+    position: relative;
+    z-index: 2;
+    font-size: 11px;
+    font-weight: 800;
+    color: #9ae8f5;
+    letter-spacing: 0.4px;
+    margin: 2px 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .station-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 720px) {
+    .station-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  }
+  .station-slot {
+    background: rgba(24, 17, 11, 0.88);
+    border: 1.5px solid #75542f;
+    border-radius: 6px;
+    padding: 7px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .station-slot:hover { border-color: #f3ce82; transform: translateY(-1px); }
+  .station-slot.occupied { border-color: #7ad7de; background: rgba(20, 32, 42, 0.90); }
+  .station-slot.matched {
+    border-color: #ffd86e;
+    background: linear-gradient(155deg, rgba(64, 43, 18, 0.94), rgba(28, 20, 11, 0.94));
+    box-shadow: 0 0 10px rgba(255, 212, 92, 0.28);
+  }
+  .station-slot.selected {
+    border-color: #92ffbe !important;
+    box-shadow: 0 0 0 2px rgba(146, 255, 190, 0.45);
+  }
+  .station-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #ffe8ad;
+  }
+  .station-occupant {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+  }
+  .station-mini-av {
+    width: 34px;
+    height: 34px;
+    border-radius: 5px;
+    border: 1.5px solid #d9b26a;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #140e09;
+  }
+  .station-buff-txt {
+    font-size: 10px;
+    line-height: 1.3;
+    color: #95f2c6;
+  }
+  .station-picker {
+    background: linear-gradient(180deg, #2d2015, #1e150e);
+    border: 1.5px solid #92ffbe;
+    border-radius: 7px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+  }
+  .station-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .picker-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #241910;
+    border: 1.5px solid #7d5932;
+    border-radius: 5px;
+    padding: 5px 7px;
+    color: #fff2d6;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+  }
+  .picker-btn.best { border-color: #ffd86e; background: linear-gradient(135deg, #3c2914, #26190d); }
+  .picker-btn:hover { filter: brightness(1.15); }
+  .station-summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    background: #17100a;
+    border: 1px solid #634627;
+    border-radius: 6px;
+    padding: 7px 9px;
+    margin-bottom: 10px;
+    font-size: 11px;
+  }
+  .station-chip {
+    background: #281d13;
+    border: 1px solid #8c6839;
+    border-radius: 12px;
+    padding: 2px 8px;
+    color: #ffe8a8;
+    font-weight: 700;
+  }
+  .crew-member.ready-recruit {
+    opacity: 1 !important;
+    filter: none !important;
+    border-color: #ffd86e !important;
+    background: linear-gradient(135deg, #3d2a14, #24180c) !important;
+    box-shadow: 0 0 12px rgba(255, 212, 92, 0.3);
+  }
   .quest-card {
     background: linear-gradient(180deg, rgba(96, 63, 28, 0.72) 0%, rgba(56, 36, 17, 0.82) 100%);
     border: 1.5px solid #e4bc72;
@@ -2014,7 +2180,7 @@
     color: #fff6d6;
     box-shadow: 0 0 8px rgba(255, 210, 102, 0.35);
   }
-  #navJournal { position: relative; overflow: visible; }
+  #navCrew, #navJournal { position: relative; overflow: visible; }
   .nav-badge-dot {
     position: absolute;
     top: -4px;
@@ -2102,7 +2268,7 @@
       <button class="wood-btn nav-desk-only" id="navMarket">⚖️ 交易所</button>
       <button class="wood-btn nav-desk-only" id="navShip">🔨 造船厂</button>
       <button class="wood-btn crimson" id="navBattle">⚔️<span class="nav-txt"> 海战</span><span class="nav-m">海战</span></button>
-      <button class="wood-btn" id="navCrew">👥<span class="nav-txt"> 伙伴剧情</span><span class="nav-m">伙伴</span></button>
+      <button class="wood-btn" id="navCrew">👥<span class="nav-txt"> 船舱伙伴</span><span class="nav-m">船舱</span></button>
       <button class="wood-btn" id="navJournal">📜<span class="nav-txt"> 航海录</span><span class="nav-m">图鉴</span></button>
     </div>
     <div class="nav-right">
@@ -2539,14 +2705,19 @@
   </div>
 </div>
 
-<!-- ==================== 7. 伙伴与主线剧情弹窗 ==================== -->
+<!-- ==================== 7. 旗舰船舱官职委任、传奇伙伴招募与主线剧情弹窗 ==================== -->
 <div id="crewModal" class="modal-backdrop">
   <div id="crewCard">
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1.5px solid #8a6337; background:#322216;">
-      <h2 style="font-size:17px; color:#ffe9b0;">👥 船队伙伴与主线剧情《星盘与蔚蓝之约》</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:11px 15px; border-bottom:1.5px solid #8a6337; background:#322216; gap:8px;">
+      <h2 style="font-size:16px; color:#ffe9b0;">⛵ 舰船舱位官职与传奇伙伴</h2>
       <button class="wood-btn" id="btnCloseCrew">关闭</button>
     </div>
-    <div style="padding:14px; overflow-y:auto; flex:1;" id="crewBody"></div>
+    <div class="crew-tabs" id="crewTabs">
+      <button class="wood-btn gold" data-crewtab="stations">⛵ 船舱委任 (8舱)</button>
+      <button class="wood-btn" data-crewtab="recruit">🌟 传奇招募与羁绊</button>
+      <button class="wood-btn" data-crewtab="story">📖 主线与影院</button>
+    </div>
+    <div style="padding:12px 14px; overflow-y:auto; flex:1;" id="crewBody"></div>
   </div>
 </div>
 
@@ -3130,18 +3301,196 @@
     ]}
   };
 
+  // v25.0 舰船八大舱位官职委任体系（上甲板/桅杆 4舱 + 下层船舱 4舱；契合船员驻守触发 1.5× 完美加成！）
+  const SHIP_STATIONS = [
+    {
+      id: 'crow_nest', deck: 'upper', icon: '🔭', name: '桅顶瞭望台', title: '首席瞭望手',
+      shortBuff: '视野+18% · 瞭望CD-3s · 秘境赏+18%',
+      desc: '高悬主桅顶端，俯瞰万里波涛：扩大迷雾探索视野、缩短瞭望声呐冷却并提高秘境与打捞赏金。',
+      fx: { sightBonus: 0.18, lookoutCdRed: 3.0, loot: 0.18 }
+    },
+    {
+      id: 'foredeck', deck: 'upper', icon: '🏴‍☠️', name: '船首冲锋甲板', title: '甲板突击队长',
+      shortBuff: '接舷+22% · 战利品+18% · 炮击+4%',
+      desc: '扼守船首撞角与钩索阵位：大幅增强白刃接舷斩杀威力，并在海战获胜时掠夺更多战利品。',
+      fx: { board: 0.22, loot: 0.18, gunsPct: 0.04 }
+    },
+    {
+      id: 'helm_room', deck: 'upper', icon: '🧭', name: '船尾航海室', title: '首席航海士',
+      shortBuff: '航速+10% · 闪避+6% · 视野+10%',
+      desc: '执掌黄金罗盘与操舵轮：顺风提速显著增强、提升海战规避率，并辅助航路破雾。',
+      fx: { speed: 0.10, evade: 0.06, sightBonus: 0.10 }
+    },
+    {
+      id: 'captain_study', deck: 'upper', icon: '🕊️', name: '船长参谋室', title: '首席外交官',
+      shortBuff: '声望+15% · 投资-10% · 日俸+45金',
+      desc: '起草国书与海图条约：加快声望爵位晋升、降低港口投资开销，并每日获颁王室外交津贴。',
+      fx: { fameMult: 0.15, investDisc: 0.10, dailyStipend: 45 }
+    },
+    {
+      id: 'gun_deck', deck: 'lower', icon: '⚔️', name: '中层炮击甲板', title: '首席炮术长',
+      shortBuff: '火力+12% · 暴击+8%',
+      desc: '统领全舷青铜火炮阵列：显著提升齐射火力与暴击率，压制敌方舰队。',
+      fx: { gunsPct: 0.12, crit: 0.08 }
+    },
+    {
+      id: 'purser_room', deck: 'lower', icon: '⚖️', name: '主舱会计室', title: '首席会计师',
+      shortBuff: '卖价+8% · 进货-4% · 货舱+14',
+      desc: '统筹货舱清单与跨国商帐：扩大货舱容积，压低采购成本并抬升跨洋贸易售价。',
+      fx: { trade: 0.08, buyDisc: 0.04, cargo: 14 }
+    },
+    {
+      id: 'carpenter_bay', deck: 'lower', icon: '🪵', name: '底舱船工室', title: '首席造船大匠',
+      shortBuff: '耐久+14% · 减伤+6% · 航行自修',
+      desc: '加固龙骨与隔水舱：大幅拔高舰队最大耐久与海战减伤，航行途中持续自动抢修受损船板。',
+      fx: { hpPct: 0.14, dmgRed: 0.06, autoRepair: 1.4 }
+    },
+    {
+      id: 'galley_med', deck: 'lower', icon: '🍲', name: '厨房与医务室', title: '船医兼主厨',
+      shortBuff: '省补给-18% · 日士气+5 · 战地回血',
+      desc: '烹制航海热餐并调配草药：大幅减少远洋补给损耗，每日稳步提升船员士气与战地自愈力。',
+      fx: { supplySave: 0.18, dailyMorale: 5, battleHeal: 0.03 }
+    }
+  ];
+
+  // v25.0 10 位可完成专属任务免费登船的传奇 NPC 伙伴（各怀绝技与专属擅长船舱！）
   const EXTRA_OFFICERS = {
+    nikos: {
+      id:'nikos', name:'老海狼·尼科斯', role:'爱琴海传奇捕鲸手 · 瞭望大师', art:'npc_athens_fisher',
+      bestStation: 'crow_nest', favGood: 'wine',
+      questTitle: '🎣 捕鱼达人的认可',
+      questDesc: '在海上使用【🎣 捕鱼】成功垂钓 2 次',
+      questHint: '出海后点击右下角【🎣 捕鱼】完成 2 次收网即可免费邀其登船！',
+      questProgress: (s) => ({ cur: Math.min(2, s.fishCaught || 0), max: 2, done: (s.fishCaught || 0) >= 2 }),
+      bonus: '鹰眼海狼：迷雾视野 +16%，捕鱼与漂流箱收益 +35%',
+      bio: '纵横爱琴海四十载的独眼老渔夫，站在桅顶能凭浪花颜色一眼看穿十里外的暗礁与鱼群。',
+      joinLine: '“哈哈！小伙子拉网的手法比我当年还利索！把主桅顶上的瞭望台留给我，七海秘境绝逃不过我的眼睛！”'
+    },
+    anne: {
+      id:'anne', name:'风暴神枪手·安妮', role:'加勒比传奇炮手 · 女神枪手', art:'npc_carib_hunter',
+      bestStation: 'gun_deck', favGood: 'rum',
+      questTitle: '⚔️ 硝烟中的洗礼',
+      questDesc: '在海上赢得 1 场海战胜利',
+      questHint: '点击右下角【⚔️ 海战】击溃任意 1 支海盗舰队即可免费邀其登船！',
+      questProgress: (s) => ({ cur: Math.min(1, s.battlesWon || 0), max: 1, done: (s.battlesWon || 0) >= 1 }),
+      bonus: '精准火控：全舰暴击率 +12%，火炮齐射威力 +8%',
+      bio: '加勒比海域令海盗闻风丧胆的传奇火枪与火炮专家，能在狂风巨浪中一炮轰断敌舰主桅。',
+      joinLine: '“刚才那轮侧舷齐射真痛快！让我接管炮击甲板吧，我保证让下一批挡路的海盗见识什么叫风暴火力！”'
+    },
+    liuruyan: {
+      id:'liuruyan', name:'姑苏账房·柳如烟', role:'江南丝绸奇才 · 贸易掌柜', art:'npc_ming_lady',
+      bestStation: 'purser_room', favGood: 'silk',
+      questTitle: '💰 初露锋芒的商道',
+      questDesc: '通过港口贸易累计盈利达到 400 金',
+      questHint: '低买特产运往需求港卖出，累计净赚 400 金即可免费邀其登船！',
+      questProgress: (s) => ({ cur: Math.min(400, Math.max(0, Math.round(s.totalProfit || 0))), max: 400, done: (s.totalProfit || 0) >= 400 }),
+      bonus: '算无遗策：全港卖货利润 +10%，货舱载重 +12',
+      bio: '出身苏州织造世家的女账房，拨动象牙算盘便能算出万里之外的丝茶行情与汇兑差价。',
+      joinLine: '“船长目光如炬，这一笔笔跨海商利令如烟佩服！请把会计室交给我，定助舰队富甲七海！”'
+    },
+    shen: {
+      id:'shen', name:'鲁班传人·沈匠师', role:'大明福船首席大匠 · 船体工师', art:'npc_ming_wright',
+      bestStation: 'carpenter_bay', favGood: 'porcelain',
+      questTitle: '🪵 匠心筑舰的试炼',
+      questDesc: '在船厂完成任意 1 次【船体精工底装】强化（或扩编至 2 艘船）',
+      questHint: '进港打开【船厂】升级铜皮/铁木/丝帆任意 1 级，即可免费邀其登船！',
+      questProgress: (s) => {
+        const up = s.shipUpgrades || {};
+        const lvSum = (up.copper || 0) + (up.oak || 0) + (up.silk || 0);
+        const done = lvSum >= 1 || (Array.isArray(s.fleet) && s.fleet.length >= 2);
+        return { cur: done ? 1 : 0, max: 1, done };
+      },
+      bonus: '水密隔舱：全舰耐久 +35，航行中持续自动修复受损船体',
+      bio: '曾参与泉州官营宝船厂造船的大匠传人，一手水密隔舱与榫卯修船绝活冠绝东西方。',
+      joinLine: '“见船长如此爱惜龙骨与船底精工，老夫技痒难耐！底舱船工室交给我，哪怕惊涛骇浪也稳如泰山！”'
+    },
     vasco: {
       id:'vasco', name:'达·伽马首席领航官', role:'传奇探险家 · 寻宝顾问', art:'npc_athens_scholar',
-      hireCost: 950, reqFame: 150, favGood: 'spice',
-      bonus: '星海领航：全舰航速 +10%，寻宝打捞收益 +30%',
-      bio: '曾率领船队绕过好望角开辟东方新航路的探险大师，对深海沉船与洋流了如指掌。'
+      bestStation: 'helm_room', favGood: 'spice',
+      questTitle: '🧭 未知海图的破雾者',
+      questDesc: '探索 2 处未知海域秘境（或声望达到 180）',
+      questHint: '驶近 3D 海面上的迷雾黑影/孤岛/沉船完成 2 次探险，即可免费邀其登船！',
+      questProgress: (s) => {
+        const cnt = (s.exploredPois || []).length;
+        const done = cnt >= 2 || (s.fame || 0) >= 180;
+        return { cur: done ? 2 : Math.min(2, cnt), max: 2, done };
+      },
+      bonus: '星海领航：全舰航速 +10%，寻宝与秘境打捞收益 +30%',
+      bio: '曾率领船队绕过好望角开辟东方新航路的探险大师，对深海沉船与季风洋流了如指掌。',
+      joinLine: '“唯有敢于直面未知迷雾的船长，才配得上这片星海！航海室交给我，我带你驶向世界的尽头！”'
+    },
+    roland: {
+      id:'roland', name:'星海琴师·罗兰', role:'威尼斯吟游诗人 · 士气鼓手', art:'npc_bard',
+      bestStation: 'galley_med', favGood: 'glass',
+      questTitle: '🎵 碧海漂流之歌',
+      questDesc: '拾取 1 个漂流宝箱，或世界探索度达到 4.5%',
+      questHint: '在 3D 海面驶近拾取漂流宝箱或探索新海域至 4.5%，即可免费邀其登船！',
+      questProgress: (s) => {
+        const got = (s.flotsamCollected || 0) >= 1 || (s.explorePct || 0) >= 4.5;
+        return { cur: got ? 1 : 0, max: 1, done: got };
+      },
+      bonus: '航海欢歌：每日全舰士气 +6，全渠道声望获取 +12%',
+      bio: '背着鲁特琴浪迹地中海港口的诗人与美食家，一曲高亢的船歌就能让疲惫水手重燃斗志。',
+      joinLine: '“你的航迹简直就是活着的史诗！让我住进厨房与休息舱，每天用美酒、热汤与琴声为弟兄们鼓舞士气！”'
     },
     aisha: {
       id:'aisha', name:'阿依莎炼金药师', role:'亚历山大学者 · 战地军医', art:'npc_venice_lady',
-      hireCost: 1100, reqFame: 240, favGood: 'glass',
-      bonus: '炼金秘药：海战每回合自动修船 +6%，补给消耗 -25%',
-      bio: '出身亚历山大古老学院的天才药师，擅长配制抗坏血病秘药与猛火油弹。'
+      bestStation: 'galley_med', favGood: 'glass',
+      questTitle: '🧪 远洋行医的契约',
+      questDesc: '发现 4 座全球港口（或远洋航行满 4 天）',
+      questHint: '多航行探索并点亮 4 座不同港口，即可免费邀其登船担任首席船医！',
+      questProgress: (s) => {
+        const dp = (s.discoveredPorts || []).length;
+        const done = dp >= 4 || (s.day || 1) >= 4;
+        return { cur: done ? 4 : Math.min(4, dp), max: 4, done };
+      },
+      bonus: '炼金秘药：海战每回合自动修船 +6%，全舰补给消耗 -22%',
+      bio: '出身亚历山大古老学院的天才药师，擅长配制抗坏血病秘药、止血圣膏与猛火油弹。',
+      joinLine: '“航路越远，船员的健康越珍贵。医务室交给我来打理，有我的炼金药剂，大家定能平安跨越七海！”'
+    },
+    hassan: {
+      id:'hassan', name:'香料王子·哈桑', role:'阿拉伯海外交家 · 投资巨擘', art:'npc_arab_merchant',
+      bestStation: 'captain_study', favGood: 'spice',
+      questTitle: '🏛️ 港口盟主的器量',
+      questDesc: '将任意 1 座港口投资升级至 Lv.2',
+      questHint: '在任意港口【总督府】完成 1 次港口繁荣度投资，即可免费邀其登船！',
+      questProgress: (s) => {
+        const maxLv = Math.max(1, ...Object.values(s.portInvest || {}));
+        return { cur: maxLv >= 2 ? 1 : 0, max: 1, done: maxLv >= 2 };
+      },
+      bonus: '王室斡旋：港口投资费用 -12%，跨海贸易利润额外 +8%',
+      bio: '往来伊斯坦布尔、亚历山大与卡利卡特的优雅商贾贵族，精通六国语言与宫廷外交礼仪。',
+      joinLine: '“懂得投资港口、缔结商盟的船长才具备王者格局！参谋室交给我，各国总督府都会为你敞开大门！”'
+    },
+    zhengyi: {
+      id:'zhengyi', name:'水师都督·郑毅', role:'大明宝船旧部 · 舰队铁卫', art:'npc_ming_guard',
+      bestStation: 'gun_deck', favGood: 'tea',
+      questTitle: '⛵ 铁血舰队的旗帜',
+      questDesc: '舰队扩编至 2 艘战船（或声望达到 300）',
+      questHint: '在船厂购置第 2 艘船组成编队，或声望达到 300 即可免费邀其登船！',
+      questProgress: (s) => {
+        const fl = Array.isArray(s.fleet) ? s.fleet.length : 1;
+        const done = fl >= 2 || (s.fame || 0) >= 300;
+        return { cur: done ? 2 : fl, max: 2, done };
+      },
+      bonus: '宝船火器：全舰火炮 +12 门，海战承受伤害 -10%',
+      bio: '世代承袭大明水师战阵兵法的铁血虎将，熟稔神机火炮阵列与跨洋护航战术。',
+      joinLine: '“千帆成阵，颇有当年宝船下西洋之气象！郑某愿入驻炮击甲板，为船长荡平七海狂澜！”'
+    },
+    jack: {
+      id:'jack', name:'黑潮双刀客·杰克', role:'加勒比斩首王 · 接舷专家', art:'npc_carib_pirate',
+      bestStation: 'foredeck', favGood: 'rum',
+      questTitle: '🏴‍☠️ 七海无畏之名',
+      questDesc: '累计赢得 3 场海战胜利（或挂起骷髅黑旗出航）',
+      questHint: '击溃 3 支敌舰队，或在海上切换【🏴‍☠️ 黑旗】模式即可免费邀其登船！',
+      questProgress: (s) => {
+        const w = s.battlesWon || 0;
+        const done = w >= 3 || !!s.pirateFlag;
+        return { cur: done ? 3 : Math.min(3, w), max: 3, done };
+      },
+      bonus: '狂刃登船：接舷白刃战伤害 +30%，海战缴获战利品 +25%',
+      bio: '曾独自持双弯刀夺下皇家运金舰的传奇浪客，最爱在巨浪中荡绳跃上敌舰甲板！',
+      joinLine: '“嘿嘿，够胆色！船首冲锋甲板归我了，下次撞见满载黄金的巨舰，看我第一个甩出钩索！”'
     }
   };
 
@@ -3160,22 +3509,26 @@
   const CHARACTERS = {
     alfonso: {
       id: 'alfonso', name: '阿方索·德·瓦尔加斯', role: '葡萄牙青年船长 · 主角',
-      art: 'char_alfonso', bonus: '旗舰指挥：开启蔚蓝航程的逐梦之人',
+      art: 'char_alfonso', bestStation: 'captain_study',
+      bonus: '旗舰指挥：开启蔚蓝航程的逐梦之人（擅长：船长参谋室）',
       bio: '怀揣父亲遗留的半枚古黄铜星盘，从里斯本启航，立志解开七海失落航路之谜。'
     },
     claudia: {
       id: 'claudia', name: '克劳迪娅·迪·美第奇', role: '威尼斯星象学者 · 大副',
-      art: 'char_claudia', bonus: '星象导航：全船航速 +15%，自动解析航路风向',
+      art: 'char_claudia', bestStation: 'helm_room',
+      bonus: '星象导航：全船航速 +15%，自动解析航路风向（擅长：航海室）',
       bio: '出身威尼斯名门的才女航海士，精通天文历法与拉丁古籍，能凭星光辨认海流。'
     },
     barbossa: {
       id: 'barbossa', name: '巴博萨老船长', role: '地中海传奇炮手 · 护航官',
-      art: 'char_barbossa', bonus: '铁血炮术：旗舰火炮 +15 门，海战胜率大幅提升',
+      art: 'char_barbossa', bestStation: 'gun_deck',
+      bonus: '铁血炮术：旗舰火炮 +15 门，海战胜率大幅提升（擅长：炮击甲板）',
       bio: '纵横地中海三十载的豪爽老海员，红头巾下藏着无数关于海盗与沉船宝藏的传奇。'
     },
     lin: {
       id: 'lin', name: '林清婉', role: '大明江南丝绸海商 · 首席会计长',
-      art: 'char_lin', bonus: '陶朱商道：全港口买入价 -8%，卖出价 +10%',
+      art: 'char_lin', bestStation: 'purser_room',
+      bonus: '陶朱商道：全港口买入价 -8%，卖出价 +10%（擅长：会计室）',
       bio: '乘福船西来的江南女海商，温婉敏锐，深谙丝绸、香料与琉璃的跨海商道。',
       startPort: 'quanzhou', startGold: 2200,
       introLine: '刺桐港千帆竞发！我林清婉将以大明青花瓷与丝茶为舟，打通连接东亚与欧洲的黄金商道！'
@@ -4126,6 +4479,7 @@
       boom: { portId: 'venice', goodId: 'porcelain' },
       crew: [protagonistId],
       crewBonds: {},
+      shipStations: hero.bestStation ? { [hero.bestStation]: hero.id } : {},
       relics: [],
       defeatedBosses: [],
       refits: { cannons: 0, sails: 0, armor: 0, hold: 0 },
@@ -4242,7 +4596,8 @@
     if (!state) return 68;
     const dn = getDayNightProfile(state.timeOfDay);
     const crew = state.crew || [];
-    const crewMult = 1 + (crew.includes('claudia') ? 0.14 : 0) + (crew.includes('vasco') ? 0.16 : 0);
+    const gb = (typeof getGameplayBonuses === 'function') ? getGameplayBonuses() : { sightBonus: 0 };
+    const crewMult = 1 + (crew.includes('claudia') ? 0.14 : 0) + (crew.includes('vasco') ? 0.16 : 0) + (gb.sightBonus || 0);
     const fleetAdd = Math.min(20, (getFleet().length - 1) * 3.5);
     const nightMult = dn.nightAlpha > 0.55 ? 0.86 : 1.0;
     return Math.round((68 + fleetAdd) * crewMult * nightMult);
@@ -4453,9 +4808,11 @@
       return;
     }
     const pulseR = Math.round(getSightRadius() * 1.95);
-    lookoutPulse = { active: true, x: state.ship.x, y: state.ship.y, r: 8, maxR: pulseR, cd: 12 };
+    const gbL = (typeof getGameplayBonuses === 'function') ? getGameplayBonuses() : { lookoutCdRed: 0 };
+    const effCd = Math.max(5, Math.round(12 - (gbL.lookoutCdRed || 0)));
+    lookoutPulse = { active: true, x: state.ship.x, y: state.ship.y, r: 8, maxR: pulseR, cd: effCd };
     const lbNow = document.getElementById('btnSailLookout');
-    if (lbNow) { lbNow.innerHTML = '🔭<span>12s</span>'; lbNow.disabled = true; }
+    if (lbNow) { lbNow.innerHTML = `🔭<span>${effCd}s</span>`; lbNow.disabled = true; }
     const newly = revealFogAt(state.ship.x, state.ship.y, pulseR, false);
     MusicEngine.sfxDiscovery(); haptic(22);
     // 扫描周围 220px 内最近的未探索秘境或未知港口方位提示
@@ -4755,6 +5112,38 @@
       '“要是船体有划痕别担心，靠岸或海战中我随时能抢修。”',
       '“浪花溅到甲板上了，但满天星河映在海面上真温柔呀。”',
       '“水手们士气高昂的时候，连逆风航行都格外有劲儿！”'
+    ],
+    nikos:    [
+      '“哈哈！站在桅顶看得清清楚楚，前方碧浪底下藏着大金枪鱼群！”',
+      '“只要把瞭望台交给我老尼科斯，方圆百里的沉船和孤岛都藏不住！”'
+    ],
+    anne:     [
+      '“火药烘干、炮膛擦亮，随时准备给海盗一轮风暴齐射！”',
+      '“占住上风位再开炮，这才是海上神枪手的浪漫！”'
+    ],
+    liuruyan: [
+      '“我刚盘过账本，这批特产运去盛典港口能翻倍变现呢～”',
+      '“会计室的算盘响起来，全舰队的金币就在滚雪球啦！”'
+    ],
+    shen:     [
+      '“船底水密隔舱刚检修完毕，木楔严丝合缝，尽管满帆破浪吧！”',
+      '“咱大明榫卯船工手艺，航行路上顺手就能把擦伤的船板修好！”'
+    ],
+    roland:   [
+      '“来听一曲《七海星光谣》吧！顺风加上琴声，弟兄们士气爆棚！”',
+      '“厨房飘来烤鱼与香料浓汤的香气，这才是大航海最美妙的时刻！”'
+    ],
+    hassan:   [
+      '“各国总督府我都熟得很，靠岸后投资港口能省下一大笔金币！”',
+      '“香料与宝石是七海的硬通货，外交与商道向来相辅相成。”'
+    ],
+    zhengyi:  [
+      '“炮击甲板阵列严整！若有霸主舰队拦路，郑某愿为先锋破阵！”',
+      '“多舰成阵如蛟龙出海，记得在顶部随战况切换锋矢或龟甲阵！”'
+    ],
+    jack:     [
+      '“钩索磨得锃亮！等会儿要是撞见肥羊战舰，让我第一个跳帮！”',
+      '“哈哈，船首冲锋甲板海风最烈，正是双刀客大显身手的地方！”'
     ]
   };
 
@@ -4770,6 +5159,88 @@
     { id:'fl8', lon:10.5,  lat:-24.0,kind:'supply', val:30,  cd:0 }
   ];
 
+  function getOfficerById(id) {
+    return CHARACTERS[id] || EXTRA_OFFICERS[id] || null;
+  }
+  function getStationById(sid) {
+    return SHIP_STATIONS.find(s => s.id === sid) || null;
+  }
+  function getOfficerStation(cid) {
+    if (!state || !state.shipStations) return null;
+    for (const [sid, oid] of Object.entries(state.shipStations)) {
+      if (oid === cid) return sid;
+    }
+    return null;
+  }
+  function getReadyRecruitCount() {
+    if (!state) return 0;
+    const crew = state.crew || [];
+    let cnt = 0;
+    for (const off of Object.values(EXTRA_OFFICERS)) {
+      if (crew.includes(off.id)) continue;
+      if (off.questProgress && off.questProgress(state).done) cnt++;
+    }
+    return cnt;
+  }
+  function autoAssignStations() {
+    if (!state) return;
+    if (!state.shipStations || typeof state.shipStations !== 'object') state.shipStations = {};
+    const crew = (state.crew || [state.protagonist || 'alfonso']).filter(id => !!getOfficerById(id));
+    const next = {};
+    const usedCrew = new Set();
+    // 第一轮：优先把每位伙伴分配到其 🌟 最佳契合船舱（触发 1.5× 加成）
+    for (const cid of crew) {
+      const off = getOfficerById(cid);
+      if (off && off.bestStation && !next[off.bestStation]) {
+        next[off.bestStation] = cid;
+        usedCrew.add(cid);
+      }
+    }
+    // 第二轮：将剩余已招募伙伴填补到其余空余舱位
+    for (const cid of crew) {
+      if (usedCrew.has(cid)) continue;
+      const emptySt = SHIP_STATIONS.find(st => !next[st.id]);
+      if (emptySt) {
+        next[emptySt.id] = cid;
+        usedCrew.add(cid);
+      }
+    }
+    state.shipStations = next;
+  }
+  function getStationBonuses() {
+    const sb = {
+      speed: 0, gunsPct: 0, crit: 0, evade: 0, board: 0, trade: 0, buyDisc: 0, cargo: 0,
+      hpPct: 0, dmgRed: 0, loot: 0, fameMult: 0, supplySave: 0, lookoutCdRed: 0,
+      sightBonus: 0, investDisc: 0, autoRepair: 0, dailyMorale: 0, dailyStipend: 0, battleHeal: 0,
+      activeCount: 0, matchCount: 0
+    };
+    if (!state || !state.shipStations) return sb;
+    const crew = state.crew || [];
+    const bonds = state.crewBonds || {};
+    for (const st of SHIP_STATIONS) {
+      const cid = state.shipStations[st.id];
+      if (!cid || !crew.includes(cid)) continue;
+      const off = getOfficerById(cid);
+      if (!off) continue;
+      sb.activeCount++;
+      const matched = off.bestStation === st.id;
+      if (matched) sb.matchCount++;
+      const bondLv = Math.min(5, Math.floor((bonds[cid] || 0) / 20));
+      const mult = (matched ? 1.5 : 1.0) + bondLv * 0.08;
+      for (const [k, v] of Object.entries(st.fx)) {
+        if (typeof sb[k] === 'number') sb[k] += v * mult;
+      }
+    }
+    sb.supplySave = Math.min(0.55, sb.supplySave);
+    sb.investDisc = Math.min(0.35, sb.investDisc);
+    sb.lookoutCdRed = Math.min(6.5, sb.lookoutCdRed);
+    sb.buyDisc = Math.min(0.14, sb.buyDisc);
+    sb.cargo = Math.round(sb.cargo);
+    sb.dailyMorale = Math.round(sb.dailyMorale);
+    sb.dailyStipend = Math.round(sb.dailyStipend);
+    return sb;
+  }
+
   function getTalentPoints() {
     if (!state) return { total: 1, spent: 0, avail: 1 };
     const total = 1 + Math.floor((state.fame || 0) / 100);
@@ -4781,7 +5252,11 @@
   }
 
   function getGameplayBonuses() {
-    const out = { guns: 0, hp: 0, cargo: 0, speed: 0, crit: 0, evade: 0, board: 0, trade: 0, loot: 0, fameMult: 0, dmgRed: 0, gunsPct: 0, hpPct: 0 };
+    const out = {
+      guns: 0, hp: 0, cargo: 0, speed: 0, crit: 0, evade: 0, board: 0, trade: 0, buyDisc: 0,
+      loot: 0, fameMult: 0, dmgRed: 0, gunsPct: 0, hpPct: 0,
+      supplySave: 0, lookoutCdRed: 0, sightBonus: 0, investDisc: 0, autoRepair: 0, dailyMorale: 0, dailyStipend: 0, battleHeal: 0
+    };
     if (!state) return out;
     const fm = FLEET_FORMATIONS[state.formation || 'line'] || FLEET_FORMATIONS.line;
     out.gunsPct += fm.gunsPct || 0;
@@ -4826,8 +5301,32 @@
       if (t.loot) out.loot += t.loot;
       if (t.fameMult) out.fameMult += t.fameMult;
     });
+    // 10位传奇伙伴固有天赋（入队即永久生效！）
     const crew = state.crew || [];
-    if (crew.includes('vasco')) { out.speed += 0.10; out.loot += 0.30; }
+    if (crew.includes('vasco'))    { out.speed += 0.10; out.loot += 0.30; }
+    if (crew.includes('nikos'))    { out.sightBonus += 0.16; out.loot += 0.35; }
+    if (crew.includes('anne'))     { out.crit += 0.12; out.gunsPct += 0.08; }
+    if (crew.includes('liuruyan')) { out.trade += 0.10; out.cargo += 12; }
+    if (crew.includes('shen'))     { out.hp += 35; out.autoRepair += 0.9; }
+    if (crew.includes('roland'))   { out.dailyMorale += 6; out.fameMult += 0.12; }
+    if (crew.includes('aisha'))    { out.supplySave += 0.22; out.battleHeal += 0.06; }
+    if (crew.includes('hassan'))   { out.investDisc += 0.12; out.trade += 0.08; }
+    if (crew.includes('zhengyi'))  { out.guns += 12; out.dmgRed += 0.10; }
+    if (crew.includes('jack'))     { out.board += 0.30; out.loot += 0.25; }
+    // v25.0 舰船八大舱位官职委任实时加成（契合舱位享 1.5× 增幅！）
+    const sb = getStationBonuses();
+    out.speed += sb.speed; out.gunsPct += sb.gunsPct; out.crit += sb.crit; out.evade += sb.evade;
+    out.board += sb.board; out.trade += sb.trade; out.buyDisc += sb.buyDisc; out.cargo += sb.cargo;
+    out.hpPct += sb.hpPct; out.dmgRed += sb.dmgRed; out.loot += sb.loot; out.fameMult += sb.fameMult;
+    out.supplySave = Math.min(0.62, out.supplySave + sb.supplySave);
+    out.lookoutCdRed = Math.min(6.5, out.lookoutCdRed + sb.lookoutCdRed);
+    out.sightBonus += sb.sightBonus;
+    out.investDisc = Math.min(0.42, out.investDisc + sb.investDisc);
+    out.autoRepair += sb.autoRepair;
+    out.dailyMorale += sb.dailyMorale;
+    out.dailyStipend += sb.dailyStipend;
+    out.battleHeal += sb.battleHeal;
+
     if (state.moraleBoost) { out.speed += 0.10; }
     // 伙伴羁绊等级加成（每升1级羁绊带来额外属性成长）
     const bonds = state.crewBonds || {};
@@ -4938,6 +5437,12 @@
     if (typeof s.insurance !== 'boolean') s.insurance = false;
     if (!Array.isArray(s.marqueNations)) s.marqueNations = [];
     if (typeof s.claimedPoiReports !== 'number') s.claimedPoiReports = 0;
+    // v25.0 舰船八大舱位官职委任存档字段（空档时自动把主角委任至最擅长船舱！）
+    if (!s.shipStations || typeof s.shipStations !== 'object') s.shipStations = {};
+    if (Object.keys(s.shipStations).length === 0 && Array.isArray(s.crew) && s.crew.length > 0) {
+      const lead = getOfficerById(s.crew[0]);
+      if (lead && lead.bestStation) s.shipStations[lead.bestStation] = lead.id;
+    }
     return s;
   }
 
@@ -7750,7 +8255,25 @@
     document.getElementById('gsShip').textContent = window.innerWidth <= 820
       ? spec.shortName
       : `${spec.name}${state.ship.speedKnots > 0.2 ? ' · ' + state.ship.speedKnots.toFixed(1) + '节' : ''}`;
-    document.getElementById('gsCrew').textContent = `${(state.crew || ['alfonso']).length}/4`;
+    const totalCrewRoster = Object.keys(CHARACTERS).length + Object.keys(EXTRA_OFFICERS).length;
+    document.getElementById('gsCrew').textContent = `${(state.crew || ['alfonso']).length}/${totalCrewRoster}`;
+    const navCrewBtn = document.getElementById('navCrew');
+    if (navCrewBtn) {
+      const readyRec = getReadyRecruitCount();
+      let cDot = document.getElementById('navCrewBadge');
+      if (!cDot) {
+        cDot = document.createElement('span');
+        cDot.id = 'navCrewBadge';
+        cDot.className = 'nav-badge-dot';
+        navCrewBtn.appendChild(cDot);
+      }
+      if (readyRec > 0) {
+        cDot.style.display = 'inline-block';
+        if (cDot.textContent !== String(readyRec)) cDot.textContent = String(readyRec);
+      } else {
+        cDot.style.display = 'none';
+      }
+    }
     document.getElementById('gsDate').textContent = `${yShow}年${mShow}月${dShow}日`;
     const timeBtn = document.getElementById('gsTimeBtn');
     if (timeBtn) {
@@ -7889,8 +8412,10 @@
     const medProof = (state.proofs && state.proofs.includes('med')) ? 0.08 : 0;
     const venicePerk = (natKey === '威尼斯' && natRep >= 40) ? 0.04 : 0;
     const mingPerk = (natKey === '大明' && natRep >= 40 && (gid === 'porcelain' || gid === 'tea')) ? 0.05 : 0;
-    const gbTrade = (typeof getGameplayBonuses === 'function') ? (getGameplayBonuses().trade || 0) : 0;
-    const buySpread  = Math.max(0.78, (hasLin ? 1.01 : 1.04) + effTaxDelta - invBonus - rank.tradeDisc - venicePerk - mingPerk);
+    const gbAll = (typeof getGameplayBonuses === 'function') ? getGameplayBonuses() : { trade: 0, buyDisc: 0 };
+    const gbTrade = gbAll.trade || 0;
+    const gbBuyDisc = gbAll.buyDisc || 0;
+    const buySpread  = Math.max(0.75, (hasLin ? 1.01 : 1.04) + effTaxDelta - invBonus - rank.tradeDisc - venicePerk - mingPerk - gbBuyDisc);
     const sellSpread = Math.max(0.72, (hasLin ? 0.99 : 0.95) - Math.max(0, effTaxDelta) * 0.65 + invBonus + fhTrade * 0.5 + medProof * 0.5 + gbTrade + (effTaxDelta < 0 ? Math.abs(effTaxDelta) * 0.45 : 0));
     const buyPrice  = Math.max(12, Math.round(mid * buySpread));
     const sellPrice = Math.max(10, Math.min(buyPrice - 1, Math.round(mid * sellSpread)));
@@ -8290,16 +8815,24 @@
 
         ${feedbackMsg ? `<div id="govFeedback" style="margin-top:8px; padding:7px 10px; background:rgba(42,102,68,0.32); border:1px solid #65c48c; border-radius:5px; font-size:12px; color:#c8ffe0;">${feedbackMsg}</div>` : '<div id="govFeedback" style="display:none;"></div>'}
 
+        ${(() => {
+          const invDisc = Math.min(0.42, (getGameplayBonuses().investDisc || 0));
+          const c1 = Math.round(200 * (1 - invDisc));
+          const c2 = Math.round(500 * (1 - invDisc));
+          const c3 = Math.round(1200 * (1 - invDisc));
+          const dTag = invDisc > 0 ? ` <span style="color:#8ff5be;">(-${Math.round(invDisc * 100)}%)</span>` : '';
+          return `
         <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:10px;">
-          <button class="wood-btn gold" data-invest="1" data-cost="200" style="padding:8px 6px; font-size:11.5px; line-height:1.35;">
-            🪙 赞助发展 (200金)<br><span style="font-size:10.5px; opacity:0.9;">友好+8 · 声望+25 · 补货+12</span>
+          <button class="wood-btn gold" data-invest="1" data-cost="${c1}" style="padding:8px 6px; font-size:11.5px; line-height:1.35;">
+            🪙 赞助发展 (${c1}金)${dTag}<br><span style="font-size:10.5px; opacity:0.9;">友好+8 · 声望+25 · 补货+12</span>
           </button>
-          <button class="wood-btn gold" data-invest="2" data-cost="500" style="padding:8px 6px; font-size:11.5px; line-height:1.35;" ${invLv >= 5 ? 'disabled' : ''}>
-            💎 兴建商栈 (${invLv >= 5 ? '已满级' : '500金'})<br><span style="font-size:10.5px; opacity:0.9;">${invLv >= 5 ? '繁荣已达 Lv.5' : '繁荣+1 · 友好+16 · 声望+55'}</span>
+          <button class="wood-btn gold" data-invest="2" data-cost="${c2}" style="padding:8px 6px; font-size:11.5px; line-height:1.35;" ${invLv >= 5 ? 'disabled' : ''}>
+            💎 兴建商栈 (${invLv >= 5 ? '已满级' : `${c2}金`})${invLv >= 5 ? '' : dTag}<br><span style="font-size:10.5px; opacity:0.9;">${invLv >= 5 ? '繁荣已达 Lv.5' : '繁荣+1 · 友好+16 · 声望+55'}</span>
           </button>
-          <button class="wood-btn crimson" data-invest="3" data-cost="1200" style="padding:8px 6px; font-size:11.5px; line-height:1.35;" ${invLv >= 5 ? 'disabled' : ''}>
-            👑 总商行特许 (${invLv >= 5 ? '已满级' : '1200金'})<br><span style="font-size:10.5px; opacity:0.9;">${invLv >= 5 ? '繁荣已达 Lv.5' : '繁荣+2 · 友好+30 · 声望+110'}</span>
-          </button>
+          <button class="wood-btn crimson" data-invest="3" data-cost="${c3}" style="padding:8px 6px; font-size:11.5px; line-height:1.35;" ${invLv >= 5 ? 'disabled' : ''}>
+            👑 总商行特许 (${invLv >= 5 ? '已满级' : `${c3}金`})${invLv >= 5 ? '' : dTag}<br><span style="font-size:10.5px; opacity:0.9;">${invLv >= 5 ? '繁荣已达 Lv.5' : '繁荣+2 · 友好+30 · 声望+110'}</span>
+          </button>`;
+        })()}
           <button class="wood-btn sea" id="btnRoyalComm" style="padding:8px 6px; font-size:11.5px; line-height:1.35;" ${!canCommission ? 'disabled' : ''}>
             📜 皇家海贸述职<br><span style="font-size:10.5px; opacity:0.9;">${canCommission ? '每日免费 · 友好+8 · 声望+30' : '今日已述职，明日可领'}</span>
           </button>
@@ -9566,7 +10099,36 @@
       </div>
     `;
 
+    const unrecruited = Object.values(EXTRA_OFFICERS).filter(o => !(state.crew || []).includes(o.id));
+    const readyList = unrecruited.filter(o => o.questProgress && o.questProgress(state).done);
+    const featuredOfficers = [...readyList, ...unrecruited.filter(o => !readyList.includes(o))].slice(0, 2);
+    const crewBoardHtml = featuredOfficers.length ? `
+      <div class="good-card" style="padding:12px; margin-bottom:10px; border-color:${readyList.length ? '#ffd86e' : '#7ad7de'}; background:linear-gradient(135deg,#241c14,#16110c);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px;">
+          <b style="font-size:13.5px; color:#ffe7ad;">🌟 酒馆招募告示 · 传奇船员 (${(state.crew||[]).length}/${Object.keys(CHARACTERS).length + Object.keys(EXTRA_OFFICERS).length})</b>
+          <button class="wood-btn ${readyList.length ? 'gold' : 'sea'}" id="btnTavernOpenRecruit" style="padding:4px 9px; font-size:11px;">${readyList.length ? `✨ ${readyList.length}人可免费登船！` : '⛵ 查看10位伙伴与8大船舱'}</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr; gap:6px;">
+          ${featuredOfficers.map(o => {
+            const qp = o.questProgress(state);
+            const bst = getStationById(o.bestStation);
+            return `
+              <div style="display:flex; align-items:center; gap:8px; background:#19120b; border:1px solid ${qp.done ? '#ffd86e' : '#594025'}; border-radius:5px; padding:7px 8px;">
+                <img class="station-mini-av" src="${ART[o.art]}" alt="${o.name}" />
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:12px; font-weight:700; color:#ffedc0;">${o.name} <span style="font-size:10px; color:#ffe07d;">(擅长:${bst ? bst.icon + bst.name : ''})</span></div>
+                  <div style="font-size:10.5px; color:${qp.done ? '#8ff5be' : '#cbb48a'};">${o.questTitle}：${o.questDesc} (${qp.cur}/${qp.max})</div>
+                </div>
+                <span class="pill ${qp.done ? 'high' : ''}" style="font-size:10px; white-space:nowrap;">${qp.done ? '✨可登船' : '进行中'}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    ` : '';
+
     body.innerHTML = `
+      ${crewBoardHtml}
       ${contractHtml}
       ${blackMarketHtml}
       ${treasureHtml}
@@ -9620,6 +10182,8 @@
         </div>
       </div>
     `;
+    const bTavRec = body.querySelector('#btnTavernOpenRecruit');
+    if (bTavRec) bTavRec.onclick = () => { closePort(); openCrewModal('recruit'); };
     const bPoiR = body.querySelector('#btnPoiRumor');
     if (bPoiR) bPoiR.onclick = () => {
       if (state.gold < 45) return;
@@ -9993,7 +10557,7 @@
       return `
         <div class="fleet-slot ${idx === 0 ? 'flagship' : ''}">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b style="font-size:12.5px; color:#ffe9b0;">${idx === 0 ? '👑 旗舰' : `⛵ ${idx + 1}号舰`}</b>
+            <b style="font-size:12.5px; color:#ffe9b0; white-space:nowrap;">${idx === 0 ? '👑 旗舰' : `⛵ ${idx + 1}号舰`}</b>
             <span style="font-size:11px; color:#cbb692;">载${s.cargo} · 炮${s.guns} · 速${Math.round(s.speed*100)}%</span>
           </div>
           <div style="font-size:12px; color:#fff2d2;">${idx === 0 ? curSpec.name : s.name}</div>
@@ -10881,135 +11445,455 @@
       '“我把阿拉伯古代医典和星辰航海术结合起来，今后不管受多重的炮伤，我都能救回大家！”',
       '“别总是独自扛着风暴呀，船长。累的时候就来医务室喝杯薄荷甜茶，我一直都在。”',
       '“【满羁绊·星月守护】愿星辰与仁慈常伴你的白帆。只要我还能呼吸，就绝不让你的舰队沉没！”'
+    ],
+    nikos: [
+      '“哈哈，谢谢船长的好酒！站在桅顶吹海风，再喝口爱琴海茴香酒，赛过活神仙！”',
+      '“我把半辈子看浪辨礁的诀窍全画进海图里了，有我盯着，迷雾里藏不住秘密！”',
+      '“船长你比我年轻时更有胆色！哪天咱们一起去北海钓条蓝鳍巨鱼王！”',
+      '“【满羁绊·鹰眼海狼】这艘船就是我的家，哪怕驶到天涯海角，我也永远为你守望桅顶！”'
+    ],
+    anne: [
+      '“精良的燧石与火药！船长真懂火枪手的心思，下场海战看我连发暴击！”',
+      '“以前我在拿骚单打独斗，没想到跟着你的舰队并肩作战这么痛快！”',
+      '“我改良了侧舷瞄准镜，哪怕在暴风雨里也能百发百中！”',
+      '“【满羁绊·风暴女皇】只要炮击甲板还有一门炮，我就绝不让敌舰靠近船长半步！”'
+    ],
+    liuruyan: [
+      '“船长送的这份江南玉佩真雅致，如烟定当把舰队账目打理得滴水不漏。”',
+      '“我整理出欧亚七大暴利航线的季节涨跌表，今后每趟货都能赚得盆满钵满！”',
+      '“从姑苏水乡走到万顷碧海，幸好一路有船长同行。”',
+      '“【满羁绊·七海金算】千金易得，知己难求。如烟愿陪船长缔造横跨东西的商业帝国！”'
+    ],
+    shen: [
+      '“好一块上等铁梨木！老夫这就给旗舰龙骨再加三道榫卯暗扣！”',
+      '“船长懂船爱船，老夫把大明宝船的水密隔舱绝学全用在这艘船上了。”',
+      '“只要有木料和钉锤，老夫在惊涛骇浪里也能把船修得完好如初！”',
+      '“【满羁绊·海上鲁班】这艘旗舰是老夫平生最得意的杰作，必将载你名留青史！”'
+    ],
+    roland: [
+      '“哇！新的鲁特琴弦！今晚就在甲板篝火旁为全舰水手唱首新曲吧！”',
+      '“我把船长战胜风暴和海盗的故事写进了史诗，全地中海的酒馆都在传唱！”',
+      '“厨房飘着迷迭香烤鱼的香气，弟兄们的笑声就是大海最美的乐章。”',
+      '“【满羁绊·星海诗魂】只要琴声不断，你的舰队就永远士气如虹、无往不利！”'
+    ],
+    hassan: [
+      '“感谢船长的厚礼，这份礼节足以令巴格达与威尼斯的贵族都肃然起敬。”',
+      '“我已经替舰队打通了六国总督府的商贸通道，投资港口能省下大笔开销！”',
+      '“真正的海王不仅靠火炮，更靠远见与盟友，船长正是天生的七海之主。”',
+      '“【满羁绊·香料盟主】我的商脉与黄金永远向你敞开，共铸七海盛世！”'
+    ],
+    zhengyi: [
+      '“多谢船长赏赐宝刀！炮击甲板的将士们听闻船长仁厚，操练更加刻苦了。”',
+      '“当年随宝船下西洋的阵法如今重现七海，郑某深感荣幸！”',
+      '“有我在炮台坐镇，哪怕遭遇七海霸主舰队，也敢正面硬撼！”',
+      '“【满羁绊·镇海虎将】誓死护卫旗舰荣光，愿随船长扬威万里大洋！”'
+    ],
+    jack: [
+      '“嘿嘿，上等加勒比黑朗姆！船长够爽快，下次跳帮我替你多抢两箱金币！”',
+      '“以前当海盗只图痛快，跟着船长闯荡世界才发现这大海比我想的精彩十倍！”',
+      '“双刀磨利、钩索上油，船首冲锋甲板永远是我最爱的宝座！”',
+      '“【满羁绊·黑潮双刃】谁敢动船长一根汗毛，先问问老子的双弯刀答不答应！”'
     ]
   };
 
-  function openCrewModal() {
+  let crewModalTab = 'stations';
+  let selectedStationId = null;
+
+  function openCrewModal(forceTab = null) {
+    if (typeof forceTab === 'string') crewModalTab = forceTab;
     const crewIds = state.crew || ['alfonso'];
     if (!state.crewBonds) state.crewBonds = {};
+    if (!state.shipStations || typeof state.shipStations !== 'object') state.shipStations = {};
     const step = state.storyStep || 0;
-    const renderMemberCard = (c, isExtra = false) => {
-      const joined = crewIds.includes(c.id);
-      const bondPts = state.crewBonds[c.id] || 0;
-      const bondLv = Math.min(5, Math.floor(bondPts / 20));
-      const canGift = joined && bondLv < 5 && state.gold >= 120;
-      const canHire = isExtra && !joined && state.gold >= c.hireCost && (state.fame || 0) >= c.reqFame;
-      return `
-        <div class="crew-member ${joined ? 'joined' : 'locked'}" style="${isExtra && joined ? 'border-color:#95e8ec;' : ''}">
-          <img class="crew-avatar" src="${ART[c.art]}" alt="${c.name}" />
-          <div style="min-width:0; flex:1;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span style="font-size:14.5px; font-weight:700; color:#ffedc0;">${(joined || isExtra) ? c.name : '？？？ (尚未结识)'}</span>
-              <span class="pill ${joined ? 'cheap' : ''}">${joined ? `❤️ 羁绊 Lv.${bondLv}` : (isExtra ? `需声望 ${c.reqFame}` : '主线招募')}</span>
+    const readyRecruits = getReadyRecruitCount();
+    const totalAll = Object.keys(CHARACTERS).length + Object.keys(EXTRA_OFFICERS).length;
+
+    // 同步顶部 3 大页签高亮与红点提示
+    document.querySelectorAll('#crewTabs [data-crewtab]').forEach(btn => {
+      const t = btn.dataset.crewtab;
+      btn.classList.toggle('gold', t === crewModalTab);
+      if (t === 'stations') {
+        const occ = Object.values(state.shipStations).filter(id => crewIds.includes(id)).length;
+        btn.textContent = `⛵ 船舱 (${occ}/8)`;
+      } else if (t === 'recruit') {
+        btn.textContent = readyRecruits > 0
+          ? `🌟 招募 (${crewIds.length}/${totalAll}) ✨${readyRecruits}`
+          : `🌟 招募 (${crewIds.length}/${totalAll})`;
+      } else {
+        btn.textContent = '📖 主线影院';
+      }
+      btn.onclick = () => { selectedStationId = null; openCrewModal(t); };
+    });
+
+    const bodyEl = document.getElementById('crewBody');
+
+    if (crewModalTab === 'stations') {
+      const sb = getStationBonuses();
+      const spec = getShipSpec();
+      const chips = [];
+      if (sb.speed > 0) chips.push(`🚀 航速 +${Math.round(sb.speed * 100)}%`);
+      if (sb.gunsPct > 0) chips.push(`⚔️ 火力 +${Math.round(sb.gunsPct * 100)}%`);
+      if (sb.crit > 0) chips.push(`💥 暴击 +${Math.round(sb.crit * 100)}%`);
+      if (sb.board > 0) chips.push(`🏴‍☠️ 接舷 +${Math.round(sb.board * 100)}%`);
+      if (sb.trade > 0) chips.push(`⚖️ 卖价 +${Math.round(sb.trade * 100)}%`);
+      if (sb.buyDisc > 0) chips.push(`🏷️ 进货 -${Math.round(sb.buyDisc * 100)}%`);
+      if (sb.cargo > 0) chips.push(`📦 货舱 +${sb.cargo}`);
+      if (sb.hpPct > 0) chips.push(`🛡️ 耐久 +${Math.round(sb.hpPct * 100)}%`);
+      if (sb.dmgRed > 0) chips.push(`🧱 减伤 +${Math.round(sb.dmgRed * 100)}%`);
+      if (sb.supplySave > 0) chips.push(`💧 省补给 -${Math.round(sb.supplySave * 100)}%`);
+      if (sb.sightBonus > 0) chips.push(`🔭 视野 +${Math.round(sb.sightBonus * 100)}%`);
+      if (sb.lookoutCdRed > 0) chips.push(`📡 瞭望CD -${sb.lookoutCdRed.toFixed(1)}s`);
+      if (sb.loot > 0) chips.push(`💎 秘境/战利 +${Math.round(sb.loot * 100)}%`);
+      if (sb.fameMult > 0) chips.push(`🌟 声望 +${Math.round(sb.fameMult * 100)}%`);
+      if (sb.investDisc > 0) chips.push(`🏛️ 投资 -${Math.round(sb.investDisc * 100)}%`);
+      if (sb.autoRepair > 0) chips.push(`🪵 航行自修`);
+      if (sb.dailyMorale > 0) chips.push(`🔥 日士气 +${sb.dailyMorale}`);
+      if (sb.dailyStipend > 0) chips.push(`💰 日俸 +${sb.dailyStipend}金`);
+
+      const renderStationSlot = (st) => {
+        const cid = state.shipStations[st.id];
+        const off = (cid && crewIds.includes(cid)) ? getOfficerById(cid) : null;
+        const matched = !!(off && off.bestStation === st.id);
+        const isSel = selectedStationId === st.id;
+        return `
+          <div class="station-slot ${off ? (matched ? 'matched' : 'occupied') : ''} ${isSel ? 'selected' : ''}" data-pickstation="${st.id}">
+            <div class="station-head">
+              <span>${st.icon} ${st.name}</span>
+              ${off ? (matched ? '<span class="pill cheap" style="font-size:9px; padding:1px 5px;">🌟1.5×</span>' : '<span class="pill" style="font-size:9px; padding:1px 5px;">1.0×</span>') : '<span style="font-size:9.5px; color:#9c8768;">空置</span>'}
             </div>
-            <div style="font-size:11.5px; color:#d8b882; margin:2px 0 4px 0;">${c.role}</div>
-            <div style="font-size:11.5px; color:#e6d8bc; line-height:1.45;">${(joined || isExtra) ? c.bio : '推进主线剧情，在对应名港邂逅这位传奇伙伴。'}</div>
-            <div style="font-size:11.5px; color:#95f2c6; margin-top:4px; font-weight:600;">✦ ${c.bonus}</div>
-            ${joined ? `
-              <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-                <div style="flex:1; height:6px; background:#140d08; border-radius:3px; overflow:hidden; border:1px solid #593e20;">
-                  <div style="height:100%; width:${Math.min(100, (bondPts / 100) * 100)}%; background:linear-gradient(90deg,#ff7ca8,#ffe07d);"></div>
+            <div class="station-occupant">
+              ${off ? `
+                <img class="station-mini-av" src="${ART[off.art]}" alt="${off.name}" />
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:11.5px; font-weight:700; color:#fff2cc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${off.name.split('·').pop()}</div>
+                  <div style="font-size:9.5px; color:${matched ? '#ffe07d' : '#a8c8d8'};">${st.title}</div>
                 </div>
-                <button class="wood-btn gold" data-gift="${c.id}" style="padding:3px 9px; font-size:11px; min-height:28px; white-space:nowrap;" ${canGift ? '' : 'disabled'}>${bondLv >= 5 ? '💖 满羁绊' : '🎁 赠礼(120金)'}</button>
+              ` : `
+                <div style="width:100%; text-align:center; font-size:11px; color:#8ecae6; border:1px dashed #4a6b82; border-radius:4px; padding:7px 4px;">＋ 点击委任船员</div>
+              `}
+            </div>
+            <div class="station-buff-txt">${st.shortBuff}</div>
+          </div>
+        `;
+      };
+
+      const upperHtml = SHIP_STATIONS.filter(s => s.deck === 'upper').map(renderStationSlot).join('');
+      const lowerHtml = SHIP_STATIONS.filter(s => s.deck === 'lower').map(renderStationSlot).join('');
+
+      let pickerHtml = '';
+      if (selectedStationId) {
+        const st = getStationById(selectedStationId);
+        if (st) {
+          const curCid = state.shipStations[st.id];
+          const sortedCrew = [...crewIds].map(id => getOfficerById(id)).filter(Boolean).sort((a, b) => {
+            const am = a.bestStation === st.id ? 1 : 0;
+            const bm = b.bestStation === st.id ? 1 : 0;
+            return bm - am;
+          });
+          pickerHtml = `
+            <div class="station-picker">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <b style="font-size:13px; color:#92ffbe;">${st.icon} 委任【${st.name} · ${st.title}】</b>
+                  <div style="font-size:11px; color:#d8c49e; margin-top:2px;">${st.desc}（擅长伙伴驻守享 <b style="color:#ffe07d;">1.5× 完美增幅</b>！）</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  ${curCid ? `<button class="wood-btn crimson" id="btnClearStation" style="padding:4px 9px; font-size:11px;">卸任空置</button>` : ''}
+                  <button class="wood-btn" id="btnClosePicker" style="padding:4px 9px; font-size:11px;">收起</button>
+                </div>
               </div>
-            ` : (isExtra ? `
-              <button class="wood-btn gold" data-hire="${c.id}" style="width:100%; margin-top:6px; padding:5px 8px; font-size:11.5px;" ${canHire ? '' : 'disabled'}>
-                ${(state.fame || 0) < c.reqFame ? `🔒 需声望 ${c.reqFame} 才可招募` : `🤝 聘请入队 (${c.hireCost.toLocaleString()}金)`}
-              </button>
-            ` : '')}
-          </div>
-        </div>
-      `;
-    };
+              <div class="station-picker-grid">
+                ${sortedCrew.map(off => {
+                  const isBest = off.bestStation === st.id;
+                  const curStId = getOfficerStation(off.id);
+                  const curSt = curStId ? getStationById(curStId) : null;
+                  const isHere = curStId === st.id;
+                  return `
+                    <button class="picker-btn ${isBest ? 'best' : ''}" data-assign-st="${st.id}" data-assign-cid="${off.id}">
+                      <img class="station-mini-av" src="${ART[off.art]}" alt="${off.name}" />
+                      <div style="min-width:0; flex:1;">
+                        <div style="font-size:11.5px; font-weight:700; color:#fff2cc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${off.name.split('·').pop()}</div>
+                        <div style="font-size:10px; color:${isBest ? '#ffe07d' : '#95e8ec'};">${isBest ? '🌟 完美契合 ×1.5' : '✓ 可胜任 ×1.0'}</div>
+                        <div style="font-size:9.5px; color:#cbb48a;">${isHere ? '✓ 当前在此舱' : (curSt ? `调离:${curSt.name}` : '待命中')}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
 
-    const crewHtml = Object.values(CHARACTERS).map(c => renderMemberCard(c, false)).join('');
-    const extraHtml = Object.values(EXTRA_OFFICERS).map(c => renderMemberCard(c, true)).join('');
-
-    const chapHtml = getActiveStoryChapters().map((ch, idx) => {
-      const done = idx < step;
-      const cur = idx === step;
-      return `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:${done ? '#332417' : (cur ? '#422c19' : '#241911')}; border:1px solid ${done || cur ? '#c9a166' : '#523a22'}; border-radius:4px; font-size:12.5px;">
+      bodyEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
           <div>
-            <span style="color:${done ? '#95f2c6' : (cur ? '#ffe28c' : '#8c7a62')}; font-weight:700;">${done ? '✓ ' : (cur ? '▶ ' : '🔒 ')}${ch.title}</span>
-            <div style="font-size:11.5px; color:#cbb58d; margin-top:2px;">触发港口：${PORTS.find(p=>p.id===ch.triggerPort)?.name || ''}</div>
+            <div style="font-size:14px; font-weight:800; color:#ffe7ad;">⛵ ${spec.flagName} · 八大舱位官职委任</div>
+            <div style="font-size:11px; color:#cbb48a; margin-top:2px;">已驻守 <b style="color:#8ff5be;">${sb.activeCount}/8 舱</b> · 最佳契合 <b style="color:#ffe07d;">${sb.matchCount} 处</b>（点任意船舱即可委任或调岗）</div>
           </div>
-          ${done ? `<button class="wood-btn" data-replay="${idx}" style="padding:4px 10px; font-size:11px;">重温剧情</button>` : ''}
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="wood-btn gold" id="btnAutoStations" style="padding:5px 10px; font-size:11.5px;">✨ 一键最优配员</button>
+            ${readyRecruits > 0 ? `<button class="wood-btn sea" id="btnJumpRecruit" style="padding:5px 10px; font-size:11.5px;">🌟 有 ${readyRecruits} 位新伙伴可登船！</button>` : `<button class="wood-btn" id="btnJumpRecruit" style="padding:5px 10px; font-size:11.5px;">🌟 查看招募任务</button>`}
+          </div>
+        </div>
+        <div class="station-summary-bar">
+          ${chips.length ? chips.map(ch => `<span class="station-chip">${ch}</span>`).join('') : '<span style="color:#b8a07a;">点击下方任意船舱委任伙伴，立即激活强力舰船加成！</span>'}
+        </div>
+        ${pickerHtml}
+        <div class="ship-blueprint-wrap">
+          <div class="ship-blueprint-bg">
+            <svg width="100%" height="100%" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid meet">
+              <path d="M55,175 Q110,235 320,235 Q530,235 595,165 L560,152 L92,152 Z" fill="#9c6a35" stroke="#f2cf88" stroke-width="2.5"/>
+              <path d="M560,152 L630,115 L580,158 Z" fill="#c9934c"/>
+              <line x1="205" y1="152" x2="205" y2="34" stroke="#f2cf88" stroke-width="4"/>
+              <line x1="335" y1="152" x2="335" y2="14" stroke="#f2cf88" stroke-width="5"/>
+              <line x1="465" y1="152" x2="465" y2="46" stroke="#f2cf88" stroke-width="4"/>
+              <path d="M165,58 Q205,42 245,58 Q232,102 245,134 Q205,120 165,134 Q178,96 165,58 Z" fill="#fff4d8"/>
+              <path d="M282,36 Q335,18 388,36 Q372,88 388,136 Q335,118 282,136 Q298,86 282,36 Z" fill="#fff4d8"/>
+              <path d="M428,66 Q465,54 502,66 Q490,104 502,136 Q465,122 428,136 Q440,102 428,66 Z" fill="#fff4d8"/>
+              <path d="M20,236 Q100,224 180,236 T340,236 T500,236 T620,236" fill="none" stroke="#80e8ff" stroke-width="3"/>
+            </svg>
+          </div>
+          <div class="station-deck-title">
+            <span>⛵ 上层甲板与桅楼</span>
+            <span style="color:#ffe07d; font-size:10px;">🌟 契合船员 = 1.5× 加成</span>
+          </div>
+          <div class="station-grid">${upperHtml}</div>
+          <div class="station-deck-title" style="margin-top:6px;">
+            <span>🪵 下层舱室与炮甲板</span>
+            <span style="color:#95f2c6; font-size:10px;">羁绊 Lv.1~5 额外 +8%~40%</span>
+          </div>
+          <div class="station-grid" style="margin-bottom:0;">${lowerHtml}</div>
         </div>
       `;
-    }).join('');
 
-    const cinemaHtml = CINEMA_CATALOG.map(v => `
-      <button class="wood-btn" data-cinema="${v.key}" style="text-align:left; padding:7px 9px; display:flex; align-items:center; gap:7px; min-height:42px;">
-        <span style="font-size:17px;">${v.icon}</span>
-        <span style="min-width:0; flex:1;">
-          <b style="display:block; font-size:11.5px; color:#ffe89e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${v.title}</b>
-          <span style="display:block; font-size:10px; color:#cbb48a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${v.sub}</span>
-        </span>
-        <span style="font-size:11px; color:#95f2c6; white-space:nowrap;">▶ 播放</span>
-      </button>
-    `).join('');
+      bodyEl.querySelectorAll('[data-pickstation]').forEach(el => {
+        el.onclick = () => {
+          const sid = el.dataset.pickstation;
+          selectedStationId = (selectedStationId === sid) ? null : sid;
+          MusicEngine.sfxClick();
+          openCrewModal('stations');
+        };
+      });
+      bodyEl.querySelectorAll('[data-assign-cid]').forEach(btn => {
+        btn.onclick = () => {
+          const sid = btn.dataset.assignSt;
+          const cid = btn.dataset.assignCid;
+          // 若该船员原在其他舱位，先移出原舱位
+          for (const [k, v] of Object.entries(state.shipStations)) {
+            if (v === cid) delete state.shipStations[k];
+          }
+          state.shipStations[sid] = cid;
+          const off = getOfficerById(cid);
+          const st = getStationById(sid);
+          const matched = off && off.bestStation === sid;
+          state.hp = Math.min(getShipSpec().maxHp, state.hp);
+          MusicEngine.sfxDiscovery(); haptic(16);
+          addLog(`⛵ 已委任【${off.name}】驻守【${st.icon}${st.name}】${matched ? '（🌟最佳契合 1.5× 加成生效！）' : '！'}`, 'gold');
+          showGloryToast(`${st.icon} ${off.name.split('·').pop()} 进驻【${st.name}】${matched ? ' 🌟1.5×!' : ''}`);
+          selectedStationId = null;
+          updateSidePanel(); saveGame();
+          openCrewModal('stations');
+        };
+      });
+      const btnClearSt = document.getElementById('btnClearStation');
+      if (btnClearSt) btnClearSt.onclick = () => {
+        if (selectedStationId) delete state.shipStations[selectedStationId];
+        selectedStationId = null;
+        MusicEngine.sfxClick();
+        updateSidePanel(); saveGame();
+        openCrewModal('stations');
+      };
+      const btnClosePk = document.getElementById('btnClosePicker');
+      if (btnClosePk) btnClosePk.onclick = () => { selectedStationId = null; openCrewModal('stations'); };
+      const btnAutoSt = document.getElementById('btnAutoStations');
+      if (btnAutoSt) btnAutoSt.onclick = () => {
+        autoAssignStations();
+        MusicEngine.sfxVictory(); haptic(18);
+        const sbNew = getStationBonuses();
+        showGloryToast(`✨ 最优配员完成！已驻守 ${sbNew.activeCount} 舱（最佳契合 ${sbNew.matchCount} 处）`);
+        updateSidePanel(); saveGame();
+        openCrewModal('stations');
+      };
+      const btnJumpR = document.getElementById('btnJumpRecruit');
+      if (btnJumpR) btnJumpR.onclick = () => openCrewModal('recruit');
 
-    document.getElementById('crewBody').innerHTML = `
-      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:6px;">⛵ 核心主角团与羁绊养成 (每升1级羁绊全队+2炮/+1.2%速/+0.8%商利 · 5阶独立剧情)</div>
-      <div class="crew-grid" style="margin-bottom:14px;">${crewHtml}</div>
-      <div style="font-size:13px; font-weight:700; color:#95e8ec; margin-bottom:6px;">🌟 七海特邀传奇航海士（达标声望即可招募入队！）</div>
-      <div class="crew-grid" style="margin-bottom:14px;">${extraHtml}</div>
-      <div style="font-size:13px; font-weight:700; color:#ffe082; margin-bottom:6px;">🎬 大航海动态影院（8 部 32-bit 像素影视短片 · 点击全屏欣赏）</div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:6px; margin-bottom:14px;">${cinemaHtml}</div>
-      <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">📖 主线章节《星盘与蔚蓝之约》(${Math.min(step, getActiveStoryChapters().length)}/${getActiveStoryChapters().length})</div>
-      <div style="display:flex; flex-direction:column; gap:6px;">${chapHtml}</div>
-    `;
-    document.querySelectorAll('[data-cinema]').forEach(btn => {
-      btn.onclick = () => {
-        const item = CINEMA_CATALOG.find(x => x.key === btn.dataset.cinema);
-        if (item) playCutsceneVideo(item.key, `${item.icon} ${item.title}`, item.sub, 5800, null);
+    } else if (crewModalTab === 'recruit') {
+      const renderMemberCard = (c, isExtra = false) => {
+        const joined = crewIds.includes(c.id);
+        const bondPts = state.crewBonds[c.id] || 0;
+        const bondLv = Math.min(5, Math.floor(bondPts / 20));
+        const canGift = joined && bondLv < 5 && state.gold >= 120;
+        const bestSt = getStationById(c.bestStation);
+        const curStId = joined ? getOfficerStation(c.id) : null;
+        const curSt = curStId ? getStationById(curStId) : null;
+        const qProg = (isExtra && !joined && c.questProgress) ? c.questProgress(state) : null;
+        const isReady = !!(qProg && qProg.done);
+        return `
+          <div class="crew-member ${joined ? 'joined' : (isReady ? 'ready-recruit' : 'locked')}" style="${isExtra && joined ? 'border-color:#95e8ec;' : ''}">
+            <img class="crew-avatar" src="${ART[c.art]}" alt="${c.name}" />
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span style="font-size:14px; font-weight:700; color:#ffedc0;">${(joined || isExtra) ? c.name : '？？？ (主线结识)'}</span>
+                ${joined
+                  ? `<span class="pill cheap" style="font-size:10px;">❤️ 羁绊 Lv.${bondLv}</span>`
+                  : (isReady ? `<span class="pill high" style="font-size:10px;">✨ 任务达成·可登船!</span>` : `<span class="pill" style="font-size:10px;">${isExtra ? '任务招募' : '主线招募'}</span>`)}
+              </div>
+              <div style="font-size:11px; color:#d8b882; margin:2px 0;">${c.role} · <b style="color:#ffe07d;">擅长：${bestSt ? `${bestSt.icon}${bestSt.name}` : '全能'}</b></div>
+              <div style="font-size:11px; color:#e6d8bc; line-height:1.4;">${(joined || isExtra) ? c.bio : '推进主线剧情，在对应名港邂逅这位传奇伙伴。'}</div>
+              <div style="font-size:11px; color:#95f2c6; margin-top:4px; font-weight:600;">✦ ${c.bonus}</div>
+              ${joined ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:5px; flex-wrap:wrap;">
+                  <span style="font-size:10.5px; color:${curSt ? '#8ef5ff' : '#cbb48a'};">${curSt ? `📍 现驻守：${curSt.icon}${curSt.name}${curSt.id === c.bestStation ? ' (🌟1.5×)' : ''}` : '⏳ 暂未分配船舱'}</span>
+                  <button class="wood-btn sea" data-goto-station="${c.bestStation || 'helm_room'}" style="padding:2px 7px; font-size:10px; min-height:24px;">⛵ 调配舱位</button>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:5px;">
+                  <div style="flex:1; height:6px; background:#140d08; border-radius:3px; overflow:hidden; border:1px solid #593e20;">
+                    <div style="height:100%; width:${Math.min(100, (bondPts / 100) * 100)}%; background:linear-gradient(90deg,#ff7ca8,#ffe07d);"></div>
+                  </div>
+                  <button class="wood-btn gold" data-gift="${c.id}" style="padding:3px 9px; font-size:10.5px; min-height:26px; white-space:nowrap;" ${canGift ? '' : 'disabled'}>${bondLv >= 5 ? '💖 满羁绊' : '🎁 赠礼(120金)'}</button>
+                </div>
+              ` : (isExtra && qProg ? `
+                <div style="margin-top:6px; background:#19120b; border:1px solid ${isReady ? '#ffd86e' : '#5e4324'}; border-radius:5px; padding:6px 8px;">
+                  <div style="display:flex; justify-content:space-between; font-size:11px; color:${isReady ? '#ffe284' : '#e6d5b3'}; font-weight:700;">
+                    <span>${c.questTitle}</span>
+                    <span>${qProg.cur} / ${qProg.max}</span>
+                  </div>
+                  <div style="font-size:10.5px; color:#cbb48a; margin:2px 0 4px;">${c.questDesc}</div>
+                  <div style="height:5px; background:#0d0906; border-radius:3px; overflow:hidden; margin-bottom:5px;">
+                    <div style="height:100%; width:${Math.min(100, Math.round((qProg.cur / Math.max(1, qProg.max)) * 100))}%; background:${isReady ? 'linear-gradient(90deg,#ffe07d,#8ff5be)' : 'linear-gradient(90deg,#3bc6d4,#7fe8c8)'};"></div>
+                  </div>
+                  ${isReady
+                    ? `<button class="wood-btn gold" data-recruit="${c.id}" style="width:100%; padding:5px 8px; font-size:11.5px;">🤝 完成任务 · 免费邀其登船！</button>`
+                    : `<div style="font-size:10px; color:#95e8ec;">💡 ${c.questHint}</div>`}
+                </div>
+              ` : '')}
+            </div>
+          </div>
+        `;
       };
-    });
-    document.querySelectorAll('[data-gift]').forEach(btn => {
-      btn.onclick = () => {
-        const cid = btn.dataset.gift;
-        if (state.gold < 120) return;
-        if (!state.crewBonds) state.crewBonds = {};
-        if ((state.crewBonds[cid] || 0) >= 100) return;
-        state.gold -= 120;
-        state.crewBonds[cid] = Math.min(100, (state.crewBonds[cid] || 0) + 20);
-        const lv = Math.min(5, Math.floor(state.crewBonds[cid] / 20));
-        const whoObj = CHARACTERS[cid] || EXTRA_OFFICERS[cid];
-        const stories = BOND_STORIES[cid] || [];
-        const bondLine = stories[Math.max(0, lv - 1)] || '“谢谢船长这份珍贵的礼物，我会一直陪在你身旁！”';
-        MusicEngine.sfxDiscovery();
-        addLog(`💖 赠送珍礼给【${whoObj.name}】！羁绊升至 Lv.${lv}，全舰战力与商利永久提升！`, 'gold');
-        updateSidePanel(); saveGame();
-        openCrewModal();
-        document.getElementById('gloryToast')?.classList.remove('show');
-        playDialogueSequence({
-          chapterTitle: `💖 羁绊 Lv.${lv}/5 · ${whoObj.name.split('·')[0]}`,
-          lines: [{ who: cid, text: bondLine }]
-        });
-      };
-    });
-    document.querySelectorAll('[data-hire]').forEach(btn => {
-      btn.onclick = () => {
-        const oid = btn.dataset.hire;
-        const off = EXTRA_OFFICERS[oid];
-        if (!off || state.gold < off.hireCost || (state.fame || 0) < off.reqFame) return;
-        if (state.crew.includes(oid)) return;
-        state.gold -= off.hireCost;
-        state.crew.push(oid);
-        MusicEngine.sfxVictory();
-        addLog(`🌟 传奇航海士【${off.name}】正式加入舰队！（${off.bonus}）`, 'gold');
-        updateSidePanel(); saveGame();
-        openCrewModal();
-      };
-    });
-    document.querySelectorAll('[data-replay]').forEach(btn => {
-      btn.onclick = () => {
-        const ch = getActiveStoryChapters()[Number(btn.dataset.replay)];
-        document.getElementById('crewModal').classList.remove('open');
-        playDialogueSequence({ chapterTitle: ch.title + '（回顾）', lines: ch.lines, cg: ch.cg });
-      };
-    });
+
+      const extraList = Object.values(EXTRA_OFFICERS).sort((a, b) => {
+        const aj = crewIds.includes(a.id) ? 0 : (a.questProgress(state).done ? 2 : 1);
+        const bj = crewIds.includes(b.id) ? 0 : (b.questProgress(state).done ? 2 : 1);
+        return bj - aj;
+      });
+      const extraHtml = extraList.map(c => renderMemberCard(c, true)).join('');
+      const crewHtml = Object.values(CHARACTERS).map(c => renderMemberCard(c, false)).join('');
+
+      bodyEl.innerHTML = `
+        <div style="font-size:13px; font-weight:800; color:#95e8ec; margin-bottom:6px;">🌟 七海传奇伙伴招募任务（完成对应挑战即可免费邀其登船，并可进驻 8 大船舱！）</div>
+        <div class="crew-grid" style="margin-bottom:14px;">${extraHtml}</div>
+        <div style="font-size:13px; font-weight:800; color:#f2cf88; margin-bottom:6px;">⛵ 核心主角团与羁绊养成（每升1级羁绊全队+2炮/+1.2%速/+0.8%商利）</div>
+        <div class="crew-grid">${crewHtml}</div>
+      `;
+
+      bodyEl.querySelectorAll('[data-goto-station]').forEach(btn => {
+        btn.onclick = () => {
+          selectedStationId = btn.dataset.gotoStation;
+          openCrewModal('stations');
+        };
+      });
+      bodyEl.querySelectorAll('[data-recruit]').forEach(btn => {
+        btn.onclick = () => {
+          const oid = btn.dataset.recruit;
+          const off = EXTRA_OFFICERS[oid];
+          if (!off || !off.questProgress || !off.questProgress(state).done) return;
+          if (state.crew.includes(oid)) return;
+          state.crew.push(oid);
+          state.morale = Math.min(100, (state.morale ?? 85) + 8);
+          // 自动安排至最佳空舱位（或任意空舱位）
+          let placedSt = null;
+          if (off.bestStation && !state.shipStations[off.bestStation]) {
+            state.shipStations[off.bestStation] = oid;
+            placedSt = getStationById(off.bestStation);
+          } else {
+            const emptySt = SHIP_STATIONS.find(st => !state.shipStations[st.id]);
+            if (emptySt) { state.shipStations[emptySt.id] = oid; placedSt = emptySt; }
+          }
+          if (oid === 'shen') state.hp = Math.min(getShipSpec().maxHp, state.hp + 35);
+          MusicEngine.sfxVictory(); haptic(32);
+          addLog(`🤝 完成招募任务！传奇伙伴【${off.name}】登船加入！${placedSt ? `已自动进驻【${placedSt.icon}${placedSt.name}】！` : ''}（${off.bonus}）`, 'gold');
+          showGloryToast(`🤝 【${off.name.split('·').pop()}】登船加入！${placedSt ? `进驻${placedSt.name}` : ''}`);
+          updateSidePanel(); saveGame();
+          openCrewModal('stations');
+          playDialogueSequence({
+            chapterTitle: `🤝 传奇船员登船 · ${off.name}`,
+            lines: [{ who: oid, text: off.joinLine }]
+          });
+        };
+      });
+      bodyEl.querySelectorAll('[data-gift]').forEach(btn => {
+        btn.onclick = () => {
+          const cid = btn.dataset.gift;
+          if (state.gold < 120) return;
+          if (!state.crewBonds) state.crewBonds = {};
+          if ((state.crewBonds[cid] || 0) >= 100) return;
+          state.gold -= 120;
+          state.crewBonds[cid] = Math.min(100, (state.crewBonds[cid] || 0) + 20);
+          const lv = Math.min(5, Math.floor(state.crewBonds[cid] / 20));
+          const whoObj = getOfficerById(cid);
+          const stories = BOND_STORIES[cid] || [];
+          const bondLine = stories[Math.max(0, lv - 1)] || '“谢谢船长这份珍贵的礼物，我会一直陪在你身旁！”';
+          MusicEngine.sfxDiscovery();
+          addLog(`💖 赠送珍礼给【${whoObj.name}】！羁绊升至 Lv.${lv}，全舰战力与船舱效能永久提升！`, 'gold');
+          updateSidePanel(); saveGame();
+          openCrewModal('recruit');
+          document.getElementById('gloryToast')?.classList.remove('show');
+          playDialogueSequence({
+            chapterTitle: `💖 羁绊 Lv.${lv}/5 · ${whoObj.name.split('·')[0]}`,
+            lines: [{ who: cid, text: bondLine }]
+          });
+        };
+      });
+
+    } else {
+      const chapHtml = getActiveStoryChapters().map((ch, idx) => {
+        const done = idx < step;
+        const cur = idx === step;
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:${done ? '#332417' : (cur ? '#422c19' : '#241911')}; border:1px solid ${done || cur ? '#c9a166' : '#523a22'}; border-radius:4px; font-size:12.5px;">
+            <div>
+              <span style="color:${done ? '#95f2c6' : (cur ? '#ffe28c' : '#8c7a62')}; font-weight:700;">${done ? '✓ ' : (cur ? '▶ ' : '🔒 ')}${ch.title}</span>
+              <div style="font-size:11.5px; color:#cbb58d; margin-top:2px;">触发港口：${PORTS.find(p=>p.id===ch.triggerPort)?.name || ''}</div>
+            </div>
+            ${done ? `<button class="wood-btn" data-replay="${idx}" style="padding:4px 10px; font-size:11px;">重温剧情</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const cinemaHtml = CINEMA_CATALOG.map(v => `
+        <button class="wood-btn" data-cinema="${v.key}" style="text-align:left; padding:7px 9px; display:flex; align-items:center; gap:7px; min-height:42px;">
+          <span style="font-size:17px;">${v.icon}</span>
+          <span style="min-width:0; flex:1;">
+            <b style="display:block; font-size:11.5px; color:#ffe89e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${v.title}</b>
+            <span style="display:block; font-size:10px; color:#cbb48a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${v.sub}</span>
+          </span>
+          <span style="font-size:11px; color:#95f2c6; white-space:nowrap;">▶ 播放</span>
+        </button>
+      `).join('');
+
+      bodyEl.innerHTML = `
+        <div style="font-size:13px; font-weight:700; color:#f2cf88; margin-bottom:8px;">📖 主线章节《星盘与蔚蓝之约》(${Math.min(step, getActiveStoryChapters().length)}/${getActiveStoryChapters().length})</div>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">${chapHtml}</div>
+        <div style="font-size:13px; font-weight:700; color:#ffe082; margin-bottom:6px;">🎬 大航海动态影院（8 部 32-bit 像素影视短片 · 点击全屏欣赏）</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:6px;">${cinemaHtml}</div>
+      `;
+      bodyEl.querySelectorAll('[data-cinema]').forEach(btn => {
+        btn.onclick = () => {
+          const item = CINEMA_CATALOG.find(x => x.key === btn.dataset.cinema);
+          if (item) playCutsceneVideo(item.key, `${item.icon} ${item.title}`, item.sub, 5800, null);
+        };
+      });
+      bodyEl.querySelectorAll('[data-replay]').forEach(btn => {
+        btn.onclick = () => {
+          const ch = getActiveStoryChapters()[Number(btn.dataset.replay)];
+          document.getElementById('crewModal').classList.remove('open');
+          playDialogueSequence({ chapterTitle: ch.title + '（回顾）', lines: ch.lines, cg: ch.cg });
+        };
+      });
+    }
+
     document.getElementById('crewModal').classList.add('open');
   }
 
@@ -11461,10 +12345,11 @@
         battle.rage = Math.min(100, (battle.rage || 0) + 25);
         addImpactFX(battle.playerX, 72, isRageHit ? `必杀 -${rawDmg}!` : (battle.evading ? `规避 -${rawDmg}` : (gb.dmgRed > 0 ? `🛡️铁壁 -${rawDmg}` : `-${rawDmg}`)), '#ff9482', isRageHit ? 0.45 : 0.28);
         let aishaTxt = '';
-        if (battle.hasAisha && state.hp > 0) {
-          const autoHeal = Math.max(4, Math.round(spec.maxHp * 0.06));
+        const healPct = (gb.battleHeal || 0) + ((battle.hasAisha && !(gb.battleHeal > 0)) ? 0.06 : 0);
+        if (healPct > 0 && state.hp > 0 && state.hp < spec.maxHp) {
+          const autoHeal = Math.max(4, Math.round(spec.maxHp * Math.min(0.14, healPct)));
           state.hp = Math.min(spec.maxHp, state.hp + autoHeal);
-          aishaTxt = ` · 🧪阿依莎自动修船+${autoHeal}`;
+          aishaTxt = ` · 🧪医务舱抢修+${autoHeal}`;
         }
         document.getElementById('btLog').textContent =
           `${isRageHit ? `💥 【${battle.enemy.name}】释放${battle.enemy.rageName}！` : '敌舰还击！'}我方承受 ${rawDmg} 伤害${battle.evading ? '（规避减伤）' : ''}${gb.dmgRed > 0 ? '（🛡️龟甲减伤）' : ''}${aishaTxt}。`;
@@ -12264,8 +13149,11 @@
   function showSeaBanter(whoId, text) {
     const el = document.getElementById('seaBanterBubble');
     if (!el) return;
-    const ch = CHARACTERS[whoId] || CHARACTERS.alfonso;
-    el.innerHTML = `<b style="color:#ffe28c;">💬 ${ch.name}</b>：${text}`;
+    const ch = getOfficerById(whoId) || CHARACTERS.alfonso;
+    const stId = getOfficerStation(ch.id);
+    const st = stId ? getStationById(stId) : null;
+    const stTag = st ? `<span style="color:#8ef5ff;">[${st.icon}${st.name}]</span> ` : '';
+    el.innerHTML = `${stTag}<b style="color:#ffe28c;">💬 ${ch.name.split('·').pop()}</b>：${text}`;
     el.classList.add('show');
     if (seaBanterHideTimer) clearTimeout(seaBanterHideTimer);
     seaBanterHideTimer = setTimeout(() => el.classList.remove('show'), 5200);
@@ -12418,12 +13306,17 @@
         const stipend = rankInfo.stipend || 0;
         const dispRates = { disp_med: 95, disp_india: 210, disp_ming: 380 };
         const dispProfit = (state.dispatches || []).reduce((s, id) => s + (dispRates[id] || 0), 0);
+        const gbDay = getGameplayBonuses();
+        const stStipend = gbDay.dailyStipend || 0;
+        if ((gbDay.dailyMorale || 0) > 0) {
+          state.morale = Math.min(100, (state.morale ?? 85) + gbDay.dailyMorale);
+        }
         const bankInt = (state.bankGold || 0) > 0 ? Math.max(1, Math.round(state.bankGold * 0.06)) : 0;
         if (bankInt > 0) state.bankGold += bankInt;
-        const totalDaily = div + stipend + dispProfit;
+        const totalDaily = div + stipend + dispProfit + stStipend;
         if (totalDaily > 0 || bankInt > 0) {
           state.gold += totalDaily;
-          addLog(`💰 每日收益到账：现金 +${totalDaily.toLocaleString()} 金（投资+${div} · 俸禄+${stipend}${dispProfit > 0 ? ` · 分舰队+${dispProfit}` : ''}）${bankInt > 0 ? ` · 🏦钱庄复利 +${bankInt} 金` : ''}！`, 'gold');
+          addLog(`💰 每日收益到账：现金 +${totalDaily.toLocaleString()} 金（投资+${div} · 俸禄+${stipend}${stStipend > 0 ? ` · 参谋室+${stStipend}` : ''}${dispProfit > 0 ? ` · 分舰队+${dispProfit}` : ''}）${bankInt > 0 ? ` · 🏦钱庄复利 +${bankInt} 金` : ''}！`, 'gold');
         }
         state.windAngle += (Math.random() - 0.5) * 0.8;
         state.windPower = 0.4 + Math.random() * 0.6;
@@ -12606,8 +13499,13 @@
         state.ship.trail.push({ x: state.ship.x, y: state.ship.y, a: state.ship.angle });
         if (state.ship.trail.length > 52) state.ship.trail.shift();
       }
-      const aishaSupMult = (state.crew && state.crew.includes('aisha')) ? 0.75 : 1.0;
-      state.supply = Math.max(0, state.supply - dt * 0.18 * rigSupMult * Math.sqrt(sailSpeedMult) * aishaSupMult);
+      const gbSail = getGameplayBonuses();
+      const supSaveMult = Math.max(0.35, 1 - (gbSail.supplySave || 0));
+      state.supply = Math.max(0, state.supply - dt * 0.18 * rigSupMult * Math.sqrt(sailSpeedMult) * supSaveMult);
+      if ((gbSail.autoRepair || 0) > 0 && state.hp > 0) {
+        const maxH = getShipSpec().maxHp;
+        if (state.hp < maxH) state.hp = Math.min(maxH, state.hp + dt * gbSail.autoRepair * 0.45);
+      }
 
       // v21.0 海上漂浮补给金箱自动打捞拾取！
       for (const fl of SEA_FLOTSAMS) {
@@ -12903,7 +13801,12 @@
   document.getElementById('navMarket').onclick = () => openPort((nearbyTarget && nearbyTarget.type === 'port') ? nearbyTarget.item : (selectedPort || PORTS[0]), 'market');
   document.getElementById('navShip').onclick = () => openPort((nearbyTarget && nearbyTarget.type === 'port') ? nearbyTarget.item : (selectedPort || PORTS[0]), 'shipyard');
   document.getElementById('navBattle').onclick = () => { closeTownView(); document.getElementById('crewModal').classList.remove('open'); document.getElementById('journalModal').classList.remove('open'); openBattleHuntModal(); };
-  document.getElementById('navCrew').onclick = openCrewModal;
+  document.getElementById('navCrew').onclick = () => openCrewModal(getReadyRecruitCount() > 0 ? 'recruit' : 'stations');
+  const gsCrewEl = document.getElementById('gsCrew');
+  if (gsCrewEl && gsCrewEl.parentElement) {
+    gsCrewEl.parentElement.style.cursor = 'pointer';
+    gsCrewEl.parentElement.onclick = () => { if (state && state.started) openCrewModal('stations'); };
+  }
   document.getElementById('btnCloseCrew').onclick = () => document.getElementById('crewModal').classList.remove('open');
   document.getElementById('navJournal').onclick = openJournal;
   document.getElementById('btnCloseJournal').onclick = () => document.getElementById('journalModal').classList.remove('open');
