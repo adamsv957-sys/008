@@ -1336,7 +1336,57 @@
   #mapFrame.mode-3d #sailCompassStrip { top: 43px; }
   #mapFrame:not(.mode-3d) #sailCompassStrip { top: 48px; }
   #mapFrame.mode-3d .only-2d-ctrl { display: none !important; }
+  #mapFrame:not(.mode-3d) .only-3d-ctrl { display: none !important; }
   #mapFrame.mode-3d #mapBottomToast { bottom: 82px; }
+  #btnSpyglassZoom.active {
+    background: linear-gradient(180deg, #1b9aaa 0%, #0e5866 100%) !important;
+    border-color: #9bfcff !important;
+    box-shadow: 0 0 12px rgba(102, 245, 255, 0.65);
+  }
+  #targetLock3DPill {
+    display: none;
+    position: absolute;
+    top: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 14px;
+    background: rgba(14, 24, 42, 0.86);
+    border: 1px solid #f0c96e;
+    color: #fff2cc;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    white-space: nowrap;
+    max-width: min(290px, calc(100vw - 178px));
+  }
+  #targetLock3DPill.show { display: flex; }
+  #targetLock3DPill .tl-txt { overflow: hidden; text-overflow: ellipsis; }
+  #targetLock3DPill .tl-cancel {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,220,150,0.45);
+    color: #ffe2a8;
+    border-radius: 9px;
+    padding: 0 5px;
+    font-size: 10px;
+    cursor: pointer;
+    line-height: 16px;
+  }
+  #hudMoraleTag { color: #ffcf82; font-weight: 700; }
+  #hudFormBtn {
+    background: rgba(255, 224, 140, 0.14);
+    border: 1px solid rgba(232, 194, 110, 0.45);
+    color: #ffe8a6;
+    border-radius: 9px;
+    padding: 0 5px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 16px;
+  }
   @media (max-width: 820px) {
     #compass3DWrap {
       left: 76px;
@@ -1348,18 +1398,71 @@
       left: 76px;
       right: 102px;
       width: auto;
+      max-width: none;
       justify-content: center;
       transform: none;
       top: 43px;
+      font-size: 10px;
+      gap: 3px;
+      padding: 3px 6px;
+    }
+    #hudFormBtn {
+      font-size: 9.5px;
+      padding: 0 4px;
+      line-height: 15px;
+    }
+    #targetLock3DPill {
+      left: 76px;
+      right: 102px;
+      width: auto;
+      max-width: none;
+      justify-content: space-between;
+      transform: none;
+      top: 73px;
+      font-size: 9.8px;
+      padding: 2px 7px;
+      gap: 4px;
     }
     #mapFrame:not(.mode-3d) #sailCompassStrip {
       top: 10px;
+      font-size: 10px;
+      gap: 3px;
+      padding: 3px 7px;
+      max-width: calc(100vw - 156px);
+    }
+    #helm3DDock {
+      gap: 4px;
+      padding: 4px 6px;
+    }
+    .helm-btn {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 7px;
+      font-size: 11px;
+    }
+    #helm3DWheel {
+      width: 38px;
+      height: 38px;
     }
     #gloryToast {
-      top: 222px;
+      top: 226px;
       max-width: min(334px, calc(100vw - 28px));
       font-size: 11.5px;
       padding: 6px 12px;
+    }
+    #mapFrame:not(.mode-3d) ~ #gloryToast,
+    body.in-2d-mode #gloryToast {
+      left: 86px;
+      right: 12px;
+      transform: none;
+      width: auto;
+      max-width: calc(100vw - 98px);
+      top: 212px;
+      white-space: normal;
+      line-height: 1.35;
+      text-align: center;
+      font-size: 11px;
+      padding: 5px 10px;
     }
   }
   #helm3DDock {
@@ -1411,6 +1514,11 @@
     transition: transform 0.12s linear;
     filter: drop-shadow(0 2px 5px rgba(0,0,0,0.65));
   }
+  @media (max-width: 820px) {
+    #helm3DDock { gap: 4px; padding: 4px 6px; }
+    #helm3DDock .helm-btn { min-width: 34px; height: 36px; padding: 0 7px; font-size: 11px; }
+    #helm3DDock #helm3DWheel { width: 38px; height: 38px; }
+  }
   #sailCompassStrip {
     position: absolute;
     top: 10px;
@@ -1431,7 +1539,7 @@
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
-    max-width: min(210px, calc(100vw - 156px));
+    max-width: min(360px, calc(100vw - 156px));
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -2042,14 +2150,21 @@
       <div id="compass3DWrap">
         <canvas id="compass3DCanvas" width="440" height="60"></canvas>
       </div>
-      <!-- v22.0 实时探索度 + 帆位调节 + 洋流风向罗盘条（轻触切换 满帆/半帆/锚泊） -->
+      <!-- v22.0 & v24.0 实时探索度 + 帆位调节 + 士气 + 阵型速切条 -->
       <div id="sailCompassStrip" title="点击切换帆位：满帆 / 半帆省补给 / 锚泊停船">
         <span class="exp-pct" id="hudExplorePct">🗺️ 0.0%</span>
         <span>·</span>
         <span class="rig-tag" id="hudSailRig">⛵ 满帆</span>
+        <span id="hudMoraleTag" title="船员士气（≥80 航速+12% 暴击+15%）">🔥85</span>
+        <button id="hudFormBtn" title="点击一键切换3D舰队阵型（纵列/锋矢/龟甲）">纵列</button>
         <span class="cur-tag" id="hudCurrentTag"></span>
       </div>
-      <!-- 航行方案 A：右上角圆形羊皮纸小雷达（含3D视野扇区，轻触一键切换 2D海图/3D实景！） -->
+      <!-- v24.0 3D 自动导航目标锁定与预计航时 ETA 条 -->
+      <div id="targetLock3DPill">
+        <span class="tl-txt" id="tlText">🧭 锁定目标 · 0海里</span>
+        <button class="tl-cancel" id="btnCancelLock3D" title="取消自动导航">✕</button>
+      </div>
+      <!-- 航行方案 A：右上角圆形羊皮纸小雷达（含3D视野扇区与航线，轻触一键切换 2D海图/3D实景！） -->
       <div id="sailMiniMapWrap" title="点击切换 2D 世界海图 / 3D 实景航行">
         <canvas id="sailMiniMap" width="160" height="160"></canvas>
         <div id="sailMiniMapTag">展开海图</div>
@@ -2058,11 +2173,11 @@
       <div id="sailCompassWrap">
         <canvas id="sailCompass" width="160" height="160"></canvas>
       </div>
-      <!-- v23.0 3D实景航行实木舵轮操帆台（按住左右舵转弯 + 轻触帆位调节！） -->
+      <!-- v23.0 & v24.0 3D实景航行实木舵轮操帆台（左右舵 + 舵轮 + 帆位 + 1.8x望远镜倍镜！） -->
       <div id="helm3DDock">
         <button class="helm-btn" id="btnHelmLeft" title="按住左转舵 (A / ←)">◄ 左舵</button>
         <div id="helm3DWheel" title="点击切换帆位：满帆 / 半帆 / 锚泊">
-          <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="42" height="42" aria-hidden="true">
             <circle cx="32" cy="32" r="20" fill="none" stroke="#e8bd64" stroke-width="4.5"/>
             <circle cx="32" cy="32" r="7" fill="#c98f32" stroke="#fff0b5" stroke-width="2"/>
             <g stroke="#e8bd64" stroke-width="3.5" stroke-linecap="round">
@@ -2073,7 +2188,8 @@
           </svg>
         </div>
         <button class="helm-btn" id="btnHelmRight" title="按住右转舵 (D / →)">右舵 ►</button>
-        <button class="helm-btn sail-btn" id="btnHelmSail" title="切换帆位">⛵ 满帆</button>
+        <button class="helm-btn sail-btn" id="btnHelmSail" title="切换帆位 (Q/E)">⛵ 满帆</button>
+        <button class="helm-btn" id="btnSpyglassZoom" title="单筒望远镜 1.8x 远景特写 (V)" style="min-width:36px; padding:0 6px;">🔍</button>
       </div>
       <!-- 航行方案 A：右下角单手拇指雕花圆钮 -->
       <div id="sailActionDock">
@@ -4162,7 +4278,20 @@
     { id:'poi_parrot',   kind:'island', icon:'🏝️', name:'加勒比翡翠鹦鹉湾', sea:'加勒比海', lon:-78.2, lat:19.2, desc:'藏在珊瑚暗礁后的隐秘白沙湾，椰林深处埋着老海盗王留下的铁皮朗姆酒与金币箱！', gold:300, fame:62 },
     { id:'poi_yucatan',  kind:'wreck',  icon:'⚓', name:'玛雅黄金祭祀沉船', sea:'墨西哥湾', lon:-88.5, lat:22.4, desc:'风暴掀翻的古代黄金运宝船静卧海底，太阳金盘与祖母绿在鱼群间闪闪发光！', gold:410, fame:80 },
     { id:'poi_brazil',   kind:'bottle', icon:'🍾', name:'南十字星漂流瓶', sea:'南大西洋', lon:-34.5, lat:-12.0, desc:'赤道暖流漂来一只镶嵌银扣的漂流瓶，里面写着新大陆未知秘境的秘密航标！', gold:240, fame:62 },
-    { id:'poi_coral',    kind:'wonder', icon:'🐋', name:'南太平洋大堡礁奇境', sea:'南太平洋', lon:149.5, lat:-18.5, desc:'绵延千里的七彩珊瑚礁群与温顺蝠鲼构成人间天堂，水手们仿佛驶入了梦境！', gold:350, fame:110 }
+    { id:'poi_coral',    kind:'wonder', icon:'🐋', name:'南太平洋大堡礁奇境', sea:'南太平洋', lon:149.5, lat:-18.5, desc:'绵延千里的七彩珊瑚礁群与温顺蝠鲼构成人间天堂，水手们仿佛驶入了梦境！', gold:350, fame:110 },
+    // v24.0 新增 12 处传奇海域秘境（活火山 / 极地冰山 / 亚特兰蒂斯 / 郑和古碑 / 扶桑樱岛 / 黑胡子秘洞，总计 36 处！）
+    { id:'poi_atlantis', kind:'wonder',  icon:'🏛️', name:'亚特兰蒂斯沉城遗迹', sea:'中大西洋', lon:-29.5, lat:31.8, desc:'透亮的海底竟隐约浮现环形白石神庙与青铜星象仪，传说失落的亚特兰蒂斯正沉睡于此！', gold:580, fame:135 },
+    { id:'poi_stromboli',kind:'volcano', icon:'🌋', name:'地中海斯特龙博利火山', sea:'第勒尼安海', lon:15.2, lat:38.8, desc:'黑夜里炽红岩浆照亮整片海天，自古便是地中海航海家的天然火焰灯塔！', gold:360, fame:82 },
+    { id:'poi_iceland',  kind:'iceberg', icon:'🧊', name:'北大西洋极光冰峡', sea:'北大西洋', lon:-19.5, lat:58.5, desc:'数座晶莹剔透的蓝白巨型冰山在极光下漂浮，冰壁中封存着远古维京长船的青铜盾牌！', gold:440, fame:108 },
+    { id:'poi_redsea',   kind:'island',  icon:'🏝️', name:'红海摩西分海珊瑚礁', sea:'红海入口', lon:44.5, lat:12.2, desc:'退潮时海面裂出一条洁白珊瑚石道，通往满布古老乳香与琥珀的隐秘礁岛！', gold:340, fame:78 },
+    { id:'poi_ceylon',   kind:'wreck',   icon:'⚓', name:'锡兰蓝宝石古商舰', sea:'印度洋', lon:79.2, lat:5.8, desc:'季风掀翻的古老宝船静卧浅礁，船舱里散落着闪耀星芒的皇家蓝宝石！', gold:490, fame:94 },
+    { id:'poi_zhenghe',  kind:'island',  icon:'🏯', name:'大明郑和下西洋古碑岛', sea:'南中国海', lon:112.8, lat:14.6, desc:'苍松翠崖间矗立着永乐年间的通番事迹石碑，碑下石匣藏着郑和宝船留下的海图手抄！', gold:460, fame:118 },
+    { id:'poi_sakura',   kind:'volcano', icon:'🌋', name:'扶桑樱雾火山孤屿', sea:'东亚海域', lon:134.2, lat:31.5, desc:'轻烟袅袅的海中火山脚下竟盛开着漫山粉樱，海风卷着花瓣飘落你的甲板！', gold:390, fame:92 },
+    { id:'poi_malacca_r',kind:'ghost',   icon:'👻', name:'马六甲龙王暗礁幽舰', sea:'马六甲', lon:103.8, lat:0.8, desc:'雷雾翻涌处，一艘挂满赤红龙旗的古代幽灵战舰破浪现身，考验着每一位远洋船长！', gold:520, fame:102 },
+    { id:'poi_blackbrd', kind:'island',  icon:'🏴‍☠️', name:'加勒比黑胡子藏宝洞', sea:'加勒比海', lon:-72.5, lat:16.2, desc:'隐蔽的石灰岩海蚀洞内堆满火枪、朗姆酒桶与刻有西班牙王室徽章的黄金箱！', gold:540, fame:100 },
+    { id:'poi_hornice',  kind:'iceberg', icon:'🧊', name:'火地岛南极蓝晶冰阵', sea:'南美南端', lon:-63.5, lat:-52.0, desc:'狂风怒号的世界尽头，巍峨蓝冰山群如水晶城堡般耸立在怒涛之中！', gold:560, fame:140 },
+    { id:'poi_krakatoa', kind:'volcano', icon:'🌋', name:'巽他海峡焰海活火山', sea:'东南亚', lon:105.4, lat:-6.1, desc:'赤道海面升起灼热火山烟柱，浅滩冷却的黑曜石与硫磺晶体价值连城！', gold:420, fame:96 },
+    { id:'poi_easter',   kind:'wonder',  icon:'🗿', name:'南太平洋摩艾巨石岛', sea:'南太平洋', lon:-109.2, lat:-27.1, desc:'数百尊仰望星空的巨型火山石像矗立在碧海绿崖之上，令人叹为观止！', gold:620, fame:150 }
   ];
 
   // v22.0 全球六大真实洋流与信风带（顺流航行速度 +38%，迷雾拨开后海面呈现流动青金流纹！）
@@ -4325,6 +4454,8 @@
     }
     const pulseR = Math.round(getSightRadius() * 1.95);
     lookoutPulse = { active: true, x: state.ship.x, y: state.ship.y, r: 8, maxR: pulseR, cd: 12 };
+    const lbNow = document.getElementById('btnSailLookout');
+    if (lbNow) { lbNow.innerHTML = '🔭<span>12s</span>'; lbNow.disabled = true; }
     const newly = revealFogAt(state.ship.x, state.ship.y, pulseR, false);
     MusicEngine.sfxDiscovery(); haptic(22);
     // 扫描周围 220px 内最近的未探索秘境或未知港口方位提示
@@ -4483,13 +4614,71 @@
               revealFogAt(tx, ty, 105, true);
               if (!state.discoveredPois.includes(target.id)) state.discoveredPois.push(target.id);
               bonusTxt = `并在海图上点亮了【${target.name}】(${target.sea})的迷雾坐标！`;
-            } else if (!state.treasureMap) {
-              const site = grantTreasureMap();
-              bonusTxt = `并获得沉船藏宝图【${site.name}】！`;
             }
+            if (!state.treasureMap) {
+              const site = grantTreasureMap();
+              bonusTxt += (bonusTxt ? '，同时' : '') + `解锁连环沉船藏宝图【${site.name}】！`;
+            }
+            state.morale = Math.min(100, (state.morale || 80) + 10);
             MusicEngine.sfxVictory(); haptic(28);
-            addLog(`🍾 解开【${poi.name}】密信！获得 💰+${poi.gold}金 · 🌟+${poi.fame}声望，${bonusTxt}`, 'gold');
-            showGloryToast(`🍾 漂流瓶点亮远方秘境！`);
+            addLog(`🍾 解开【${poi.name}】密信！获得 💰+${poi.gold}金 · 🌟+${poi.fame}声望 · 🔥士气+10，${bonusTxt}`, 'gold');
+            showGloryToast(`🍾 漂流瓶点亮远方秘境与藏宝链！`);
+            markPoiDone();
+          }}
+        ]
+      });
+    } else if (poi.kind === 'volcano') {
+      const obsGold = Math.round(poi.gold * 1.55 * lootMult);
+      showEventModal({
+        title: `🌋 焰海火山秘境 · ${poi.name}`,
+        badge: `${poi.sea} · 活火山奇遇`,
+        artKey: 'cg_storm_oath',
+        text: `${poi.desc}\n\n灼热的熔岩灰在海面飘舞，你可以冒险靠岸采集价值连城的火山黑曜石，或在温泉海湾休整舰体：`,
+        actions: [
+          { label: `💎 采集火山黑曜石 (+${obsGold}金 · 声望+${poi.fame})`, cls: 'gold', onClick: () => {
+            const hurt = Math.random() < 0.35 ? 14 : 0;
+            if (hurt) state.hp = Math.max(16, state.hp - hurt);
+            state.gold += obsGold; state.fame += poi.fame;
+            state.morale = Math.min(100, (state.morale || 80) + 8);
+            MusicEngine.sfxVictory(); haptic(32);
+            addLog(`🌋 在【${poi.name}】采获璀璨火山黑曜石！获 💰+${obsGold}金 · 🌟+${poi.fame}声望${hurt ? '（飞溅熔石 -14耐久）' : '（平安脱险！）'}`, 'gold');
+            showGloryToast(`🌋 火山黑曜石满载！+${obsGold}金`);
+            markPoiDone();
+          }},
+          { label: '♨️ 火山温泉修整 (耐久+38 · 士气+16)', cls: 'sea', onClick: () => {
+            state.hp = Math.min(getShipSpec().maxHp, state.hp + 38);
+            state.morale = Math.min(100, (state.morale || 80) + 16);
+            state.fame += Math.round(poi.fame * 0.75);
+            MusicEngine.sfxDiscovery();
+            addLog(`♨️ 舰队在【${poi.name}】天然温泉湾休整！船体耐久 +38 · 🔥全舰士气 +16！`, 'teal');
+            showGloryToast('♨️ 温泉湾休整：耐久+38 · 士气大涨！');
+            markPoiDone();
+          }}
+        ]
+      });
+    } else if (poi.kind === 'iceberg') {
+      const iceGold = Math.round(poi.gold * 1.5 * lootMult);
+      showEventModal({
+        title: `🧊 极地蓝晶冰山 · ${poi.name}`,
+        badge: `${poi.sea} · 冰海遗迹`,
+        artKey: 'aegean',
+        text: `${poi.desc}\n\n晶莹蓝冰折射出奇幻光晕，冰缝间竟封存着古代航海家遗落的青铜秘匣与甘甜万年冰泉：`,
+        actions: [
+          { label: `⛏️ 破冰夺取冰封秘匣 (+${iceGold}金 · 声望+${poi.fame})`, cls: 'gold', onClick: () => {
+            state.gold += iceGold; state.fame += poi.fame;
+            state.morale = Math.min(100, (state.morale || 80) + 10);
+            MusicEngine.sfxVictory(); haptic(30);
+            addLog(`🧊 破开【${poi.name}】冰壁，夺得远古青铜秘匣！💰+${iceGold}金 · 🌟+${poi.fame}声望！`, 'gold');
+            showGloryToast(`🧊 冰封遗迹大捷！+${iceGold}金`);
+            markPoiDone();
+          }},
+          { label: '💧 采集万年纯冰淡水 (补给+55 · 士气+14)', cls: 'sea', onClick: () => {
+            state.supply = Math.min(state.maxSupply, state.supply + 55);
+            state.morale = Math.min(100, (state.morale || 80) + 14);
+            state.fame += Math.round(poi.fame * 0.8);
+            MusicEngine.sfxDiscovery();
+            addLog(`💧 从【${poi.name}】凿取甘甜冰泉水！补给 +55 · 🔥士气 +14！`, 'teal');
+            showGloryToast('💧 极地纯冰补给 +55 · 士气高涨！');
             markPoiDone();
           }}
         ]
@@ -4502,12 +4691,13 @@
         artKey: 'port_venice',
         text: `${poi.desc}\n\n画师与导航员迅速记录下这千载难逢的奇景，全舰队士气空前高涨！`,
         actions: [
-          { label: `✨ 载入航海志 (声望+${poi.fame} · 全舰恢复)`, cls: 'gold', onClick: () => {
+          { label: `✨ 载入航海志 (声望+${poi.fame} · 全舰士气补满)`, cls: 'gold', onClick: () => {
             state.gold += poi.gold; state.fame += poi.fame;
             state.supply = Math.min(state.maxSupply, state.supply + 35);
+            state.morale = Math.min(100, (state.morale || 80) + 18);
             state.moraleBoost = true;
             MusicEngine.sfxVictory(); haptic(30);
-            addLog(`🐋 记录大洋奇观【${poi.name}】！获 💰+${poi.gold}金 · 🌟+${poi.fame}声望 · 补给 +35 · 士气高昂！`, 'gold');
+            addLog(`🐋 记录大洋奇观【${poi.name}】！获 💰+${poi.gold}金 · 🌟+${poi.fame}声望 · 补给 +35 · 🔥士气 +18！`, 'gold');
             showGloryToast(`🐋 奇观收录：【${poi.name}】！`);
             markPoiDone();
           }}
@@ -4528,14 +4718,44 @@
     turtle: { id:'turtle', icon:'🛡️', name:'龟甲铁壁阵', desc:'减伤 15% · 耐久 +12%', gunsPct:0,    crit:0,    speed:0,    board:0,    dmgRed:0.15, hpPct:0.12 }
   };
 
-  // v21.0 远洋航行伙伴实时气泡闲聊
+  // v24.0 远洋航行伙伴实时气泡闲聊（含3D海景/极光/海豚/火山/望远镜）
   const SEA_BANTER = {
-    alfonso:  ['“顺风满帆！父亲当年一定也见过这片如宝石般的蔚蓝！”', '“大家盯紧瞭望塔，前面那片迷雾里说不定藏着未知孤岛！”'],
-    claudia:  ['“我刚测过星象，顺着前方的青色洋流航行可以省下不少时间～”', '“船长，要不要点一下【🔭 瞭望】看看迷雾后面藏着什么秘境呀？”'],
-    barbossa: ['“哈哈哈！这风浪够劲儿！迷雾里要是撞见幽灵船，老子照样轰沉它！”', '“嘿，听说酒馆新开了21点赌局，靠岸后陪老子赢他几百金！”'],
-    lin:      ['“每点亮一片未知海域，回总督府测绘公会就能领一笔丰厚海图赏金。”', '“把富余的金币存进总督府皇家钱庄，每日复利 6% 稳赚不赔哦。”'],
-    vasco:    ['“海鸥往左飞，迷雾尽头多半藏着无人岛或沉船残骸！”', '“切换半帆模式可以放慢航速、节省补给，仔细搜寻每一寸海域。”'],
-    aisha:    ['“海风微凉，我给水手们煮了热姜茶，靠岸无人岛也能采淡水修船呢。”', '“要是船体有划痕别担心，靠岸或海战中我随时能抢修。”']
+    alfonso:  [
+      '“顺风满帆！父亲当年一定也见过这片如宝石般的蔚蓝！”',
+      '“大家盯紧瞭望塔，前面那片迷雾里说不定藏着未知孤岛！”',
+      '“船首跃出好几只海豚！快轻触它们，这是远洋吉兆！”',
+      '“举起【🔍 望远镜】远眺地平线，能看清远处的古堡灯塔与火山烟柱！”'
+    ],
+    claudia:  [
+      '“我刚测过星象，顺着前方的青色洋流航行可以省下不少时间～”',
+      '“船长，要不要点一下【🔭 瞭望】看看迷雾后面藏着什么秘境呀？”',
+      '“夜晚高纬度的天际竟然浮现出翡翠极光，这简直像梦境一样美！”',
+      '“把新发现的秘境呈报给皇家学会，每处都能换来丰厚赏金与声望哦～”'
+    ],
+    barbossa: [
+      '“哈哈哈！这风浪够劲儿！迷雾里要是撞见幽灵船，老子照样轰沉它！”',
+      '“嘿，听说酒馆新开了21点赌局，靠岸后陪老子赢他几百金！”',
+      '“船长！海战时抢占上风位能轰出 +18% 暴击齐射，别客气！”',
+      '“进港记得赏弟兄们几杯朗姆酒，士气一飙红，航速和暴击全拉满！”'
+    ],
+    lin:      [
+      '“每点亮一片未知海域，回总督府测绘公会就能领一笔丰厚海图赏金。”',
+      '“把富余的金币存进总督府皇家钱庄，每日复利 6% 稳赚不赔哦。”',
+      '“听说今日某座港口正办盛典，全线货价涨 18%，快开【🧭 航路】查查看！”',
+      '“远洋载货前不妨去酒馆买份【远洋货舱险】，哪怕遇险也能理赔七成！”'
+    ],
+    vasco:    [
+      '“海鸥往左飞，迷雾尽头多半藏着无人岛或沉船残骸！”',
+      '“切换半帆模式可以放慢航速、节省补给，仔细搜寻每一寸海域。”',
+      '“船坞可以给龙骨包上铜皮与丝帆，满级之后简直破浪如飞！”',
+      '“海上火山与极地冰山暗藏稀世珍宝，但靠近前务必保持船体完好。”'
+    ],
+    aisha:    [
+      '“海风微凉，我给水手们煮了热姜茶，靠岸无人岛也能采淡水修船呢。”',
+      '“要是船体有划痕别担心，靠岸或海战中我随时能抢修。”',
+      '“浪花溅到甲板上了，但满天星河映在海面上真温柔呀。”',
+      '“水手们士气高昂的时候，连逆风航行都格外有劲儿！”'
+    ]
   };
 
   // v21.0 海上漂浮补给金箱池（航行路过自动拾取！）
@@ -4711,6 +4931,13 @@
     if (!s.openedChests) s.openedChests = {};
     if (!s.cargo) s.cargo = {};
     if (s.ship && !Array.isArray(s.ship.trail)) s.ship.trail = [];
+    // v24.0 新字段平滑迁移（船员士气 / 造船厂三大精工部件 / 传奇海盗王悬赏 / 货舱保险 / 皇家私掠证 / 港口庆典 / 博物汇报）
+    if (typeof s.morale !== 'number') s.morale = 85;
+    if (!s.shipUpgrades || typeof s.shipUpgrades !== 'object') s.shipUpgrades = { copper: 0, oak: 0, silk: 0 };
+    if (!Array.isArray(s.bountyKills)) s.bountyKills = [];
+    if (typeof s.insurance !== 'boolean') s.insurance = false;
+    if (!Array.isArray(s.marqueNations)) s.marqueNations = [];
+    if (typeof s.claimedPoiReports !== 'number') s.claimedPoiReports = 0;
     return s;
   }
 
@@ -4739,27 +4966,37 @@
   function getShipSpec() {
     const fl = getFleet();
     const flag = SHIPS[fl[0]] || SHIPS[0];
+    // R45: 主角专属旗舰名称与 3D 船模完美呼应（林清婉=大明福船，巴博萨/黑旗=黑帆掠夺船）
+    let dispName = flag.name;
+    let dispShort = flag.name.slice(0, 6);
+    if (state && fl[0] === 0) {
+      if (state.protagonist === 'lin') { dispName = '大明刺桐福船'; dispShort = '大明福船'; }
+      else if (state.protagonist === 'barbossa' || state.pirateFlag) { dispName = '黑帆掠夺帆船'; dispShort = '黑帆船'; }
+    }
     let cargo = 0, maxHp = 0, guns = 0, spdSum = 0;
     fl.forEach(id => {
       const s = SHIPS[id] || SHIPS[0];
       cargo += s.cargo; maxHp += s.maxHp; guns += s.guns; spdSum += s.speed;
     });
     const gb = getGameplayBonuses();
+    const up = (state && state.shipUpgrades) ? state.shipUpgrades : { copper: 0, oak: 0, silk: 0 };
     cargo += gb.cargo;
-    maxHp = Math.round((maxHp + gb.hp) * (1 + (gb.hpPct || 0)));
+    maxHp = Math.round((maxHp + gb.hp + (up.oak || 0) * 25) * (1 + (gb.hpPct || 0)));
     guns = Math.round((guns + gb.guns) * (1 + (gb.gunsPct || 0)));
     const hasNorth = state && state.proofs && state.proofs.includes('north');
     const fhSpd = (typeof getActiveFigurehead === 'function' && state) ? getActiveFigurehead().speedBonus : 0;
     const ptSpeedPerk = (state && getNationRep('葡萄牙') >= 40) ? 0.06 : 0;
+    const moraleSpd = (state && (state.morale || 80) >= 80) ? 0.12 : ((state && (state.morale || 80) < 30) ? -0.10 : 0);
+    const upSpd = (up.copper || 0) * 0.06 + (up.silk || 0) * 0.05;
     if (hasNorth) maxHp = Math.round(maxHp * 1.15);
     return {
       id: fl[0],
-      name: fl.length > 1 ? `${flag.name}等${fl.length}艘舰队` : flag.name,
-      shortName: fl.length > 1 ? `${flag.name.slice(0, 4)}(${fl.length}艘)` : flag.name.slice(0, 6),
-      flagName: flag.name,
+      name: fl.length > 1 ? `${dispName}等${fl.length}艘` : dispName,
+      shortName: fl.length > 1 ? `${dispShort.slice(0, 4)}(${fl.length}艘)` : dispShort,
+      flagName: dispName,
       count: fl.length,
       cargo, maxHp, guns,
-      speed: Math.max(0.85, (spdSum / fl.length) * (1 + fhSpd + ptSpeedPerk + gb.speed))
+      speed: Math.max(0.85, (spdSum / fl.length) * (1 + fhSpd + ptSpeedPerk + gb.speed + upSpd + moraleSpd))
     };
   }
   function getCargoCount() { return Object.values(state.cargo).reduce((s, c) => s + c.qty, 0); }
@@ -4910,11 +5147,24 @@
     if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
     const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
 
-    // v23.0 3D 追尾实景点击交互：点击远方3D岛屿/港口/敌船直接锁定航向或互动，点击空海面自动转向该方向！
+    // v23.0 & v24.0 3D 追尾实景点击交互：点击波纹涟漪 + 点击海豚/岛屿/港口/敌船锁定航向或互动！
     if (sailViewMode === '3d') {
+      touch3DRipples.push({ x: sx, y: sy, age: 0 });
       for (let i = scene3DHitboxes.length - 1; i >= 0; i--) {
         const hb = scene3DHitboxes[i];
         if (sx >= hb.x && sx <= hb.x + hb.w && sy >= hb.y && sy <= hb.y + hb.h) {
+          if (hb.kind === 'dolphin') {
+            if (dolphinInteractCd <= 0) {
+              dolphinInteractCd = 15;
+              state.morale = Math.min(100, (state.morale || 80) + 5);
+              state.supply = Math.min(state.maxSupply, state.supply + 3);
+              MusicEngine.sfxDiscovery(); haptic(16);
+              showGloryToast('🐬 伴游海豚群欢快跃浪！全舰士气 +5 · 补给 +3！');
+              addLog('🐬 甲板水手向跃浪伴游的海豚群吹响口哨，全舰士气 +5！', 'teal');
+              updateSidePanel(); saveGame();
+            }
+            return;
+          }
           if (hb.kind === 'port') {
             selectedPort = hb.item;
             if (state.sailRig === 'anchor') state.sailRig = 'full';
@@ -4948,7 +5198,7 @@
         }
       }
       // 点击海面/天空空白处：自然转舵朝向所点方位并扬帆前行
-      const deltaA = ((sx / Math.max(1, rect.width)) - 0.5) * 1.15;
+      const deltaA = ((sx / Math.max(1, rect.width)) - 0.5) * (spyglassZoom ? 0.65 : 1.15);
       state.ship.angle = wrapAngle(state.ship.angle + deltaA);
       helmWheelDeg += deltaA * 90;
       state.ship.route = []; state.ship.destName = ''; state.ship.destPortId = null;
@@ -5020,18 +5270,34 @@
     }
   });
 
-  // 构造简洁平滑的海上航线（若跨越伊比利亚南角自动插入直布罗陀/圣文森特海上拐点）
+  // R20: 智能全球多航点绕陆规划（自动绕行直布罗陀、伊比利亚角、好望角、马六甲海峡！）
   function planSeaRouteToPort(port) {
     const [tx, ty] = geoToMap(port.lon, port.lat);
     const [sLon, sLat] = mapToGeo(state.ship.x, state.ship.y);
     const pts = [];
-    // 若从大西洋进地中海或反之，自动经过直布罗陀海峡
-    const startAtl = sLon < -5.8;
-    const destAtl = port.lon < -5.8;
-    if (startAtl !== destAtl) {
-      if (startAtl && sLat > 37) pts.push(geoToMap(-9.6, 36.4));
+    const inMed = (lo, la) => lo > -5.8 && lo < 38 && la > 30 && la < 47;
+    const inEast = (lo) => lo > 42;
+    const sMed = inMed(sLon, sLat), dMed = inMed(port.lon, port.lat);
+    const sEast = inEast(sLon), dEast = inEast(port.lon);
+
+    // 跨地中海 <-> 大西洋：走直布罗陀走廊
+    if (sMed !== dMed) {
+      if (!sMed && sLat > 37 && sLon < -6) pts.push(geoToMap(-10.2, 36.2));
       pts.push(geoToMap(-5.6, 35.95));
-      if (!startAtl && port.lat > 37) pts.push(geoToMap(-9.6, 36.4));
+      if (!dMed && port.lat > 37 && port.lon < -6) pts.push(geoToMap(-10.2, 36.2));
+    }
+    // 跨欧洲/大西洋 <-> 印度洋/东亚：自动绕行好望角安全外海航道
+    if (sEast !== dEast) {
+      if (!sEast) {
+        pts.push(geoToMap(-18.5, 14.5), geoToMap(16.5, -36.5), geoToMap(35.0, -32.0));
+      } else {
+        pts.push(geoToMap(35.0, -32.0), geoToMap(16.5, -36.5), geoToMap(-18.5, 14.5));
+      }
+    }
+    // 跨印度洋 <-> 东亚大明：自动经马六甲外海安全通道
+    if ((sLon < 98 && port.lon > 106) || (sLon > 106 && port.lon < 98)) {
+      if (sLon < 98) pts.push(geoToMap(96.5, 5.2), geoToMap(104.5, 1.8));
+      else pts.push(geoToMap(104.5, 1.8), geoToMap(96.5, 5.2));
     }
     pts.push([tx, ty]);
     state.ship.route = pts;
@@ -5039,7 +5305,7 @@
     state.ship.destPortId = port.id;
     cam.follow = true;
     MusicEngine.sfxSail();
-    addLog(`已规划前往【${port.name}】的航线，扬帆起航！`, 'teal');
+    addLog(`🧭 已规划智能远洋航线前往【${port.name}】，扬帆起航！`, 'teal');
     updateSidePanel();
   }
 
@@ -5263,26 +5529,55 @@
           mg.beginPath(); mg.arc(rx, ry, 3.4, 0, 6.28); mg.fill();
         }
       }
+      // v24.0 小雷达同步绘制当前规划航线与主线金星脉冲！
+      if (state.ship.route && state.ship.route.length > 0) {
+        mg.save();
+        mg.strokeStyle = 'rgba(110, 240, 255, 0.82)';
+        mg.lineWidth = 1.6;
+        mg.setLineDash([4, 3]);
+        mg.beginPath();
+        mg.moveTo(((state.ship.x - sx0) / span) * W, ((state.ship.y - sy0) / span) * H);
+        for (const rpt of state.ship.route) {
+          mg.lineTo(((rpt[0] - sx0) / span) * W, ((rpt[1] - sy0) / span) * H);
+        }
+        mg.stroke();
+        mg.restore();
+      }
+      const stMini = getActiveStoryChapters()[state.storyStep];
+      if (stMini && stMini.triggerPort) {
+        const qpM = PORTS.find(p => p.id === stMini.triggerPort);
+        if (qpM) {
+          const [qmx, qmy] = geoToMap(qpM.lon, qpM.lat);
+          const rx = ((qmx - sx0) / span) * W, ry = ((qmy - sy0) / span) * H;
+          if (rx > 4 && rx < W - 4 && ry > 4 && ry < H - 4) {
+            const pr = 5 + Math.sin(nowSec * 5) * 2.2;
+            mg.strokeStyle = 'rgba(255, 224, 90, 0.85)'; mg.lineWidth = 1.6;
+            mg.beginPath(); mg.arc(rx, ry, pr, 0, 6.28); mg.stroke();
+          }
+        }
+      }
       // 玩家旗舰红三角（3D模式叠加前方实景视野扇区！）
       const prx = ((state.ship.x - sx0) / span) * W, pry = ((state.ship.y - sy0) / span) * H;
       if (sailViewMode === '3d') {
         mg.save();
         mg.translate(prx, pry);
         mg.rotate(state.ship.angle);
-        const coneGrad = mg.createRadialGradient(0, 0, 2, 0, 0, 44);
-        coneGrad.addColorStop(0, 'rgba(255, 232, 146, 0.44)');
+        const coneSpan = spyglassZoom ? 0.32 : 0.58;
+        const coneLen = spyglassZoom ? 58 : 44;
+        const coneGrad = mg.createRadialGradient(0, 0, 2, 0, 0, coneLen);
+        coneGrad.addColorStop(0, spyglassZoom ? 'rgba(116, 250, 255, 0.50)' : 'rgba(255, 232, 146, 0.44)');
         coneGrad.addColorStop(1, 'rgba(255, 232, 146, 0.02)');
         mg.fillStyle = coneGrad;
         mg.beginPath();
         mg.moveTo(0, 0);
-        mg.arc(0, 0, 44, -0.58, 0.58);
+        mg.arc(0, 0, coneLen, -coneSpan, coneSpan);
         mg.closePath();
         mg.fill();
-        mg.strokeStyle = 'rgba(255, 236, 158, 0.55)';
+        mg.strokeStyle = spyglassZoom ? 'rgba(128, 252, 255, 0.72)' : 'rgba(255, 236, 158, 0.55)';
         mg.lineWidth = 1;
         mg.beginPath();
-        mg.moveTo(0, 0); mg.lineTo(Math.cos(-0.58) * 42, Math.sin(-0.58) * 42);
-        mg.moveTo(0, 0); mg.lineTo(Math.cos(0.58) * 42, Math.sin(0.58) * 42);
+        mg.moveTo(0, 0); mg.lineTo(Math.cos(-coneSpan) * (coneLen - 2), Math.sin(-coneSpan) * (coneLen - 2));
+        mg.moveTo(0, 0); mg.lineTo(Math.cos(coneSpan) * (coneLen - 2), Math.sin(coneSpan) * (coneLen - 2));
         mg.stroke();
         mg.restore();
       }
@@ -5368,7 +5663,7 @@
   }
 
   // =========================================================================
-  // 5.95 v23.0 3D 追尾实景大航海探索引擎（真实海面透视 + 实时海岸线 + 雾中孤岛灯塔 + 滑动罗盘）
+  // 5.95 v23.0 & v24.0 3D 追尾实景大航海探索引擎（银河极光 + 耶稣光 + 破浪水花 + 海豚护航 + 望远镜倍镜）
   // =========================================================================
   let sailViewMode = '3d';
   let helmTurn = 0;         // -1 左舵, 0 直行, +1 右舵
@@ -5377,6 +5672,11 @@
   let shipRoll = 0;         // 旗舰转舵侧倾角
   let scene3DHitboxes = []; // 每帧可点击的 3D 海面目标碰撞箱
   let coastalSlideCd = 0;
+  let spyglassZoom = false; // v24.0 单筒望远镜 1.8x 远景特写开关
+  let spyglassBlend = 0;    // 0 -> 1 平滑变焦插值
+  let spray3DParticles = [];// 船首破浪水花粒子池
+  let touch3DRipples = [];  // 点击 3D 海面波纹涟漪反馈
+  let dolphinInteractCd = 0;// 海豚跃浪互动冷却
 
   function wrapAngle(a) {
     let x = a;
@@ -5418,6 +5718,7 @@
     sailViewMode = mode === '2d' ? '2d' : '3d';
     const frame = document.getElementById('mapFrame');
     if (frame) frame.classList.toggle('mode-3d', sailViewMode === '3d');
+    document.body.classList.toggle('in-2d-mode', sailViewMode === '2d');
     const togBtn = document.getElementById('btnToggleView3D');
     if (togBtn) {
       togBtn.textContent = sailViewMode === '3d' ? '🗺️ 海图' : '⛵ 3D';
@@ -5427,6 +5728,8 @@
     if (mmTag) mmTag.textContent = sailViewMode === '3d' ? '展开海图' : '返回3D';
     if (sailViewMode === '2d') {
       cam.follow = true;
+      spyglassZoom = false;
+      document.getElementById('btnSpyglassZoom')?.classList.remove('active');
     } else {
       helmTurn = 0;
     }
@@ -5685,14 +5988,20 @@
     const ang = state.ship.angle;
     const fx = Math.cos(ang), fy = Math.sin(ang);
     const rx = -fy, ry = fx; // 右舷单位向量
+    const [, curLat3D] = mapToGeo(state.ship.x, state.ship.y);
 
-    const swell = Math.sin(nowSec * 1.45) * 2.4 + Math.cos(nowSec * 0.85) * 1.2;
-    const horizonY = H * 0.43 + swell;
-    const shipY = H * 0.775;
+    // R13: 单筒望远镜 1.8x 平滑变焦插值 + R46: 暴风雨海浪俯仰动感 + R9: 急航/顺流景深微调
+    spyglassBlend += ((spyglassZoom ? 1 : 0) - spyglassBlend) * 0.16;
+    const zoomMult = 1 + spyglassBlend * 0.82;
+    const stormPitch = weather === 'storm' ? (Math.sin(nowSec * 3.1) * 5.2 + Math.cos(nowSec * 2.1) * 2.4) : 0;
+    const surgeShift = (activeCurrentName ? 3.5 : 0) + (sailSpeedMult > 1 ? (sailSpeedMult - 1) * 2.2 : 0);
+    const swell = Math.sin(nowSec * 1.45) * 2.4 + Math.cos(nowSec * 0.85) * 1.2 + stormPitch;
+    const horizonY = H * (0.43 + spyglassBlend * 0.04) + swell - surgeShift * 0.4;
+    const shipY = H * (0.775 + spyglassBlend * 0.07);
     const ySpan = shipY - horizonY;
     const nearRef = 26;
-    const focalX = Math.max(W * 0.68, 285);
-    const maxView = lookoutPulse.active ? 340 : 245;
+    const focalX = Math.max(W * 0.68, 285) * zoomMult;
+    const maxView = Math.round((lookoutPulse.active ? 340 : 250) * (1 + spyglassBlend * 0.52));
 
     const projectWorld = (wx, wy) => {
       const dx = wx - state.ship.x, dy = wy - state.ship.y;
@@ -5711,7 +6020,7 @@
     placed3DLabels = [];
 
     // =========================================================================
-    // LAYER 1: 唯美动态苍穹（昼夜渐变 + 真实方位日月 + 星空 + 视差云海 + 彩虹 + 海鸥）
+    // LAYER 1: 唯美动态苍穹（银河极光 + 耶稣光束 + 真实方位日月 + 蓬松积云 + 彩虹 + 海鸥）
     // =========================================================================
     const skyGrad = mctx.createLinearGradient(0, 0, 0, horizonY + 8);
     skyGrad.addColorStop(0, rgbStr(pal.zenith));
@@ -5720,13 +6029,57 @@
     mctx.fillStyle = skyGrad;
     mctx.fillRect(0, 0, W, horizonY + 10);
 
-    // 星夜闪烁繁星
+    // R10: 拂晓/晚霞暖光地平线大气辉光
+    if ((dn.dawnAlpha > 0.1 || dn.duskAlpha > 0.1) && weather !== 'storm') {
+      const glowA = Math.max(dn.dawnAlpha, dn.duskAlpha) * 0.36;
+      const hBloom = mctx.createLinearGradient(0, horizonY - 58, 0, horizonY + 6);
+      hBloom.addColorStop(0, 'rgba(255, 190, 110, 0)');
+      hBloom.addColorStop(1, dn.duskAlpha > dn.dawnAlpha ? `rgba(255, 148, 72, ${glowA.toFixed(3)})` : `rgba(255, 198, 152, ${glowA.toFixed(3)})`);
+      mctx.fillStyle = hBloom;
+      mctx.fillRect(0, horizonY - 58, W, 64);
+    }
+
+    // R1: 星夜银河星带 + 高纬度绚丽极光（|lat| > 38°）+ 闪烁繁星
     if (dn.nightAlpha > 0.14 && weather !== 'storm') {
       const starA = dn.nightAlpha * (weather === 'rain' ? 0.35 : 0.92);
+      // 银河倾斜星尘带
+      mctx.save();
+      mctx.translate(W * 0.5 + wrapAngle(0.8 - ang) * W * 0.32, horizonY * 0.38);
+      mctx.rotate(-0.42);
+      const mwGrad = mctx.createLinearGradient(0, -34, 0, 34);
+      mwGrad.addColorStop(0, 'rgba(140, 180, 255, 0)');
+      mwGrad.addColorStop(0.5, `rgba(176, 206, 255, ${(0.14 * starA).toFixed(3)})`);
+      mwGrad.addColorStop(1, 'rgba(140, 180, 255, 0)');
+      mctx.fillStyle = mwGrad;
+      mctx.fillRect(-W * 0.9, -34, W * 1.8, 68);
+      mctx.restore();
+
+      // 高纬度（北海/北欧/南端海域）星夜流动翡翠极光！
+      if (Math.abs(curLat3D) > 36) {
+        const aurA = Math.min(1, (Math.abs(curLat3D) - 36) / 16) * dn.nightAlpha * 0.42;
+        mctx.save();
+        for (let band = 0; band < 2; band++) {
+          const aGrad = mctx.createLinearGradient(0, horizonY * 0.08, 0, horizonY * 0.62);
+          aGrad.addColorStop(0, 'rgba(80, 255, 190, 0)');
+          aGrad.addColorStop(0.45, band === 0 ? `rgba(74, 248, 188, ${aurA.toFixed(3)})` : `rgba(128, 152, 255, ${(aurA * 0.78).toFixed(3)})`);
+          aGrad.addColorStop(1, 'rgba(80, 255, 190, 0)');
+          mctx.fillStyle = aGrad;
+          mctx.beginPath();
+          mctx.moveTo(0, horizonY * 0.55);
+          for (let x = 0; x <= W; x += 28) {
+            const waveY = horizonY * (0.20 + band * 0.09) + Math.sin(x * 0.012 + nowSec * (0.7 + band * 0.3) - ang * 2.5) * 18;
+            mctx.lineTo(x, waveY);
+          }
+          mctx.lineTo(W, horizonY * 0.58);
+          mctx.closePath(); mctx.fill();
+        }
+        mctx.restore();
+      }
+
       for (const st of SKY3D_STARS) {
         const dAz = wrapAngle(st.az - ang);
         if (Math.abs(dAz) > 1.05) continue;
-        const sx = W * 0.5 + dAz * (W * 0.62);
+        const sx = W * 0.5 + dAz * (W * 0.62) * zoomMult;
         const sy = horizonY * (1 - st.el);
         const tw = 0.55 + 0.45 * Math.sin(nowSec * 2.4 + st.tw);
         mctx.fillStyle = `rgba(232, 242, 255, ${(starA * tw).toFixed(3)})`;
@@ -5739,7 +6092,7 @@
     let celestialAz, celestialElev;
     if (!isNightSky) {
       const dayU = Math.max(0, Math.min(1, (dn.hour - 5.2) / 13.6)); // 0=东升, 0.5=正午, 1=西落
-      celestialAz = dayU * Math.PI; // 0(东) -> PI/2(南) -> PI(西)
+      celestialAz = dayU * Math.PI;
       celestialElev = Math.sin(dayU * Math.PI) * 0.72 + 0.08;
     } else {
       const nightU = dn.hour >= 18 ? (dn.hour - 18) / 12 : (dn.hour + 6) / 12;
@@ -5748,11 +6101,30 @@
     }
     const celDiff = wrapAngle(celestialAz - ang);
     const celOnScreen = Math.abs(celDiff) < 1.25;
-    const celX = W * 0.5 + celDiff * (W * 0.60);
+    const celX = W * 0.5 + celDiff * (W * 0.60) * zoomMult;
     const celY = horizonY - celestialElev * (horizonY * 0.78);
     if (celOnScreen && weather !== 'storm') {
       const cAlpha = weather === 'rain' ? 0.38 : 1.0;
-      const haloR = isNightSky ? 46 : 68;
+      // R2: 晨昏与晴空丁达尔“耶稣光”斜射光束！
+      if (!isNightSky && weather !== 'rain') {
+        mctx.save();
+        const rayAlpha = (0.08 + Math.max(dn.dawnAlpha, dn.duskAlpha) * 0.10) * cAlpha;
+        for (let r = -2; r <= 2; r++) {
+          const spread = r * 54 + Math.sin(nowSec * 0.6 + r) * 8;
+          const rGrad = mctx.createLinearGradient(celX, celY, celX + spread * 2.2, horizonY + 12);
+          rGrad.addColorStop(0, rgbStr(pal.sunCol, rayAlpha));
+          rGrad.addColorStop(1, rgbStr(pal.sunCol, 0));
+          mctx.fillStyle = rGrad;
+          mctx.beginPath();
+          mctx.moveTo(celX - 6, celY);
+          mctx.lineTo(celX + 6, celY);
+          mctx.lineTo(celX + spread * 2.4 + 26, horizonY + 12);
+          mctx.lineTo(celX + spread * 2.4 - 26, horizonY + 12);
+          mctx.closePath(); mctx.fill();
+        }
+        mctx.restore();
+      }
+      const haloR = (isNightSky ? 46 : 68) * (1 + spyglassBlend * 0.25);
       const halo = mctx.createRadialGradient(celX, celY, 4, celX, celY, haloR);
       halo.addColorStop(0, rgbStr(pal.sunCol, 0.92 * cAlpha));
       halo.addColorStop(0.32, rgbStr(pal.sunCol, 0.34 * cAlpha));
@@ -5761,11 +6133,10 @@
       mctx.beginPath(); mctx.arc(celX, celY, haloR, 0, 6.28); mctx.fill();
 
       mctx.fillStyle = rgbStr(isNightSky ? [242, 248, 255] : [255, 252, 224], 0.96 * cAlpha);
-      mctx.beginPath(); mctx.arc(celX, celY, isNightSky ? 13 : 17, 0, 6.28); mctx.fill();
+      mctx.beginPath(); mctx.arc(celX, celY, (isNightSky ? 13 : 17) * (1 + spyglassBlend * 0.2), 0, 6.28); mctx.fill();
       if (isNightSky) {
-        // 唯美弯月阴影咬边
         mctx.fillStyle = rgbStr(pal.midSky, 0.72);
-        mctx.beginPath(); mctx.arc(celX + 6, celY - 3, 11.5, 0, 6.28); mctx.fill();
+        mctx.beginPath(); mctx.arc(celX + 6, celY - 3, 11.5 * (1 + spyglassBlend * 0.2), 0, 6.28); mctx.fill();
       }
     }
 
@@ -5790,17 +6161,15 @@
     for (const cl of SKY3D_CLOUDS) {
       const cAz = wrapAngle(cl.az + nowSec * cl.speed - ang);
       if (Math.abs(cAz) > 1.25) continue;
-      const cx = W * 0.5 + cAz * (W * 0.65);
+      const cx = W * 0.5 + cAz * (W * 0.65) * zoomMult;
       const cy = horizonY * (1 - cl.el);
-      const cw = cl.w * (cl.layer === 1 ? 1.05 : 0.72);
-      const ch = cl.h * (cl.layer === 1 ? 1.25 : 0.90);
+      const cw = cl.w * (cl.layer === 1 ? 1.05 : 0.72) * (1 + spyglassBlend * 0.2);
+      const ch = cl.h * (cl.layer === 1 ? 1.25 : 0.90) * (1 + spyglassBlend * 0.2);
       const ca = cloudBaseA * (cl.layer === 1 ? 0.92 : 0.62);
-      // 云底柔影
       mctx.fillStyle = rgbStr(cloudShade, ca * 0.72);
       mctx.beginPath();
       mctx.ellipse(cx, cy + ch * 0.24, cw * 0.52, ch * 0.34, 0, 0, 6.28);
       mctx.fill();
-      // 蓬松多层云朵圆顶
       mctx.fillStyle = rgbStr(cloudCol, ca);
       mctx.beginPath();
       mctx.arc(cx - cw * 0.28, cy + ch * 0.08, ch * 0.52, 0, 6.28);
@@ -5826,8 +6195,29 @@
       }
     }
 
+    // R7: 真实风向 3D 立体风流丝带（直观展现当前季风吹向！）
+    {
+      const relWind = wrapAngle(state.windAngle - ang);
+      const windDx = Math.sin(relWind) * 52;
+      mctx.save();
+      mctx.strokeStyle = dn.nightAlpha > 0.5 ? 'rgba(180, 215, 255, 0.13)' : 'rgba(255, 255, 255, 0.19)';
+      mctx.lineWidth = 1.4;
+      for (let w = 0; w < 5; w++) {
+        const prog = ((nowSec * (0.35 + state.windPower * 0.25) + w * 0.21) % 1);
+        const wx0 = ((w * 213 + prog * (windDx * 4 + W * 0.4)) % (W + 120) + (W + 120)) % (W + 120) - 60;
+        const wy0 = horizonY * (0.32 + (w % 3) * 0.22) + Math.sin(nowSec + w) * 6;
+        const a = Math.sin(prog * Math.PI);
+        mctx.globalAlpha = a * 0.7;
+        mctx.beginPath();
+        mctx.moveTo(wx0, wy0);
+        mctx.quadraticCurveTo(wx0 + windDx * 0.5, wy0 - 6, wx0 + windDx, wy0 + 2);
+        mctx.stroke();
+      }
+      mctx.restore();
+    }
+
     // =========================================================================
-    // LAYER 2: 真实 3D 地平线大陆与岛屿轮廓（实时采样 landMask，4层远近山峦海岸线！）
+    // LAYER 2: 真实 3D 地平线大陆与岛屿轮廓（R5: 山峦倒影 + 阳坡光影 + 沙滩碎浪 + R8: 远洋帆影）
     // =========================================================================
     const coastBands = [
       { dist: 195, hMax: 30, col: lerpRgb(pal.mistCol, [58, 86, 114], 0.45), beach: null, a: 0.72 },
@@ -5839,10 +6229,11 @@
     const halfFov = Math.atan((W * 0.56) / focalX);
     for (const band of coastBands) {
       const pBand = nearRef / (band.dist + nearRef);
-      const baseY = horizonY + ySpan * pBand * 0.36; // 海岸底脚贴近透视水线
+      const baseY = horizonY + ySpan * pBand * 0.36;
       const stepW = (W + 18) / numRays;
       let inSpan = false;
-      mctx.fillStyle = rgbStr(dn.nightAlpha > 0.5 ? lerpRgb(band.col, [12, 24, 42], dn.nightAlpha * 0.82) : band.col, band.a);
+      const fillRgb = dn.nightAlpha > 0.5 ? lerpRgb(band.col, [12, 24, 42], dn.nightAlpha * 0.82) : band.col;
+      mctx.fillStyle = rgbStr(fillRgb, band.a);
       mctx.beginPath();
       for (let i = 0; i <= numRays; i++) {
         const u = i / numRays;
@@ -5852,9 +6243,8 @@
         const isLand = !isWaterMap(wx, wy);
         const sx = u * W;
         if (isLand) {
-          // 依据真实地理坐标生成恒定连绵山峰高度
           const ridge = 0.45 + 0.35 * Math.sin(wx * 0.17 + wy * 0.11) + 0.20 * Math.cos(wx * 0.31 - wy * 0.23);
-          const peakY = baseY - band.hMax * (0.45 + ridge * 0.85);
+          const peakY = baseY - band.hMax * (0.45 + ridge * 0.85) * (1 + spyglassBlend * 0.22);
           if (!inSpan) {
             mctx.moveTo(sx - stepW * 0.4, baseY + 2);
             mctx.lineTo(sx, peakY);
@@ -5874,10 +6264,9 @@
       }
       mctx.fill();
 
-      // 近岸金色沙滩 + 白色浪花拍岸线
+      // R5: 近岸海岸线倒影 + 金色沙滩 + 动态白色碎浪花
       if (band.beach) {
-        mctx.strokeStyle = rgbStr(dn.nightAlpha > 0.5 ? [88, 108, 128] : band.beach, 0.72);
-        mctx.lineWidth = band.dist < 50 ? 3.2 : 2.0;
+        const surfPulse = 0.55 + 0.45 * Math.sin(nowSec * 3.1 + band.dist);
         for (let i = 0; i < numRays; i++) {
           const u = (i + 0.5) / numRays;
           const rayA = ang + (u - 0.5) * 2 * halfFov;
@@ -5885,17 +6274,43 @@
           const wy = state.ship.y + Math.sin(rayA) * band.dist;
           if (!isWaterMap(wx, wy)) {
             const sx = u * W;
-            mctx.beginPath();
-            mctx.moveTo(sx - stepW * 0.55, baseY + 1);
-            mctx.lineTo(sx + stepW * 0.55, baseY + 1);
-            mctx.stroke();
+            // 海岸水面倒影
+            mctx.fillStyle = rgbStr(fillRgb, 0.22);
+            mctx.fillRect(sx - stepW * 0.5, baseY + 2, stepW, band.dist < 50 ? 11 : 6);
+            // 金沙滩线
+            mctx.strokeStyle = rgbStr(dn.nightAlpha > 0.5 ? [88, 108, 128] : band.beach, 0.75);
+            mctx.lineWidth = band.dist < 50 ? 3.2 : 2.0;
+            mctx.beginPath(); mctx.moveTo(sx - stepW * 0.55, baseY + 1); mctx.lineTo(sx + stepW * 0.55, baseY + 1); mctx.stroke();
+            // 拍岸白浪
+            mctx.strokeStyle = `rgba(236, 250, 255, ${(0.38 * surfPulse).toFixed(2)})`;
+            mctx.lineWidth = 1.6;
+            mctx.beginPath(); mctx.moveTo(sx - stepW * 0.45, baseY + 3.5); mctx.lineTo(sx + stepW * 0.45, baseY + 3.5); mctx.stroke();
+            // R8: 夜晚海岸远方村落星火
+            if (dn.nightAlpha > 0.35 && ((Math.floor(wx) + Math.floor(wy)) % 7 === 0)) {
+              mctx.fillStyle = `rgba(255, 224, 130, ${(0.55 + 0.4 * Math.sin(nowSec * 4 + i)).toFixed(2)})`;
+              mctx.fillRect(sx, baseY - 4, 2.2, 2.2);
+            }
           }
         }
       }
     }
 
+    // R8: 极远处地平线若隐若现的白帆剪影（营造大航海百舸争流的辽阔氛围）
+    if (weather !== 'storm') {
+      for (let s = 0; s < 3; s++) {
+        const sAz = wrapAngle((s * 2.1 - 1.4 + nowSec * 0.005) - ang);
+        if (Math.abs(sAz) > 0.72) continue;
+        const sx = W * 0.5 + sAz * (W * 0.62) * zoomMult;
+        const sy = horizonY + 1;
+        mctx.fillStyle = dn.nightAlpha > 0.5 ? 'rgba(180,210,240,0.28)' : 'rgba(255,248,232,0.55)';
+        mctx.beginPath();
+        mctx.moveTo(sx, sy - 7); mctx.lineTo(sx + 4, sy); mctx.lineTo(sx - 3, sy); mctx.closePath();
+        mctx.fill();
+      }
+    }
+
     // =========================================================================
-    // LAYER 3: 真 3D 透视滚动碧海（指数远近波浪带 + 日月倒影光柱 + 3D 洋流丝带 + 水平海雾）
+    // LAYER 3: 真 3D 透视滚动碧海（指数远近波浪带 + 日月倒影 + 月光焦散 + 漂移海雾 + 3D洋流）
     // =========================================================================
     const seaGrad = mctx.createLinearGradient(0, horizonY, 0, H);
     seaGrad.addColorStop(0, rgbStr(pal.seaFar));
@@ -5904,16 +6319,16 @@
     mctx.fillStyle = seaGrad;
     mctx.fillRect(0, horizonY, W, H - horizonY + 2);
 
-    // 日月倒影碎金光路（真实对齐日月方位！）
+    // 日月倒影碎金光路 + R10: 星夜月光波纹焦散
     if (celOnScreen && weather !== 'storm') {
-      const shimmerBands = 18;
-      const sCol = isNightSky ? [196, 224, 255] : pal.sunCol;
+      const shimmerBands = 20;
+      const sCol = isNightSky ? [196, 226, 255] : pal.sunCol;
       for (let i = 0; i < shimmerBands; i++) {
         const u = (i + 0.4) / shimmerBands;
         const zY = horizonY + Math.pow(u, 2.2) * (H - horizonY);
         const halfW = (14 + u * 64) * (0.75 + 0.25 * Math.sin(nowSec * 3.2 + i * 1.4));
         const sway = Math.sin(nowSec * 2.1 + i * 0.9) * (6 + u * 16);
-        mctx.fillStyle = rgbStr(sCol, (0.34 - u * 0.16) * (weather === 'rain' ? 0.35 : 1));
+        mctx.fillStyle = rgbStr(sCol, (0.36 - u * 0.16) * (weather === 'rain' ? 0.35 : 1));
         mctx.fillRect(celX + sway - halfW, zY, halfW * 2, 1.5 + u * 3.8);
       }
     }
@@ -5940,7 +6355,6 @@
       }
       mctx.stroke();
 
-      // 局部闪亮白浪花簇
       if (i > 4 && i % 2 === 0) {
         const foamX = (((i * 197 + Math.floor(waveScroll * 0.2)) % 100) / 100) * W + Math.sin(nowSec + i) * 18;
         const foamW = 8 + t * 34;
@@ -5949,20 +6363,49 @@
       }
     }
 
-    // 3D 顺流青金洋流丝带（当舰队驶入全球六大真实洋流时！）
-    if (activeCurrentName) {
+    // R6: 未探索迷雾海域前方漂移体积海雾团（营造神秘大航海探险张力！）
+    if (!isMapExplored(state.ship.x + fx * 75, state.ship.y + fy * 75) || weather === 'rain') {
       mctx.save();
-      for (let lane = -2; lane <= 2; lane++) {
-        const lxNear = W * 0.5 + lane * (W * 0.17);
-        const lxFar = W * 0.5 + lane * (W * 0.035);
-        mctx.strokeStyle = 'rgba(104, 248, 232, 0.34)';
-        mctx.lineWidth = 2.5;
-        mctx.setLineDash([14, 18]);
-        mctx.lineDashOffset = -nowSec * 95 - lane * 14;
-        mctx.beginPath();
-        mctx.moveTo(lxFar, horizonY + 8);
-        mctx.lineTo(lxNear, H * 0.96);
-        mctx.stroke();
+      for (let f = 0; f < 3; f++) {
+        const fxP = ((nowSec * (12 + f * 5) + f * 180 - ang * 110) % (W + 220) + (W + 220)) % (W + 220) - 110;
+        const fyP = horizonY + 12 + f * 18;
+        const fg = mctx.createRadialGradient(fxP, fyP, 8, fxP, fyP, 95);
+        fg.addColorStop(0, rgbStr(pal.mistCol, weather === 'rain' ? 0.24 : 0.18));
+        fg.addColorStop(1, rgbStr(pal.mistCol, 0));
+        mctx.fillStyle = fg;
+        mctx.beginPath(); mctx.ellipse(fxP, fyP, 95, 22, 0, 0, 6.28); mctx.fill();
+      }
+      mctx.restore();
+    }
+
+    // 3D 顺流青金洋流丝带 + R9: 2x/3x 急航两侧速度流线！
+    if (activeCurrentName || sailSpeedMult >= 2) {
+      mctx.save();
+      if (activeCurrentName) {
+        for (let lane = -2; lane <= 2; lane++) {
+          const lxNear = W * 0.5 + lane * (W * 0.17);
+          const lxFar = W * 0.5 + lane * (W * 0.035);
+          mctx.strokeStyle = 'rgba(104, 248, 232, 0.34)';
+          mctx.lineWidth = 2.5;
+          mctx.setLineDash([14, 18]);
+          mctx.lineDashOffset = -nowSec * 95 - lane * 14;
+          mctx.beginPath();
+          mctx.moveTo(lxFar, horizonY + 8);
+          mctx.lineTo(lxNear, H * 0.96);
+          mctx.stroke();
+        }
+      }
+      if (sailSpeedMult >= 2 && (state.ship.speedKnots || 0) > 6) {
+        mctx.setLineDash([]);
+        mctx.strokeStyle = `rgba(180, 245, 255, ${(sailSpeedMult === 3 ? 0.22 : 0.12).toFixed(2)})`;
+        mctx.lineWidth = 1.6;
+        for (let sl = 0; sl < 6; sl++) {
+          const side = sl % 2 === 0 ? -1 : 1;
+          const phase = ((nowSec * 2.2 + sl * 0.31) % 1);
+          const x1 = W * 0.5 + side * (W * (0.28 + phase * 0.24));
+          const y1 = horizonY + 35 + phase * (H - horizonY - 50);
+          mctx.beginPath(); mctx.moveTo(x1, y1); mctx.lineTo(x1 + side * 24, y1 + 32); mctx.stroke();
+        }
       }
       mctx.restore();
     }
@@ -6252,6 +6695,50 @@
           mctx.quadraticCurveTo(sx + 6 * sc, sy - 32 * sc, sx + 14 * sc, sy - 26 * sc);
           mctx.stroke();
           draw3DLabel(mctx, sx, sy - Math.max(28, 42 * sc), `${poi.icon} ${poi.name} · ${nm}海里`, '#9beeff', false);
+        } else if (poi.kind === 'volcano') {
+          // R12: 3D 活火山秘境岛（灼热岩浆山口 + 袅袅升腾火山灰烟柱！）
+          mctx.fillStyle = dn.nightAlpha > 0.5 ? '#261d22' : '#4a352c';
+          mctx.beginPath();
+          mctx.moveTo(sx - 34 * sc, sy + 2);
+          mctx.lineTo(sx - 10 * sc, sy - 38 * sc);
+          mctx.lineTo(sx + 10 * sc, sy - 38 * sc);
+          mctx.lineTo(sx + 34 * sc, sy + 2);
+          mctx.closePath(); mctx.fill();
+          // 山顶岩浆火光
+          const magmaA = 0.65 + 0.35 * Math.sin(nowSec * 4.2 + poi.lon);
+          mctx.fillStyle = `rgba(255, 108, 36, ${magmaA.toFixed(2)})`;
+          mctx.beginPath(); mctx.ellipse(sx, sy - 37 * sc, 9 * sc, 3.5 * sc, 0, 0, 6.28); mctx.fill();
+          // 升腾灰烟团
+          for (let sm = 0; sm < 3; sm++) {
+            const pSm = ((nowSec * 0.45 + sm * 0.33) % 1);
+            mctx.fillStyle = `rgba(180, 170, 168, ${((1 - pSm) * 0.42).toFixed(2)})`;
+            mctx.beginPath();
+            mctx.arc(sx + pSm * 14 * sc + Math.sin(nowSec + sm) * 4 * sc, sy - (42 + pSm * 26) * sc, (5 + pSm * 11) * sc, 0, 6.28);
+            mctx.fill();
+          }
+          draw3DLabel(mctx, sx, sy - Math.max(36, 56 * sc), `${poi.icon} ${poi.name} · ${nm}海里`, '#ffae78', false);
+        } else if (poi.kind === 'iceberg') {
+          // R12: 3D 极地蓝晶冰山（多切面冰峰 + 水下幽蓝寒光）
+          const iceG = mctx.createRadialGradient(sx, sy, 2, sx, sy, 38 * sc);
+          iceG.addColorStop(0, 'rgba(130, 236, 255, 0.38)');
+          iceG.addColorStop(1, 'rgba(130, 236, 255, 0)');
+          mctx.fillStyle = iceG; mctx.beginPath(); mctx.ellipse(sx, sy + 2, 38 * sc, 8 * sc, 0, 0, 6.28); mctx.fill();
+          mctx.fillStyle = dn.nightAlpha > 0.5 ? '#6ba8cc' : '#dcf6ff';
+          mctx.beginPath();
+          mctx.moveTo(sx - 28 * sc, sy + 2);
+          mctx.lineTo(sx - 12 * sc, sy - 32 * sc);
+          mctx.lineTo(sx + 2 * sc, sy - 20 * sc);
+          mctx.lineTo(sx + 16 * sc, sy - 38 * sc);
+          mctx.lineTo(sx + 30 * sc, sy + 2);
+          mctx.closePath(); mctx.fill();
+          mctx.fillStyle = dn.nightAlpha > 0.5 ? '#3a6f94' : '#8fd2ec';
+          mctx.beginPath();
+          mctx.moveTo(sx + 2 * sc, sy - 20 * sc);
+          mctx.lineTo(sx + 16 * sc, sy - 38 * sc);
+          mctx.lineTo(sx + 30 * sc, sy + 2);
+          mctx.lineTo(sx + 4 * sc, sy + 2);
+          mctx.closePath(); mctx.fill();
+          draw3DLabel(mctx, sx, sy - Math.max(30, 46 * sc), `${poi.icon} ${poi.name} · ${nm}海里`, '#b2f4ff', false);
         } else {
           // 3D 漂流瓶（闪耀金环 + 波纹）
           mctx.strokeStyle = 'rgba(255, 232, 138, 0.65)';
@@ -6273,7 +6760,6 @@
         scene3DHitboxes.push({ x: sx - 20, y: sy - 28, w: 40, h: 32, kind: 'flotsam', item: obj.item, fwd });
 
       } else if (obj.kind === 'treasure' || obj.kind === 'discovery') {
-        // 冲天金色秘宝光柱！
         const beamH = Math.max(48, 125 * sc);
         const col = obj.kind === 'treasure' ? [255, 212, 74] : [132, 245, 224];
         const bGrad = mctx.createLinearGradient(sx, sy, sx, sy - beamH);
@@ -6291,7 +6777,6 @@
         const sprKey = npc.isPirate ? 'ship_pirate' : (npc.nation === '大明' ? 'ship_ming_junk' : (npc.ships >= 4 ? 'ship_carrack' : 'ship_merchant'));
         const spr = SPRITES[sprKey] || SPRITES.ship_merchant;
         const sw = Math.max(18, 62 * sc), sh = Math.max(18, 62 * sc);
-        // 船影倒影
         mctx.fillStyle = 'rgba(6, 18, 32, 0.36)';
         mctx.beginPath(); mctx.ellipse(sx, sy + 3 * sc, sw * 0.42, 4.5 * sc, 0, 0, 6.28); mctx.fill();
         if (spr && spr.complete && spr.naturalWidth > 0) {
@@ -6311,11 +6796,51 @@
     }
 
     // =========================================================================
-    // LAYER 5: 前景 3D 尾流浪花 + 2~8 艘僚舰编队 + 玩家主角旗舰（随浪起伏 & 转舵侧倾！）
+    // LAYER 5: 前景 3D 尾流浪花 + 船首破浪水花粒子 + 跃浪海豚与飞鱼 + 僚舰编队 + 主角旗舰
     // =========================================================================
     const speedNorm = Math.max(0, Math.min(1.6, (state.ship.speedKnots || 0) / 10));
-    const playerPitch = Math.sin(nowSec * 2.3) * (3.2 + speedNorm * 1.8);
-    const playerRollDraw = shipRoll + Math.cos(nowSec * 1.7) * 0.028;
+    const playerPitch = Math.sin(nowSec * 2.3) * (3.2 + speedNorm * 1.8) + (weather === 'storm' ? Math.sin(nowSec * 4.1) * 3.0 : 0);
+    const playerRollDraw = shipRoll + Math.cos(nowSec * 1.7) * (weather === 'storm' ? 0.055 : 0.028);
+
+    // R4: 晴朗海面随机伴游跃浪海豚 & 热带飞鱼（轻触海豚可鼓舞士气+4、补给+3！）
+    if (weather !== 'storm' && speedNorm > 0.15 && spyglassBlend < 0.5) {
+      const dCycle = (nowSec * 0.18) % 3.2;
+      if (dCycle < 1.15) {
+        const u = dCycle / 1.15;
+        const sideD = Math.floor(nowSec * 0.056) % 2 === 0 ? -1 : 1;
+        const dxD = W * 0.5 + sideD * (76 + Math.sin(u * Math.PI) * 18);
+        const dyD = shipY - 22 - Math.sin(u * Math.PI) * 34;
+        const rotD = sideD * (u - 0.5) * 1.1;
+        mctx.save();
+        mctx.translate(dxD, dyD);
+        mctx.rotate(rotD);
+        mctx.fillStyle = dn.nightAlpha > 0.5 ? '#5b8fb8' : '#589ec9';
+        mctx.beginPath(); mctx.ellipse(0, 0, 14, 5.5, 0, 0, 6.28); mctx.fill();
+        mctx.fillStyle = '#c8ecff';
+        mctx.beginPath(); mctx.ellipse(0, 2, 10, 2.5, 0, 0, 6.28); mctx.fill();
+        // 背鳍与尾鳍
+        mctx.fillStyle = '#3b739c';
+        mctx.beginPath(); mctx.moveTo(-2, -4); mctx.lineTo(2, -11); mctx.lineTo(5, -4); mctx.closePath(); mctx.fill();
+        mctx.restore();
+        // 跃水白浪圈
+        if (u < 0.25 || u > 0.78) {
+          mctx.strokeStyle = 'rgba(224, 248, 255, 0.65)'; mctx.lineWidth = 1.6;
+          mctx.beginPath(); mctx.ellipse(dxD, shipY - 18, 16, 4.5, 0, 0, 6.28); mctx.stroke();
+        }
+        scene3DHitboxes.push({ x: dxD - 22, y: dyD - 18, w: 44, h: 36, kind: 'dolphin', fwd: 10 });
+      }
+      // 热带飞鱼滑翔微光（低纬度海域）
+      if (Math.abs(curLat3D) < 34) {
+        const fCycle = (nowSec * 0.42 + 1.3) % 2.4;
+        if (fCycle < 0.75) {
+          const fu = fCycle / 0.75;
+          const fxFish = W * 0.5 + 92 - fu * 52;
+          const fyFish = shipY - 46 - Math.sin(fu * Math.PI) * 16;
+          mctx.fillStyle = 'rgba(218, 250, 255, 0.85)';
+          mctx.beginPath(); mctx.ellipse(fxFish, fyFish, 6, 1.8, -0.2, 0, 6.28); mctx.fill();
+        }
+      }
+    }
 
     // 5.1 旗舰 3D 扩散 V 形白浪尾流
     if (speedNorm > 0.06) {
@@ -6331,7 +6856,6 @@
       mctx.lineTo(W * 0.5 - 64 - speedNorm * 28, H + 6);
       mctx.closePath(); mctx.fill();
 
-      // 动态翻滚泡影
       for (let k = 0; k < 7; k++) {
         const u = ((k / 7) + (waveScroll * 0.35 % 1)) % 1;
         const wy = shipY + 8 + u * (H - shipY);
@@ -6349,9 +6873,9 @@
     // 5.2 2~8 艘僚舰 3D 阵型编队（纵列 / 锋矢 / 龟甲）
     const fl = getFleet();
     const form = state.formation || 'line';
-    const isPirFlag = !!state.pirateFlag;
+    const isPirFlag = !!state.pirateFlag || state.protagonist === 'barbossa';
     const heroShipSprite = (shipIdx) => {
-      if (isPirFlag) return SPRITES.ship_pirate_back || SPRITES.ship_player_back;
+      if (isPirFlag) return SPRITES.ship_pirate_back || SPRITES.ship_pirate || SPRITES.ship_player_back;
       if (shipIdx === 4 || (state.protagonist === 'lin' && shipIdx === 0)) return SPRITES.ship_ming_junk || SPRITES.ship_player_back;
       return SPRITES.ship_player_back || SPRITES.ship_player;
     };
@@ -6376,12 +6900,10 @@
       }
       escorts.push({ idx: i, shipId: fl[i], x: W * 0.5 + dxOff, y: shipY + dyOff, sc: scEsc });
     }
-    // 远僚舰先画，近僚舰后画
     escorts.sort((a, b) => a.y - b.y);
     const drawChaseShip = (cx, cy, sizePx, spr, rollRad, bobPx, isLead) => {
       mctx.save();
       mctx.translate(cx, cy + bobPx);
-      // 船底海水阴影倒影
       mctx.fillStyle = 'rgba(4, 14, 28, 0.44)';
       mctx.beginPath(); mctx.ellipse(0, 6, sizePx * 0.42, sizePx * 0.11, 0, 0, 6.28); mctx.fill();
       mctx.rotate(rollRad);
@@ -6393,7 +6915,6 @@
         mctx.fillStyle = '#fff5df';
         mctx.fillRect(-sizePx * 0.26, -sizePx * 0.78, sizePx * 0.52, sizePx * 0.46);
       }
-      // 主角旗舰专属：夜间暖金船尾灯笼 + 迎风飘扬桅顶帅旗！
       if (isLead) {
         const waveFlag = Math.sin(nowSec * 6.5) * 4;
         mctx.fillStyle = isPirFlag ? '#1c181a' : '#d63a2c';
@@ -6414,23 +6935,66 @@
       mctx.restore();
     };
 
-    const baseShipSz = Math.min(132, Math.max(94, Math.min(W * 0.29, H * 0.21)));
-    // 先画比旗舰靠前的僚舰，再画旗舰，再画靠后的僚舰
-    for (const es of escorts.filter(e => e.y < shipY)) {
-      drawChaseShip(es.x, es.y, baseShipSz * es.sc, heroShipSprite(es.shipId), playerRollDraw * 0.7, Math.sin(nowSec * 2.5 + es.idx) * 2.5, false);
-    }
-    drawChaseShip(W * 0.5, shipY, baseShipSz, heroShipSprite(fl[0]), playerRollDraw, playerPitch, true);
-    for (const es of escorts.filter(e => e.y >= shipY)) {
-      drawChaseShip(es.x, es.y, baseShipSz * es.sc, heroShipSprite(es.shipId), playerRollDraw * 0.7, Math.sin(nowSec * 2.5 + es.idx) * 2.5, false);
+    const baseShipSz = Math.min(132, Math.max(94, Math.min(W * 0.29, H * 0.21))) * (1 - spyglassBlend * 0.28);
+    if (spyglassBlend < 0.85) {
+      mctx.save();
+      mctx.globalAlpha = Math.max(0.15, 1 - spyglassBlend * 0.85);
+      for (const es of escorts.filter(e => e.y < shipY)) {
+        drawChaseShip(es.x, es.y, baseShipSz * es.sc, heroShipSprite(es.shipId), playerRollDraw * 0.7, Math.sin(nowSec * 2.5 + es.idx) * 2.5, false);
+      }
+      drawChaseShip(W * 0.5, shipY, baseShipSz, heroShipSprite(fl[0]), playerRollDraw, playerPitch, true);
+      for (const es of escorts.filter(e => e.y >= shipY)) {
+        drawChaseShip(es.x, es.y, baseShipSz * es.sc, heroShipSprite(es.shipId), playerRollDraw * 0.7, Math.sin(nowSec * 2.5 + es.idx) * 2.5, false);
+      }
+      mctx.restore();
     }
 
-    // 5.3 旗舰航速与目标状态轻提示（仅当有自动航线时在船顶上方轻浮显示）
-    if (state.ship.destName && state.ship.route && state.ship.route.length > 0) {
-      draw3DLabel(mctx, W * 0.5, shipY - baseShipSz * 0.92 - 4, `🧭 航向 ${state.ship.destName} · ${(state.ship.speedKnots || 0).toFixed(1)}节`, '#9cf6ff', false);
+    // R3: 船首破浪飞溅水花粒子（随航速与风浪飞散！）
+    if (speedNorm > 0.12 && spray3DParticles.length < 28 && Math.random() < (0.35 + speedNorm * 0.35)) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      spray3DParticles.push({
+        x: W * 0.5 + side * (16 + Math.random() * 14),
+        y: shipY - 2 + Math.random() * 8,
+        vx: side * (18 + Math.random() * 28),
+        vy: -(16 + Math.random() * 26),
+        life: 0.55 + Math.random() * 0.35,
+        age: 0,
+        sz: 1.8 + Math.random() * 2.2
+      });
+    }
+    if (spray3DParticles.length > 0) {
+      mctx.save();
+      for (let i = spray3DParticles.length - 1; i >= 0; i--) {
+        const sp = spray3DParticles[i];
+        sp.age += 0.016;
+        if (sp.age >= sp.life) { spray3DParticles.splice(i, 1); continue; }
+        sp.x += sp.vx * 0.016;
+        sp.y += sp.vy * 0.016;
+        sp.vy += 68 * 0.016;
+        const a = (1 - sp.age / sp.life) * 0.72;
+        mctx.fillStyle = `rgba(235, 252, 255, ${a.toFixed(2)})`;
+        mctx.beginPath(); mctx.arc(sp.x, sp.y, sp.sz, 0, 6.28); mctx.fill();
+      }
+      mctx.restore();
+    }
+
+    // R42: 触控点击 3D 海面金青涟漪反馈环
+    if (touch3DRipples.length > 0) {
+      mctx.save();
+      for (let i = touch3DRipples.length - 1; i >= 0; i--) {
+        const rp = touch3DRipples[i];
+        rp.age += 0.025;
+        if (rp.age >= 1) { touch3DRipples.splice(i, 1); continue; }
+        const rad = 8 + rp.age * 36;
+        mctx.strokeStyle = `rgba(130, 248, 255, ${((1 - rp.age) * 0.85).toFixed(2)})`;
+        mctx.lineWidth = 2.2 * (1 - rp.age * 0.5);
+        mctx.beginPath(); mctx.ellipse(rp.x, rp.y, rad, rad * 0.55, 0, 0, 6.28); mctx.stroke();
+      }
+      mctx.restore();
     }
 
     // =========================================================================
-    // LAYER 6: 动态气象（细雨/暴风雷电）+ 🔭 3D 瞭望声呐水平扫描弧
+    // LAYER 6: 动态气象 + 🔭 3D 瞭望扫描弧 + 🔍 单筒望远镜黄铜光学暗角与准星
     // =========================================================================
     if (weather === 'rain' || weather === 'storm') {
       const cnt = weather === 'storm' ? 62 : 30;
@@ -6462,10 +7026,36 @@
       mctx.stroke();
       mctx.restore();
     }
+
+    // R13: 单筒望远镜 1.8x 黄铜目镜暗角与航海密位准星！
+    if (spyglassBlend > 0.04) {
+      mctx.save();
+      const lensR = Math.min(W, H) * (0.48 - spyglassBlend * 0.04);
+      const vg = mctx.createRadialGradient(W * 0.5, horizonY + 12, lensR * 0.72, W * 0.5, horizonY + 12, Math.max(W, H) * 0.72);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(0.68, `rgba(10, 16, 22, ${(0.28 * spyglassBlend).toFixed(2)})`);
+      vg.addColorStop(1, `rgba(6, 10, 14, ${(0.82 * spyglassBlend).toFixed(2)})`);
+      mctx.fillStyle = vg;
+      mctx.fillRect(0, 0, W, H);
+      // 黄铜镜圈与细十字密位线
+      mctx.strokeStyle = `rgba(232, 194, 110, ${(0.65 * spyglassBlend).toFixed(2)})`;
+      mctx.lineWidth = 2;
+      mctx.beginPath(); mctx.arc(W * 0.5, horizonY + 12, lensR, 0, 6.28); mctx.stroke();
+      mctx.strokeStyle = `rgba(255, 232, 160, ${(0.32 * spyglassBlend).toFixed(2)})`;
+      mctx.lineWidth = 1;
+      mctx.beginPath();
+      mctx.moveTo(W * 0.5 - 38, horizonY + 12); mctx.lineTo(W * 0.5 - 8, horizonY + 12);
+      mctx.moveTo(W * 0.5 + 8, horizonY + 12); mctx.lineTo(W * 0.5 + 38, horizonY + 12);
+      mctx.moveTo(W * 0.5, horizonY - 18); mctx.lineTo(W * 0.5, horizonY + 4);
+      mctx.moveTo(W * 0.5, horizonY + 20); mctx.lineTo(W * 0.5, horizonY + 42);
+      mctx.stroke();
+      mctx.restore();
+    }
   }
 
   let placed3DLabels = [];
   function draw3DLabel(ctx, x, y, text, color, highlight) {
+    if (!highlight && placed3DLabels.length >= 4) return;
     ctx.save();
     ctx.font = highlight ? '800 11.5px sans-serif' : '700 11px sans-serif';
     const rect = ctx.canvas.getBoundingClientRect();
@@ -6475,21 +7065,19 @@
     // 避让右侧单手行动圆钮列
     const rightLimit = (y > ch - 275) ? (cw - 64) : (cw - 12);
     const bx = Math.max(10, Math.min(rightLimit - bw, x - bw * 0.5));
-    let by = Math.max(82, Math.min(ch - 96, y - bh * 0.5));
+    let by = Math.max(92, Math.min(ch - 96, y - bh * 0.5));
     // 自动纵向防重叠分层算法（绝不堆叠遮挡！）
-    let tries = 0;
+    let tries = 0, hit = false;
     while (tries < 4) {
-      const hit = placed3DLabels.some(r =>
-        bx < r.x + r.w + 4 && bx + bw + 4 > r.x && by < r.y + r.h + 3 && by + bh + 3 > r.y
+      hit = placed3DLabels.some(r =>
+        bx < r.x + r.w + 8 && bx + bw + 8 > r.x && by < r.y + r.h + 6 && by + bh + 6 > r.y
       );
       if (!hit) break;
-      by -= 23;
+      by -= 26;
       tries++;
     }
-    if (by < 76) {
-      if (!highlight) { ctx.restore(); return; }
-      by = 76;
-    }
+    if ((hit || by < 88) && !highlight) { ctx.restore(); return; }
+    if (by < 88) by = 88;
     placed3DLabels.push({ x: bx, y: by, w: bw, h: bh });
     ctx.fillStyle = highlight ? 'rgba(42, 26, 10, 0.88)' : 'rgba(10, 18, 32, 0.78)';
     ctx.strokeStyle = highlight ? '#ffd859' : 'rgba(224, 190, 118, 0.58)';
@@ -7197,8 +7785,39 @@
     if (helmSailBtn) helmSailBtn.textContent = rigLabel;
     const helmWheelEl = document.getElementById('helm3DWheel');
     if (helmWheelEl) helmWheelEl.style.transform = `rotate(${helmWheelDeg.toFixed(1)}deg)`;
+    const morEl = document.getElementById('hudMoraleTag');
+    if (morEl) {
+      const mVal = Math.round(state.morale || 80);
+      morEl.textContent = `🔥${mVal}`;
+      morEl.style.color = mVal >= 80 ? '#92ffbe' : (mVal < 35 ? '#ff8b7a' : '#ffcf82');
+    }
+    const formBtn = document.getElementById('hudFormBtn');
+    if (formBtn) {
+      const fNames = { line: '纵列', spear: '锋矢', turtle: '龟甲' };
+      formBtn.textContent = fNames[state.formation || 'line'] || '纵列';
+    }
     const curEl = document.getElementById('hudCurrentTag');
     if (curEl) curEl.textContent = activeCurrentName ? '· 🌊顺流' : '';
+    // R14: 3D 自动导航目标锁定与实时剩余航时 ETA 浮条
+    const tlPill = document.getElementById('targetLock3DPill');
+    const tlTxt = document.getElementById('tlText');
+    if (tlPill && tlTxt) {
+      if (sailViewMode === '3d' && state.ship.route && state.ship.route.length > 0 && state.ship.destName) {
+        let totalD = 0, px0 = state.ship.x, py0 = state.ship.y;
+        for (const rpt of state.ship.route) {
+          totalD += Math.hypot(rpt[0] - px0, rpt[1] - py0);
+          px0 = rpt[0]; py0 = rpt[1];
+        }
+        const nm = Math.max(1, Math.round(totalD * 0.9));
+        const spdMap = Math.max(6, (state.ship.speedKnots || 5) * 1.9);
+        const etaSec = Math.max(1, Math.round(totalD / spdMap));
+        const shortDest = state.ship.destName.length > 4 ? state.ship.destName.replace(/港$/, '') : state.ship.destName;
+        tlTxt.textContent = `🧭 ${shortDest} · ${nm}里 · ${etaSec}s`;
+        tlPill.classList.add('show');
+      } else {
+        tlPill.classList.remove('show');
+      }
+    }
     // v21.0 航海录红点角标（未领成就 + 可用船长天赋点）
     const navJ = document.getElementById('navJournal');
     if (navJ) {
@@ -7323,9 +7942,11 @@
           <span style="color:#d6be92;">剩余舱位 <b style="color:#8fe3e8;">${free}</b>/${spec.cargo} · 累计盈利 <b style="color:${(state.totalProfit||0)>=0?'#8ff5be':'#ff9682'};">${(state.totalProfit||0)>=0?'+':''}${(state.totalProfit||0).toLocaleString()}</b></span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="wood-btn sea" id="btnProfitRoutes">📊 暴利航线</button>
+            <button class="wood-btn" id="btnSellProfitOnly" ${getCargoCount() < 1 ? 'disabled' : ''}>📈 仅卖盈利货</button>
             <button class="wood-btn gold" id="btnSellAll" ${getCargoCount() < 1 ? 'disabled' : ''}>💰 一键清仓 (${totalPnlSign}${cv.pnl})</button>
           </div>
         </div>
+        ${state.festivalPort && state.festivalPort.portId === currentPort.id ? `<div style="color:#ffdf82; font-size:11.5px; border-top:1px dashed #634627; padding-top:5px;">🎉 今日盛典：【${state.festivalPort.name}】正在本港举行！全线出售价额外 +18%，进港士气大涨！</div>` : ''}
         ${boomPort && boomGood ? `<div style="color:#ffd878; font-size:11.5px; border-top:1px dashed #634627; padding-top:5px;">🔥 全球商情快报：【${boomPort.name}】正在高价抢购 ${boomGood.icon}${boomGood.name}（+48% 暴涨！）</div>` : ''}
         <div id="profitRoutesBox" style="display:none; border-top:1px solid #6b4b28; padding-top:7px; margin-top:2px;"></div>
       </div>
@@ -7455,6 +8076,38 @@
         };
       });
       box.style.display = 'block';
+    };
+
+    const btnProfitOnly = body.querySelector('#btnSellProfitOnly');
+    if (btnProfitOnly) btnProfitOnly.onclick = () => {
+      let rev = 0, cost = 0, soldItems = 0;
+      const festMult = (state.festivalPort && state.festivalPort.portId === currentPort.id) ? 1.18 : 1.0;
+      Object.keys(state.cargo).forEach(gid => {
+        const c = state.cargo[gid];
+        if (!c || c.qty <= 0) return;
+        const q = getPortQuote(currentPort.id, gid);
+        const effSell = Math.round(q.sellPrice * festMult);
+        if (effSell > c.avgCost) {
+          rev += c.qty * effSell;
+          cost += c.qty * c.avgCost;
+          soldItems += c.qty;
+          pMarket[gid].stock += c.qty;
+          delete state.cargo[gid];
+        }
+      });
+      if (soldItems === 0) {
+        showGloryToast('📊 当前货舱暂无在此港可盈利的货物，建议驶往他港出售！');
+        return;
+      }
+      const profit = Math.round(rev - cost);
+      state.gold += rev;
+      state.totalProfit = (state.totalProfit || 0) + profit;
+      state.tradeStreak = Math.min(5, (state.tradeStreak || 0) + 1);
+      state.morale = Math.min(100, (state.morale || 80) + 4);
+      MusicEngine.sfxCoin(); haptic(18);
+      addLog(`📈 在${currentPort.name}精准卖出 ${soldItems} 箱盈利货，净赚 💰+${profit.toLocaleString()} 金！`, 'gold');
+      showGloryToast(`📈 盈利清仓 +${profit.toLocaleString()} 金！`);
+      renderMarketTab(body); updateSidePanel(); saveGame();
     };
 
     body.querySelector('#btnSellAll').onclick = () => {
@@ -8422,6 +9075,51 @@
     const img = getTownImg(townState.tKey);
     if (img.complete && img.naturalWidth > 0) {
       tctx.drawImage(img, 0, 0, TOWN_W, TOWN_H);
+    } else {
+      // R31: 离线/加载中精绘俯视角像素港城兜底底图（阳光石板广场 + 碧蓝港湾木栈道 + 区域建筑地标！）
+      const tk = townState.tKey || 'europe';
+      const plazaCol = tk === 'ming' ? '#c8b28e' : (tk === 'oriental' ? '#d4be92' : (tk === 'caribbean' ? '#d9c698' : '#bfa988'));
+      const roofCol = tk === 'ming' ? '#a83428' : (tk === 'oriental' ? '#c9973b' : (tk === 'venice' ? '#c25236' : '#96402c'));
+      tctx.fillStyle = plazaCol;
+      tctx.fillRect(0, 0, TOWN_W, TOWN_H);
+      // 像素石板格子纹理
+      tctx.strokeStyle = 'rgba(72, 52, 32, 0.14)'; tctx.lineWidth = 1;
+      for (let gx = 0; gx < TOWN_W; gx += 32) { tctx.beginPath(); tctx.moveTo(gx, 0); tctx.lineTo(gx, TOWN_H); tctx.stroke(); }
+      for (let gy = 0; gy < TOWN_H; gy += 32) { tctx.beginPath(); tctx.moveTo(0, gy); tctx.lineTo(TOWN_W, gy); tctx.stroke(); }
+      // 底部港湾碧海 + 浪花 + 实木栈道码头
+      const seaY = TOWN_H - 125;
+      const wg = tctx.createLinearGradient(0, seaY, 0, TOWN_H);
+      wg.addColorStop(0, '#1e6e9c'); wg.addColorStop(1, '#0e3c5c');
+      tctx.fillStyle = wg; tctx.fillRect(0, seaY, TOWN_W, 125);
+      tctx.strokeStyle = 'rgba(220, 248, 255, 0.35)'; tctx.lineWidth = 2;
+      for (let wy = seaY + 18; wy < TOWN_H; wy += 26) {
+        tctx.beginPath();
+        for (let wx = 0; wx < TOWN_W; wx += 48) {
+          tctx.moveTo(wx + Math.sin(nowSec * 2 + wy) * 6, wy);
+          tctx.lineTo(wx + 24 + Math.sin(nowSec * 2 + wy) * 6, wy);
+        }
+        tctx.stroke();
+      }
+      tctx.fillStyle = '#8b633c'; tctx.fillRect(0, seaY - 12, TOWN_W, 16);
+      tctx.fillStyle = '#704926'; tctx.fillRect(TOWN_W * 0.42, seaY, TOWN_W * 0.16, 75);
+      // 各地标建筑精美俯视像素屋舍
+      for (const sp of (townState.layout.spots || [])) {
+        tctx.fillStyle = 'rgba(20, 14, 10, 0.25)';
+        tctx.fillRect(sp.x - 56, sp.y - 54, 120, 74);
+        tctx.fillStyle = '#e5d4b4';
+        tctx.fillRect(sp.x - 60, sp.y - 60, 120, 68);
+        tctx.fillStyle = roofCol;
+        tctx.fillRect(sp.x - 64, sp.y - 72, 128, 30);
+        tctx.fillStyle = '#4e2e16';
+        tctx.fillRect(sp.x - 14, sp.y - 16, 28, 24);
+      }
+      // 广场绿树装饰
+      for (let tr = 0; tr < 8; tr++) {
+        const tx = 80 + tr * 138, ty = 62 + (tr % 2) * 34;
+        tctx.fillStyle = 'rgba(18, 28, 16, 0.28)'; tctx.beginPath(); tctx.arc(tx + 4, ty + 6, 22, 0, 6.28); tctx.fill();
+        tctx.fillStyle = '#2d7a44'; tctx.beginPath(); tctx.arc(tx, ty, 20, 0, 6.28); tctx.fill();
+        tctx.fillStyle = '#47a35e'; tctx.beginPath(); tctx.arc(tx - 5, ty - 5, 11, 0, 6.28); tctx.fill();
+      }
     }
 
     // 绘制城内可探索闪光宝箱
@@ -8879,11 +9577,15 @@
           “船长，要不要请大家喝一杯朗姆酒、摆一桌水手庆功宴，或者来一局骰子豪赌？”
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
-          <button class="wood-btn gold" id="btnFeast" style="width:100%; white-space:normal; line-height:1.3;" ${state.gold < 90 ? 'disabled' : ''}>🍖 水手庆功宴 (90金 · 补给+35 · 航速+10% · 炮+18%)</button>
+          <button class="wood-btn gold" id="btnFeast" style="width:100%; white-space:normal; line-height:1.3;" ${state.gold < 90 ? 'disabled' : ''}>🍖 水手庆功宴 (90金 · 补给+35 · 士气+20 · 炮+18%)</button>
           <button class="wood-btn gold" id="btnTreat">🍻 请水手喝酒 (40金 · 奇观)</button>
           <button class="wood-btn sea" id="btnHostessWine">🍷 请女侍品酒 (60金 · 商情+补给)</button>
           <button class="wood-btn" id="btnTradeTip">📈 本地航线 (25金)</button>
           <button class="wood-btn" id="btnCrewChat">💬 伙伴闲聊</button>
+          <button class="wood-btn sea" id="btnPoiRumor" ${state.gold < 45 ? 'disabled' : ''}>🕵️ 秘境情报 (45金 · 点亮未知岛)</button>
+          <button class="wood-btn" id="btnRumMorale" ${state.gold < 60 ? 'disabled' : ''}>🥃 赏朗姆酒 (60金 · 士气+25)</button>
+          <button class="wood-btn ${state.insurance ? '' : 'gold'}" id="btnCargoIns" ${state.insurance || state.gold < 120 ? 'disabled' : ''}>${state.insurance ? '🛡️ 货舱保险生效中' : '🛡️ 远洋货舱险 (120金 · 战败赔70%)'}</button>
+          <button class="wood-btn ${(state.marqueNations||[]).includes(natKey) ? '' : 'crimson'}" id="btnMarque" ${(state.marqueNations||[]).includes(natKey) || state.gold < 350 ? 'disabled' : ''}>${(state.marqueNations||[]).includes(natKey) ? `📜 已持${natKey}私掠证` : `📜 购${natKey}私掠证 (350金·合法劫掠敌船)`}</button>
         </div>
       </div>
       <div class="good-card" style="padding:14px; background:linear-gradient(135deg,#2f1f14,#22150d); border-color:#c99b4f; margin-bottom:10px;">
@@ -8918,6 +9620,54 @@
         </div>
       </div>
     `;
+    const bPoiR = body.querySelector('#btnPoiRumor');
+    if (bPoiR) bPoiR.onclick = () => {
+      if (state.gold < 45) return;
+      const unseen = SEA_POIS.filter(p => !(state.exploredPois || []).includes(p.id) && !(state.discoveredPois || []).includes(p.id));
+      if (!unseen.length) {
+        body.querySelector('#tavernOut').textContent = '🕵️ 情报贩子：“船长，七海所有 36 处秘境你都已知晓坐标啦！”';
+        return;
+      }
+      state.gold -= 45;
+      const pick = unseen[Math.floor(Math.random() * unseen.length)];
+      const [px, py] = geoToMap(pick.lon, pick.lat);
+      revealFogAt(px, py, 108, true);
+      if (!state.discoveredPois) state.discoveredPois = [];
+      state.discoveredPois.push(pick.id);
+      MusicEngine.sfxDiscovery(); haptic(18);
+      body.querySelector('#tavernOut').textContent = `🕵️ 情报贩子悄悄在海图上圈出【${pick.icon}${pick.name}】(${pick.sea})的精确经纬！你的 3D 罗盘青色菱标已为你指引方向！`;
+      addLog(`🕵️ 酒馆购得秘境情报：点亮【${pick.name}】(${pick.sea})！`, 'teal');
+      updateSidePanel(); saveGame(); renderTavernTab(body);
+    };
+    const bRum = body.querySelector('#btnRumMorale');
+    if (bRum) bRum.onclick = () => {
+      if (state.gold < 60) return;
+      state.gold -= 60;
+      state.morale = Math.min(100, (state.morale || 80) + 25);
+      MusicEngine.sfxCoin(); haptic(16);
+      body.querySelector('#tavernOut').textContent = `🥃 全舰水手举杯痛饮加勒比陈酿朗姆酒，高唱航海歌谣！当前士气 🔥${state.morale}/100！`;
+      addLog(`🥃 赏赐全舰陈酿朗姆酒！船员士气飙升至 🔥${state.morale}/100！`, 'gold');
+      updateSidePanel(); saveGame(); renderTavernTab(body);
+    };
+    const bIns = body.querySelector('#btnCargoIns');
+    if (bIns) bIns.onclick = () => {
+      if (state.insurance || state.gold < 120) return;
+      state.gold -= 120; state.insurance = true;
+      MusicEngine.sfxCoin(); haptic(16);
+      addLog('🛡️ 已在港口商会投保【远洋货舱险】：若遭遇海战失利，将自动获赔 70% 金币与货损！', 'teal');
+      showGloryToast('🛡️ 远洋货舱保险已生效！');
+      updateSidePanel(); saveGame(); renderTavernTab(body);
+    };
+    const bMarq = body.querySelector('#btnMarque');
+    if (bMarq) bMarq.onclick = () => {
+      if (!state.marqueNations) state.marqueNations = [];
+      if (state.marqueNations.includes(natKey) || state.gold < 350) return;
+      state.gold -= 350; state.marqueNations.push(natKey);
+      MusicEngine.sfxVictory(); haptic(22);
+      addLog(`📜 获颁【${natKey}皇家私掠许可证】！此后截获他国商队将免除海盗恶名！`, 'gold');
+      showGloryToast(`📜 获颁【${natKey}皇家私掠证】！`);
+      updateSidePanel(); saveGame(); renderTavernTab(body);
+    };
     const btnBM = body.querySelector('#btnBuyBlackMarket');
     if (btnBM) btnBM.onclick = () => {
       if (bmBought || state.gold < bmDeal.cost) return;
@@ -9246,7 +9996,7 @@
             <b style="font-size:12.5px; color:#ffe9b0;">${idx === 0 ? '👑 旗舰' : `⛵ ${idx + 1}号舰`}</b>
             <span style="font-size:11px; color:#cbb692;">载${s.cargo} · 炮${s.guns} · 速${Math.round(s.speed*100)}%</span>
           </div>
-          <div style="font-size:12px; color:#fff2d2;">${s.name}</div>
+          <div style="font-size:12px; color:#fff2d2;">${idx === 0 ? curSpec.name : s.name}</div>
           <div style="display:flex; gap:4px; margin-top:2px;">
             ${idx > 0 ? `<button class="wood-btn" style="padding:3px 6px; font-size:11px; flex:1;" data-setflag="${idx}">设旗舰</button>` : ''}
             ${fl.length > 1 ? `<button class="wood-btn" style="padding:3px 6px; font-size:11px; flex:1;" data-sellship="${idx}">卖 ${sellVal}金</button>` : '<span style="font-size:11px; color:#99886c;">主舰不可售</span>'}
@@ -9374,7 +10124,31 @@
       `;
     }).join('');
 
+    const up3 = state.shipUpgrades || { copper: 0, oak: 0, silk: 0 };
+    const UP3_META = [
+      { key: 'copper', icon: '🥉', name: '铜皮包底', desc: '航速 +6%/级（抗藤壶）', baseCost: 260 },
+      { key: 'oak',    icon: '🪵', name: '铁木龙骨', desc: '全舰耐久 +25/级',      baseCost: 280 },
+      { key: 'silk',   icon: '🎐', name: '东方丝帆', desc: '顺风提速 +5%/级',      baseCost: 300 }
+    ];
+    const up3Html = UP3_META.map(u => {
+      const lv = up3[u.key] || 0;
+      const cost = Math.round(u.baseCost * (1 + lv * 0.75));
+      const can = lv < 5 && state.gold >= cost;
+      return `
+        <div class="good-card" style="padding:9px; border-color:${lv > 0 ? '#7ad9e0' : '#5e4528'};">
+          <div class="good-top"><span class="good-name" style="font-size:12.5px;">${u.icon} ${u.name}</span><span class="pill ${lv >= 5 ? 'cheap' : ''}">Lv.${lv}/5</span></div>
+          <div style="font-size:11px; color:#d8c49e; margin:4px 0 6px;">${u.desc}</div>
+          ${lv < 5
+            ? `<button class="wood-btn sea" data-up3="${u.key}" data-cost="${cost}" style="width:100%; font-size:11px; padding:5px 4px;" ${can ? '' : 'disabled'}>🔨 精工强化 (${cost}金)</button>`
+            : `<button class="wood-btn" style="width:100%; font-size:11px; padding:5px 4px;" disabled>✦ 已满级</button>`}
+        </div>
+      `;
+    }).join('');
+
     html += `</div>
+      <div style="font-size:13px; font-weight:800; color:#8ef5f7; margin:14px 0 8px;">⚓ 船体三大精工底装（铜皮 / 铁木 / 丝帆 · 最高 Lv.5）</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(112px, 1fr)); gap:6px;">${up3Html}</div>
+
       <div style="font-size:13px; font-weight:800; color:#ffe082; margin:14px 0 8px;">⚙️ 旗舰深度武装改装（全舰队永久强化）</div>
       <div class="trade-grid">${refitHtml}</div>
 
@@ -9397,6 +10171,23 @@
       </div>
     `;
     body.innerHTML = html;
+
+    body.querySelectorAll('[data-up3]').forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.dataset.up3;
+        const cost = Number(btn.dataset.cost) || 300;
+        if (!state.shipUpgrades) state.shipUpgrades = { copper: 0, oak: 0, silk: 0 };
+        if ((state.shipUpgrades[key] || 0) >= 5 || state.gold < cost) return;
+        state.gold -= cost;
+        state.shipUpgrades[key] = (state.shipUpgrades[key] || 0) + 1;
+        if (key === 'oak') state.hp = Math.min(getShipSpec().maxHp, state.hp + 25);
+        MusicEngine.sfxVictory(); haptic(20);
+        const nm = UP3_META.find(x => x.key === key)?.name || key;
+        addLog(`⚓ 船厂精工强化完成：【${nm}】升至 Lv.${state.shipUpgrades[key]}！`, 'gold');
+        showGloryToast(`⚓ 【${nm}】升至 Lv.${state.shipUpgrades[key]}！`);
+        renderShipyardTab(body); updateSidePanel(); saveGame();
+      };
+    });
 
     body.querySelectorAll('[data-formation]').forEach(btn => {
       btn.onclick = () => {
@@ -9599,6 +10390,23 @@
       const rg = rp.demand[Math.floor(Math.random() * rp.demand.length)] || 'porcelain';
       state.boom = { portId: rp.id, goodId: rg };
       addLog(`🔥 商情快报：【${rp.name}】正在高价抢购 ${GOODS[rg].icon}${GOODS[rg].name}（+48%）！`, 'gold');
+    }
+    // R39: 全球港口动态盛典庆典（+18% 全线高价收购 + 士气大涨！）
+    if ((state.day % 5 === 0) || Math.random() < 0.25) {
+      const fests = [
+        { portId: 'venice',   name: '威尼斯面具狂欢节' },
+        { portId: 'quanzhou', name: '泉州刺桐元宵灯会' },
+        { portId: 'lisbon',   name: '里斯本黄金航海节' },
+        { portId: 'havana',   name: '哈瓦那朗姆盛典' },
+        { portId: 'istanbul', name: '伊斯坦布尔香料大集' },
+        { portId: 'nagasaki', name: '长崎樱花海神祭' }
+      ];
+      const pickF = fests[Math.floor(Math.random() * fests.length)];
+      const fp = PORTS.find(p => p.id === pickF.portId);
+      if (fp) {
+        state.festivalPort = pickF;
+        addLog(`🎉 全球盛典快报：【${fp.name}】开启《${pickF.name}》，全线收购价额外 +18%！`, 'gold');
+      }
     }
     PORTS.forEach(p => {
       Object.keys(GOODS).forEach(gid => {
@@ -10243,6 +11051,9 @@
       },
       playerGuns: Math.round((spec.guns + (hasBarb ? 15 : 0)) * (1 + getActiveFigurehead().gunBonus + ((state.proofs || []).includes('carib') ? 0.12 : 0) + (getNationRep('英格兰') >= 40 ? 0.08 : 0) + getRankInfo(state.fame).dmgBonus + (state.moraleBoost ? 0.18 : 0))),
       hasBarb, hasClau, hasAisha: !!(state.crew && state.crew.includes('aisha')), hadMorale: !!state.moraleBoost,
+      windAdv: Math.cos((state.ship.angle || 0) - (state.windAngle || 0)) > 0.15,
+      combo: 0,
+      sinkProg: 0,
       rage: 35,
       chainCd: 0,
       evadeCd: 0,
@@ -10261,13 +11072,14 @@
     document.getElementById('btBtnAuto').textContent = '⚔️ 自动';
     document.getElementById('btRudderWheel').style.transform = 'rotate(0deg)';
     document.getElementById('btBuffHint').textContent =
-      `火力 ${battle.playerGuns} vs ${battle.enemy.guns}门${hasBarb ? ' · 炮击+15' : ''}${hasClau ? ' · 闪避+15%' : ''}${battle.hadMorale ? ' · 🔥士气+18%' : ''}`;
+      `火力 ${battle.playerGuns} vs ${battle.enemy.guns}门${battle.windAdv ? ' · 🍃上风位+18%' : ''}${(state.morale || 80) >= 80 ? ' · 🔥高昂暴击+15%' : ''}${hasBarb ? ' · 炮击+15' : ''}${hasClau ? ' · 闪避+15%' : ''}`;
     document.getElementById('btLog').textContent = tmpl.taunt
       ? `👑 【${tmpl.name}】：${tmpl.taunt}`
-      : `🏴‍☠️ 遭遇【${tmpl.name}】！海风呼啸，炮手已就位，请下达指令！`;
+      : `🏴‍☠️ 遭遇【${tmpl.name}】！${battle.windAdv ? '我方占据上风位优势(+18%炮伤)！' : ''}海风呼啸，炮手已就位！`;
     document.getElementById('battleModal').classList.add('open');
     MusicEngine.setMode('battle');
     updateBattleUI();
+    try { renderBattle(0.016, performance.now() / 1000); } catch (err) { console.error('Initial battle render err:', err); }
   }
 
   function updateBattleUI() {
@@ -10342,14 +11154,24 @@
     const safeCount = Math.max(1, Math.min(8, Number(count) || 2));
     const startX = fromLeft ? battle.playerX + 16 : battle.enemyX - 16;
     const targetX = fromLeft ? battle.enemyX : battle.playerX;
+    let impactFired = false;
+    const safeImpact = () => {
+      if (impactFired) return;
+      impactFired = true;
+      if (onImpact) onImpact();
+      try { if (battle) renderBattle(0.016, performance.now() / 1000); } catch (e) {}
+    };
+    let maxEndMs = 0;
     for (let i = 0; i < safeCount; i++) {
+      const dur = 0.45 + Math.random() * 0.12;
+      maxEndMs = Math.max(maxEndMs, (i * 0.08 + dur) * 1000);
       battle.balls.push({
         x: startX, y: 74 + (Math.random() - 0.5) * 10,
         sx: startX, tx: targetX + (Math.random() - 0.5) * 18,
-        t: -i * 0.08, dur: 0.45 + Math.random() * 0.12,
+        t: -i * 0.08, dur,
         arc: 22 + Math.random() * 14,
         color, isChain,
-        onHit: i === safeCount - 1 ? onImpact : null
+        onHit: i === safeCount - 1 ? safeImpact : null
       });
       // 炮口白烟火光
       for (let k = 0; k < 4; k++) {
@@ -10362,6 +11184,13 @@
         });
       }
     }
+    const curBattleRef = battle;
+    setTimeout(() => {
+      if (!impactFired && battle && battle === curBattleRef && !battle.over) {
+        battle.balls = [];
+        safeImpact();
+      }
+    }, Math.round(maxEndMs + 420));
     MusicEngine.sfxCannon();
   }
 
@@ -10430,6 +11259,7 @@
       state.gold += goldGain;
       state.fame += fameGain;
       state.supply = Math.min(state.maxSupply, state.supply + 18);
+      state.morale = Math.min(100, (state.morale || 80) + 12);
       state.battlesWon = (state.battlesWon || 0) + 1;
       if (state.contract && state.contract.type === 'hunt' && !battle.enemy.isMerchant) {
         state.contract.progress = Math.min(state.contract.target, (state.contract.progress || 0) + 1);
@@ -10486,7 +11316,8 @@
       const items = [
         `💰 +${goldGain.toLocaleString()}金`,
         `🌟 +${fameGain}名声`,
-        `💧 补给+18`
+        `💧 补给+18`,
+        `🔥 士气+12`
       ];
       if (relicDropTxt) items.push(relicDropTxt);
       if (lootQty > 0 && GOODS[lootGid]) items.push(`📦 ${GOODS[lootGid].icon}${GOODS[lootGid].name}×${lootQty}`);
@@ -10494,10 +11325,17 @@
 
       let dipTxt = '';
       if (battle.enemy.isMerchant && battle.enemy.nation && state.nations && state.nations[battle.enemy.nation]) {
-        state.nations[battle.enemy.nation].rep = Math.max(-100, state.nations[battle.enemy.nation].rep - 30);
-        state.notoriety = (state.notoriety || 0) + 30;
-        dipTxt = `🏴‍☠️ ${battle.enemy.nation}友好-30 · 恶名+30`;
-        addLog(`🏴‍☠️ 劫掠【${battle.enemy.name}】大获全胜！${items.join(' · ')}（${dipTxt}）`, 'rose');
+        const hasMarque = (state.marqueNations || []).some(mn => mn !== battle.enemy.nation);
+        if (hasMarque) {
+          state.nations[battle.enemy.nation].rep = Math.max(-100, state.nations[battle.enemy.nation].rep - 12);
+          dipTxt = `📜 皇家私掠证生效（免除海盗恶名！）`;
+          addLog(`📜 奉皇家私掠证截获【${battle.enemy.name}】！${items.join(' · ')}（免恶名）`, 'gold');
+        } else {
+          state.nations[battle.enemy.nation].rep = Math.max(-100, state.nations[battle.enemy.nation].rep - 30);
+          state.notoriety = (state.notoriety || 0) + 30;
+          dipTxt = `🏴‍☠️ ${battle.enemy.nation}友好-30 · 恶名+30`;
+          addLog(`🏴‍☠️ 劫掠【${battle.enemy.name}】大获全胜！${items.join(' · ')}（${dipTxt}）`, 'rose');
+        }
       } else {
         const nearNat = battle.enemy.nation && MAJOR_NATIONS.includes(battle.enemy.nation) ? battle.enemy.nation : (selectedPort ? getPortNationKey(selectedPort) : '葡萄牙');
         const repAdd = battle.enemy.isBoss ? 22 : 12;
@@ -10509,24 +11347,33 @@
         `<div style="color:#ffe28c; font-weight:800; margin-bottom:3px;">🏆 ${battle.enemy.isBoss ? '史诗霸主讨伐大捷！' : (boarded ? '接舷白刃大捷！' : '海战完胜！')} 击溃【${battle.enemy.name}】</div>` +
         `<div style="color:#c8ffe0; font-size:11.5px; line-height:1.5;">${items.join(' · ')} · <span style="color:#ffd896;">${dipTxt}</span></div>`;
     } else {
-      // 真实战败惩罚：现金赔损 18%（220~1800金）、35% 货物沉海、补给 -25、名声 -30、3艘以上损毁1艘护卫舰
+      // 真实战败惩罚 + R35 皇家海难保险理赔 70%！
       const lostGold = Math.min(state.gold, Math.max(220, Math.min(1800, Math.round(state.gold * 0.18))));
       state.gold = Math.max(0, state.gold - lostGold);
       const lostFame = Math.min(state.fame, 30);
       state.fame = Math.max(0, state.fame - lostFame);
       state.supply = Math.max(10, state.supply - 25);
+      state.morale = Math.max(15, (state.morale || 80) - 22);
       state.hp = Math.max(18, Math.round(spec.maxHp * 0.20));
 
-      let lostCargoCount = 0;
+      let lostCargoCount = 0, lostCargoVal = 0;
       Object.keys(state.cargo).forEach(gid => {
         const c = state.cargo[gid];
         if (c && c.qty > 0) {
           const drop = Math.max(1, Math.floor(c.qty * 0.35));
           c.qty -= drop;
           lostCargoCount += drop;
+          lostCargoVal += drop * (c.avgCost || (GOODS[gid]?.base || 80));
           if (c.qty <= 0) delete state.cargo[gid];
         }
       });
+
+      let insurancePay = 0;
+      if (state.insurance) {
+        insurancePay = Math.round((lostGold + lostCargoVal) * 0.70);
+        state.gold += insurancePay;
+        state.insurance = false;
+      }
 
       let sunkShipName = '';
       const fl = getFleet();
@@ -10539,10 +11386,11 @@
       const losses = [`💸 -${lostGold.toLocaleString()}金`, `🌟 -${lostFame}名声`, `💧 补给-25`];
       if (lostCargoCount > 0) losses.push(`📦 ${lostCargoCount}箱货物沉海`);
       if (sunkShipName) losses.push(`💥 护卫舰【${sunkShipName}】战沉`);
+      if (insurancePay > 0) losses.push(`🛡️ 海难保险理赔 +${insurancePay.toLocaleString()}金!`);
       MusicEngine.sfxAlert();
       logEl.innerHTML =
         `<div style="color:#ff9c8a; font-weight:800; margin-bottom:3px;">💀 海战溃败 · 旗舰重创突围！</div>` +
-        `<div style="color:#ffd2c8; font-size:11.5px; line-height:1.5;">战损惩罚：${losses.join(' · ')}（请速回港修船！）</div>`;
+        `<div style="color:#ffd2c8; font-size:11.5px; line-height:1.5;">战损结算：${losses.join(' · ')}（请速回港修船！）</div>`;
       addLog(`💀 海战失利突围！战损：${losses.join(' · ')}`, 'rose');
     }
     updateSidePanel(); saveGame();
@@ -10674,21 +11522,26 @@
       }
     } else if (type === 'fire') {
       battle.rage = Math.min(100, (battle.rage || 0) + 34);
+      battle.combo = Math.min(4, (battle.combo || 0) + 1);
       const ammo = state.ammoType || 'solid';
       const ammoMult = ammo === 'solid' ? 1.06 : (ammo === 'fire' ? 0.88 : 0.86);
       const ammoCol = ammo === 'fire' ? '#ff6b35' : (ammo === 'grape' ? '#c98bff' : '#ffe17d');
       const tBonus = battle.tAngle === 1 ? 1.28 : 1.0;
-      const critChance = (battle.hasBarb ? 0.35 : 0.22) + (gb.crit || 0);
+      const windMult = battle.windAdv ? 1.18 : 1.0;
+      const comboMult = 1 + Math.max(0, battle.combo - 1) * 0.12;
+      const moraleCrit = (state.morale || 80) >= 80 ? 0.15 : 0;
+      const critChance = (battle.hasBarb ? 0.35 : 0.22) + (gb.crit || 0) + moraleCrit;
       const crit = Math.random() < critChance;
-      const dmg = Math.round((14 + battle.playerGuns * 0.95) * ammoMult * tBonus * (crit ? 1.48 : (0.9 + Math.random() * 0.25)));
-      const ammoNote = ammo === 'fire' ? '🔥燃烧弹引燃敌舰甲板(灼烧2轮)！' : (ammo === 'grape' ? '🍇葡萄弹扫清甲板(下次接舷+35%)！' : '💣实心穿甲弹重创敌舰！');
-      document.getElementById('btLog').textContent = `🔥 全舷火炮齐射！${battle.tAngle === 1 ? '【T字抢风+28%】' : ''}${ammoNote}${crit ? ' 💥精准暴击！' : ''}`;
+      const dmg = Math.round((14 + battle.playerGuns * 0.95) * ammoMult * tBonus * windMult * comboMult * (crit ? 1.48 : (0.9 + Math.random() * 0.25)));
+      const ammoNote = ammo === 'fire' ? '🔥燃烧弹引燃敌舰(灼烧2轮)！' : (ammo === 'grape' ? '🍇葡萄弹扫清甲板(下次接舷+35%)！' : '💣实心穿甲弹重创敌舰！');
+      const comboTxt = battle.combo >= 2 ? ` 【🔥${battle.combo}连齐射×${comboMult.toFixed(2)}】` : '';
+      document.getElementById('btLog').textContent = `🔥 全舷火炮齐射！${battle.tAngle === 1 ? '【T字抢风+28%】' : ''}${battle.windAdv ? '【🍃上风位+18%】' : ''}${comboTxt}${ammoNote}${crit ? ' 💥精准暴击！' : ''}`;
       spawnVolley(true, Math.min(6, Math.max(3, Math.round(battle.playerGuns / 7))), ammoCol, false, () => {
         if (!battle || battle.over) return;
         battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
         if (ammo === 'fire') battle.enemy.burn = 2;
         if (ammo === 'grape') battle.grapeBuff = true;
-        const popTxt = crit ? `💥 暴击 -${dmg}!` : (ammo === 'fire' ? `🔥 燃弹 -${dmg}` : (ammo === 'grape' ? `🍇 葡萄 -${dmg}` : `-${dmg}`));
+        const popTxt = crit ? `💥 暴击 -${dmg}!` : (battle.combo >= 3 ? `🔥 连射 -${dmg}!` : (ammo === 'fire' ? `🔥 燃弹 -${dmg}` : (ammo === 'grape' ? `🍇 葡萄 -${dmg}` : `-${dmg}`)));
         addImpactFX(battle.enemyX, 72, popTxt, crit ? '#ffcf48' : ammoCol, crit ? 0.42 : 0.28);
         checkBossPhase2();
         updateBattleUI();
@@ -10900,8 +11753,13 @@
       const bob = Math.sin(nowSec * 3.4 + idx * 1.4 + (isEnemy ? 2 : 0)) * 2.5;
       const spKey = isEnemy ? (battle.enemy.isMerchant ? 'ship_merchant' : 'ship_pirate') : (state.pirateMode ? 'ship_pirate' : 'ship_player');
       const spr = SPRITES[spKey];
+      const sinking = isEnemy && hpRatio <= 0;
+      if (sinking && idx === 0) battle.sinkProg = Math.min(1, (battle.sinkProg || 0) + dt * 0.65);
+      const sinkY = sinking ? (battle.sinkProg || 0) * 26 : 0;
+      const sinkRot = sinking ? (battle.sinkProg || 0) * 0.42 : 0;
       g.save();
-      g.translate(Math.round(x), Math.round(y + bob));
+      g.translate(Math.round(x), Math.round(y + bob + sinkY));
+      if (sinking) g.globalAlpha = Math.max(0.12, 1 - (battle.sinkProg || 0) * 0.85);
       // 白色尾迹与水影
       g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 2;
       const dir = facingRight ? 1 : -1;
@@ -10910,12 +11768,30 @@
       g.beginPath(); g.ellipse(0, 14, 24, 7, 0, 0, 6.28); g.fill();
 
       g.save();
+      if (sinkRot) g.rotate(sinkRot);
       if (!facingRight) g.scale(-1, 1);
       if (spr && spr.complete && spr.naturalWidth > 0) {
         const sz = idx === 0 ? 74 : 58;
         g.drawImage(spr, -sz / 2, -sz + 20, sz, sz);
       }
       g.restore();
+
+      // R24: 血量低于 50% 战船起火冒浓烟，沉没时翻涌白沫！
+      if (hpRatio > 0 && hpRatio < 0.5) {
+        for (let s = 0; s < 3; s++) {
+          const sp = ((nowSec * 1.4 + s * 0.33 + idx) % 1);
+          g.fillStyle = `rgba(42, 38, 44, ${((1 - sp) * 0.58).toFixed(2)})`;
+          g.beginPath(); g.arc((s - 1) * 8 + sp * 10, -14 - sp * 28, 4 + sp * 8, 0, 6.28); g.fill();
+        }
+        const flH = 7 + Math.sin(nowSec * 14 + idx) * 3;
+        g.fillStyle = '#ff6b2b';
+        g.beginPath(); g.arc(0, -10, flH * 0.65, 0, 6.28); g.fill();
+        g.fillStyle = '#ffe066';
+        g.beginPath(); g.arc(0, -10, flH * 0.35, 0, 6.28); g.fill();
+      } else if (sinking) {
+        g.strokeStyle = 'rgba(225, 248, 255, 0.72)'; g.lineWidth = 2;
+        g.beginPath(); g.ellipse(0, 12 - sinkY * 0.4, 26 + (battle.sinkProg || 0) * 16, 7, 0, 0, 6.28); g.stroke();
+      }
 
       // 单舰迷你血条
       const bw = idx === 0 ? 34 : 26;
@@ -11224,6 +12100,12 @@
           <div style="height:6px; background:#09111a; border-radius:3px; overflow:hidden; border:1px solid #3c6b82; margin-bottom:6px;">
             <div style="height:100%; width:${Math.min(100, state.explorePct || 0)}%; background:linear-gradient(90deg,#3bc6d4,#8ff5be);"></div>
           </div>
+          ${(() => {
+            const unrep = Math.max(0, (state.exploredPois || []).length - (state.claimedPoiReports || 0));
+            return unrep > 0
+              ? `<button class="wood-btn gold" id="btnClaimPoiReport" style="width:100%; margin-bottom:7px; padding:5px 8px; font-size:11.5px;">🏛️ 向皇家学会呈报 +${unrep} 处新秘境（领 💰+${unrep * 90}金 · 🌟+${unrep * 25}声望）</button>`
+              : `<div style="font-size:10.5px; color:#9cc9cf; margin-bottom:6px; background:#101a24; border:1px solid #2e4c5e; border-radius:4px; padding:4px 7px;">🏛️ 皇家学会秘境档案：已呈报 ${state.claimedPoiReports || 0}/${SEA_POIS.length} 处（每探明1处新秘境可领 +90金 / +25声望）</div>`;
+          })()}
           <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#cbb48a; margin-bottom:3px;">
             <span>${rank.next ? `距【${rank.next.name}】还差 ${Math.max(0, rank.next.min - Math.floor(state.fame))} 声望` : '👑 已登顶七海最高爵位！'}</span>
             <b>${rank.progress}%</b>
@@ -11263,6 +12145,24 @@
         <div class="disc-grid">${discHtml}</div>
       </div>
     `;
+    const btnPoiRep = document.getElementById('btnClaimPoiReport');
+    if (btnPoiRep) {
+      btnPoiRep.onclick = () => {
+        const exploredCnt = (state.exploredPois || []).length;
+        const unrep = Math.max(0, exploredCnt - (state.claimedPoiReports || 0));
+        if (unrep <= 0) return;
+        const g = unrep * 90, f = unrep * 25;
+        state.claimedPoiReports = exploredCnt;
+        state.gold += g;
+        state.fame += f;
+        state.morale = Math.min(100, (state.morale ?? 85) + 5);
+        MusicEngine.sfxVictory(); haptic(28);
+        addLog(`🏛️ 向皇家学会呈报了 ${unrep} 处新探明秘境，获颁拨款 💰+${g}金 · 🌟+${f}声望！`, 'gold');
+        showGloryToast(`🏛️ 皇家学会嘉奖！+${g}金 · +${f}声望`);
+        updateSidePanel(); saveGame();
+        openJournal();
+      };
+    }
     document.querySelectorAll('[data-learn-talent]').forEach(btn => {
       btn.onclick = () => {
         const tid = btn.dataset.learnTalent;
@@ -11320,8 +12220,28 @@
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.code === 'Space' && document.getElementById('dialogueOverlay').classList.contains('open')) { e.preventDefault(); advanceDialogue(); return; }
-    if (e.code === 'Space' && state.started && !isModalOpen()) { e.preventDefault(); triggerNearby(); }
-    if (e.code === 'Escape') { closePort(); document.getElementById('journalModal').classList.remove('open'); document.getElementById('crewModal').classList.remove('open'); }
+    if (e.code === 'Space' && state.started && !isModalOpen()) { e.preventDefault(); triggerNearby(); return; }
+    if (e.code === 'Escape') {
+      closePort();
+      ['journalModal','crewModal','portNavModal','fishingModal','huntModal','encounterModal'].forEach(id => {
+        document.getElementById(id)?.classList.remove('open');
+      });
+      return;
+    }
+    if (state && state.started && !isModalOpen() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.code === 'KeyM') { e.preventDefault(); document.getElementById('btnToggleView3D')?.click(); }
+      else if (e.code === 'KeyV') { e.preventDefault(); document.getElementById('btnSpyglassZoom')?.click(); }
+      else if (e.code === 'KeyL') { e.preventDefault(); triggerLookoutPulse(); }
+      else if (e.code === 'KeyQ' || e.code === 'KeyE') { e.preventDefault(); document.getElementById('sailCompassStrip')?.click(); }
+      else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
+        const mult = e.code === 'Digit1' ? 1 : (e.code === 'Digit2' ? 2 : 3);
+        sailSpeedMult = mult;
+        const sb = document.getElementById('btnSpeedMult');
+        if (sb) sb.textContent = `⚡ ${sailSpeedMult}x`;
+        MusicEngine.sfxClick();
+        showGloryToast(`⚡ 航速切换为 ${sailSpeedMult}x`);
+      }
+    }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
 
@@ -11467,6 +12387,11 @@
   let lastTime = performance.now();
   let lastTimeStr = '';
   function update(dt) {
+    // 🐬 海豚互动冷却与低补给士气衰减
+    if (dolphinInteractCd > 0) dolphinInteractCd = Math.max(0, dolphinInteractCd - dt);
+    if (state && state.started && !isModalOpen() && !townState && !battle && state.supply <= 0) {
+      state.morale = Math.max(15, (state.morale ?? 85) - dt * 1.1);
+    }
     // 🔭 瞭望塔声呐扩散环与冷却更新
     if (lookoutPulse.active) {
       lookoutPulse.r += dt * 195;
@@ -11813,21 +12738,29 @@
     updateSidePanel();
   }
 
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+  let lastRafTickMs = performance.now();
+  function runFrame(now) {
+    lastRafTickMs = performance.now();
+    const dt = Math.max(0.001, Math.min(0.05, (now - lastTime) / 1000));
     lastTime = now;
-    if (state.started) {
-      update(dt);
+    if (state && state.started) {
       const nowSec = now / 1000;
-      if (sailViewMode === '3d') {
-        render3DOcean(nowSec);
-        render3DCompass(nowSec);
-        renderSailHUD(nowSec);
-      } else {
-        renderMap(nowSec);
+      try { update(dt); } catch (err) { console.error('update err:', err); }
+      try {
+        if (sailViewMode === '3d') {
+          render3DOcean(nowSec);
+          render3DCompass(nowSec);
+          renderSailHUD(nowSec);
+        } else {
+          renderMap(nowSec);
+        }
+      } catch (err) { console.error('render ocean err:', err); }
+      if (battle) {
+        try { renderBattle(dt, nowSec); } catch (err) { console.error('renderBattle err:', err); }
       }
-      if (battle) renderBattle(dt, nowSec);
-      if (townState) updateAndRenderTown(dt, nowSec);
+      if (townState) {
+        try { updateAndRenderTown(dt, nowSec); } catch (err) { console.error('renderTown err:', err); }
+      }
       if (fishingState && !fishingState.locked) {
         fishingState.pos += fishingState.dir * fishingState.speed * dt;
         if (fishingState.pos >= 0.96) { fishingState.pos = 0.96; fishingState.dir = -1; }
@@ -11836,8 +12769,16 @@
         if (nd) nd.style.left = `${(fishingState.pos * 100).toFixed(1)}%`;
       }
     }
-    requestAnimationFrame(loop);
   }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    runFrame(now);
+  }
+  setInterval(() => {
+    if (state && state.started && performance.now() - lastRafTickMs > 280) {
+      runFrame(performance.now());
+    }
+  }, 180);
 
   // =========================================================================
   // 9. 初始化与按钮绑定
@@ -12072,27 +13013,60 @@
       const nk = getPortNationKey(p);
       const invLv = (state.portInvest && state.portInvest[p.id]) ? state.portInvest[p.id] : 1;
       const isBoom = state.boom && state.boom.portId === p.id;
+      const isFest = state.festivalPort && state.festivalPort.portId === p.id;
       const isQuest = questPortId === p.id;
       const isContract = contractPortId === p.id;
       const isKnown = (state.discoveredPorts || []).includes(p.id) || isMapExplored(px, py);
       const canSail = isKnown || isQuest || isContract;
       const specTxt = p.specialty.map(g => GOODS[g] ? `${GOODS[g].icon}${GOODS[g].name}` : '').join(' ');
       const demTxt = p.demand.slice(0, 2).map(g => GOODS[g] ? `${GOODS[g].icon}${GOODS[g].name}` : '').join(' ');
-      const prio = (isQuest ? 4 : 0) + (isContract ? 3 : 0) + (isKnown ? 2 : 0) + (isBoom && isKnown ? 1 : 0);
-      return { p, nm, nk, invLv, isBoom, isQuest, isContract, isKnown, canSail, prio, specTxt, demTxt };
+      const prio = (isQuest ? 4 : 0) + (isContract ? 3 : 0) + (isKnown ? 2 : 0) + (isFest && isKnown ? 1.5 : 0) + (isBoom && isKnown ? 1 : 0);
+      return { p, nm, nk, invLv, isBoom, isFest, isQuest, isContract, isKnown, canSail, prio, specTxt, demTxt };
     }).sort((a, b) => (b.prio - a.prio) || (a.nm - b.nm));
 
     const knownCnt = (state.discoveredPorts || []).length;
-    const headerNote = `<div style="font-size:11px; color:#95f2f7; background:#141e2a; border:1px solid #486b82; border-radius:5px; padding:5px 8px; margin-bottom:4px;">🗺️ 已发现港口 <b>${knownCnt}/${PORTS.length}</b> · 世界探索度 <b style="color:#ffe07d;">${(state.explorePct || 0).toFixed(1)}%</b>（探索迷雾或购古海图解锁未知港）</div>`;
+    const headerNote = `<div style="font-size:11px; color:#95f2f7; background:#141e2a; border:1px solid #486b82; border-radius:5px; padding:5px 8px; margin-bottom:5px;">🗺️ 已发现港口 <b>${knownCnt}/${PORTS.length}</b> · 世界探索度 <b style="color:#ffe07d;">${(state.explorePct || 0).toFixed(1)}%</b>（探索迷雾或购古海图解锁未知港）</div>`;
 
-    listEl.innerHTML = headerNote + rows.map(r => r.canSail ? `
-      <div style="background:#261a11; border:1px solid ${r.isQuest ? '#ffd875' : (r.isContract ? '#8ff5be' : (r.isBoom ? '#ff9c6e' : '#785630'))}; border-radius:6px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+    let bestSellBanner = '';
+    if (getCargoCount() > 0) {
+      let bestP = null, bestProfit = -1e9, bestRev = 0;
+      const cargoEntries = Object.entries(state.cargo).filter(([, c]) => c && c.qty > 0);
+      for (const p of PORTS) {
+        const [px, py] = geoToMap(p.lon, p.lat);
+        if (!((state.discoveredPorts || []).includes(p.id) || isMapExplored(px, py))) continue;
+        const festMult = (state.festivalPort && state.festivalPort.portId === p.id) ? 1.18 : 1.0;
+        let rev = 0, cost = 0;
+        for (const [gid, c] of cargoEntries) {
+          const q = getPortQuote(p.id, gid);
+          rev += Math.round(q.sellPrice * festMult) * c.qty;
+          cost += c.avgCost * c.qty;
+        }
+        const prof = Math.round(rev - cost);
+        if (prof > bestProfit) { bestProfit = prof; bestRev = rev; bestP = p; }
+      }
+      if (bestP) {
+        const festTag = (state.festivalPort && state.festivalPort.portId === bestP.id) ? ' 🎉盛典+18%' : '';
+        bestSellBanner = `
+          <div style="background:linear-gradient(135deg,#33220f,#1e140a); border:1.5px solid #ffd875; border-radius:6px; padding:7px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:11.5px; font-weight:800; color:#ffe590;">💰 货舱最佳变现港推荐：${bestP.name}${festTag}</div>
+              <div style="font-size:10.5px; color:#d8c49e; margin-top:2px;">预计总售价 <b style="color:#ffe07d;">${bestRev.toLocaleString()}金</b> · 净盈亏 <b style="color:${bestProfit >= 0 ? '#8ff5be' : '#ff9682'};">${bestProfit >= 0 ? '+' : ''}${bestProfit.toLocaleString()}金</b></div>
+            </div>
+            <button class="wood-btn gold" data-navsail="${bestP.id}" style="padding:5px 9px; font-size:11px; white-space:nowrap; min-height:32px;">⛵ 直航变现</button>
+          </div>
+        `;
+      }
+    }
+
+    listEl.innerHTML = headerNote + bestSellBanner + rows.map(r => r.canSail ? `
+      <div style="background:#261a11; border:1px solid ${r.isQuest ? '#ffd875' : (r.isContract ? '#8ff5be' : (r.isFest ? '#ffdf82' : (r.isBoom ? '#ff9c6e' : '#785630')))}; border-radius:6px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div style="flex:1; min-width:0;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px;">
             <b style="color:#ffedc2; font-size:13px;">${NATION_FLAGS[r.nk]} ${r.p.name}${!r.isKnown ? ' (传闻)' : ''}</b>
             <span style="font-size:10.5px; color:#8fe3e8;">${r.nm}海里 · Lv.${r.invLv}${r.invLv >= 5 ? '👑' : ''}</span>
             ${r.isQuest ? '<span class="pill cheap" style="font-size:10px;">✨ 主线</span>' : ''}
             ${r.isContract ? '<span class="pill cheap" style="font-size:10px;">📜 任务</span>' : ''}
+            ${(r.isFest && r.isKnown) ? `<span class="pill high" style="font-size:10px;">🎉 ${state.festivalPort.name}+18%</span>` : ''}
             ${(r.isBoom && r.isKnown) ? '<span class="pill high" style="font-size:10px;">🔥 暴涨</span>' : ''}
           </div>
           <div style="font-size:10.5px; color:#95f2c6; margin-top:3px;">${r.isKnown ? `特产：${r.specTxt}` : '🌫️ 位于迷雾深处的传说目标港，驶近即可亲手点亮！'}</div>
@@ -12229,6 +13203,55 @@
     addLog(`${dn.icon} 时光流转至【${dn.label} · ${dn.hhmm}】，海天光影焕然一新！`, 'gold');
     updateSidePanel();
   };
+
+  // v24.0 单筒望远镜 1.8x 远景特写开关 (R13)
+  const btnSpyglass = document.getElementById('btnSpyglassZoom');
+  if (btnSpyglass) {
+    btnSpyglass.onclick = () => {
+      if (sailViewMode !== '3d') {
+        showGloryToast('🔍 请在 3D 远航视角下使用单筒望远镜！');
+        return;
+      }
+      spyglassZoom = !spyglassZoom;
+      btnSpyglass.classList.toggle('active', spyglassZoom);
+      MusicEngine.sfxClick(); haptic(14);
+      showGloryToast(spyglassZoom ? '🔍 单筒望远镜 1.8x 远景特写开启！' : '🔍 已收回单筒望远镜');
+    };
+  }
+
+  // v24.0 3D 航向锁定取消按钮 (R14)
+  const btnCancelLock = document.getElementById('btnCancelLock3D');
+  if (btnCancelLock) {
+    btnCancelLock.onclick = (e) => {
+      e.stopPropagation();
+      if (!state || !state.ship) return;
+      state.ship.route = [];
+      state.ship.destName = '';
+      state.ship.destPortId = null;
+      MusicEngine.sfxClick(); haptic(10);
+      updateSidePanel();
+      showGloryToast('⚓ 已解除自动导航锁定');
+    };
+  }
+
+  // v24.0 顶部阵型快捷胶囊：纵列 → 锋矢 → 龟甲 一键切换 (R27)
+  const btnHudForm = document.getElementById('hudFormBtn');
+  if (btnHudForm) {
+    btnHudForm.onclick = (e) => {
+      e.stopPropagation();
+      if (!state) return;
+      const order = ['line', 'spear', 'turtle'];
+      const curIdx = order.indexOf(state.formation || 'line');
+      const nextF = order[(curIdx + 1) % order.length];
+      state.formation = nextF;
+      const fm = FLEET_FORMATIONS[nextF] || FLEET_FORMATIONS.line;
+      const maxHp = getShipSpec().maxHp;
+      state.hp = Math.min(maxHp, state.hp);
+      MusicEngine.sfxClick(); haptic(14);
+      updateSidePanel(); saveGame();
+      showGloryToast(`${fm.icon} 舰队切换为【${fm.name}】（${fm.desc}）`);
+    };
+  }
 
   requestAnimationFrame(loop);
 })();
